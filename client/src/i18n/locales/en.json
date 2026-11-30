@@ -412,5 +412,60 @@
     "doneMessage": "Your password has been saved and you are now signed in.",
     "goAdmin": "Go to admin",
     "goHome": "Go to homepage"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: November 30, 2026",
+    "intro": "SaiGon Stay is a serviced apartment rental website in Ho Chi Minh City. This page explains what information we collect, how we use it, and what rights you have over it.",
+    "sections": {
+      "collect": {
+        "title": "1. Information we collect",
+        "items": [
+          "When you register or update your account: name, email, phone number, profile photo and password (passwords are stored only as a secure hash that nobody can read).",
+          "When you sign in with Google or Zalo: your name, email address (Google) and profile photo provided by Google / Zalo. We never receive your Google or Zalo password.",
+          "When you send a consultation request: your name, phone number, note and staff code (if provided), together with the apartment you are interested in.",
+          "A sign-in cookie to keep you logged in, and data stored in your browser (language, light / dark theme, saved apartments). We do not use advertising cookies."
+        ]
+      },
+      "use": {
+        "title": "2. How we use information",
+        "items": [
+          "To sign you in and manage your account.",
+          "To contact you about the apartments you asked about.",
+          "To send account-related emails, such as password reset links or staff account invitations. We do not send marketing emails."
+        ]
+      },
+      "share": {
+        "title": "3. Sharing",
+        "items": [
+          "We do not sell or rent your personal information.",
+          "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail / Resend (email).",
+          "Consultation requests are only seen by SaiGon Stay staff in order to contact you."
+        ]
+      },
+      "storage": {
+        "title": "4. Storage and security",
+        "items": [
+          "Connections to the website are encrypted with HTTPS. Sign-in cookies cannot be read by JavaScript (httpOnly).",
+          "Information is kept while your account is active or until you ask us to delete it."
+        ]
+      },
+      "rights": {
+        "title": "5. Your rights",
+        "items": [
+          "View and edit your name, phone number and profile photo on your Account page.",
+          "Unlink Google / Zalo at any time on your Account page.",
+          "Ask us to delete your account and data by contacting us (see section 6)."
+        ]
+      },
+      "contact": {
+        "title": "6. Contact",
+        "items": [
+          "If you have questions about this policy or want your data deleted, reply to any email SaiGon Stay has sent you, or send a request through the consultation form on the website."
+        ]
+      }
+    },
+    "link": "Privacy Policy",
+    "agree": "By continuing, you agree to our"
   }
 }

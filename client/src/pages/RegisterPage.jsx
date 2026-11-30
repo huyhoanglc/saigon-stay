@@ -176,6 +176,15 @@ export default function RegisterPage() {
             {t("nav.login")}
           </Link>
         </p>
+        <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          {t("privacy.agree")}{" "}
+          <Link
+            to="/privacy"
+            className="font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+          >
+            {t("privacy.link")}
+          </Link>
+        </p>
       </div>
     </Container>
   );

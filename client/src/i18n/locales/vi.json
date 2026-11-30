@@ -407,5 +407,60 @@
     "doneMessage": "Mật khẩu đã được lưu và bạn đã được đăng nhập.",
     "goAdmin": "Vào trang quản trị",
     "goHome": "Về trang chủ"
+  },
+  "privacy": {
+    "title": "Chính sách bảo mật",
+    "updated": "Cập nhật lần cuối: 30/11/2026",
+    "intro": "SaiGon Stay là website cho thuê căn hộ dịch vụ tại TP. Hồ Chí Minh. Trang này giải thích chúng tôi thu thập những thông tin nào, dùng vào việc gì và bạn có những quyền gì với thông tin của mình.",
+    "sections": {
+      "collect": {
+        "title": "1. Thông tin chúng tôi thu thập",
+        "items": [
+          "Khi đăng ký hoặc cập nhật tài khoản: họ tên, email, số điện thoại, ảnh đại diện và mật khẩu (mật khẩu chỉ được lưu dưới dạng mã hoá, không ai đọc được).",
+          "Khi đăng nhập bằng Google hoặc Zalo: tên, địa chỉ email (Google) và ảnh đại diện do Google / Zalo cung cấp. Chúng tôi không bao giờ nhận được mật khẩu Google hay Zalo của bạn.",
+          "Khi gửi yêu cầu tư vấn: tên, số điện thoại, ghi chú và mã nhân viên (nếu bạn điền), kèm căn hộ bạn quan tâm.",
+          "Cookie đăng nhập để giữ phiên đăng nhập của bạn, và dữ liệu lưu trên trình duyệt (ngôn ngữ, giao diện sáng / tối, danh sách căn hộ đang quan tâm). Chúng tôi không dùng cookie quảng cáo."
+        ]
+      },
+      "use": {
+        "title": "2. Chúng tôi dùng thông tin để làm gì",
+        "items": [
+          "Đăng nhập và quản lý tài khoản của bạn.",
+          "Liên hệ tư vấn căn hộ theo yêu cầu bạn gửi.",
+          "Gửi email liên quan đến tài khoản, ví dụ link đặt lại mật khẩu hoặc lời mời kích hoạt tài khoản nhân viên. Chúng tôi không gửi email quảng cáo."
+        ]
+      },
+      "share": {
+        "title": "3. Chia sẻ thông tin",
+        "items": [
+          "Chúng tôi không bán hay cho thuê thông tin cá nhân của bạn.",
+          "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail / Resend (gửi email).",
+          "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn."
+        ]
+      },
+      "storage": {
+        "title": "4. Lưu trữ và bảo vệ",
+        "items": [
+          "Kết nối tới website được mã hoá bằng HTTPS. Cookie đăng nhập không đọc được bằng JavaScript (httpOnly).",
+          "Thông tin được giữ trong thời gian tài khoản còn hoạt động hoặc cho tới khi bạn yêu cầu xoá."
+        ]
+      },
+      "rights": {
+        "title": "5. Quyền của bạn",
+        "items": [
+          "Xem và sửa tên, số điện thoại, ảnh đại diện trong trang Tài khoản.",
+          "Gỡ liên kết Google / Zalo bất cứ lúc nào trong trang Tài khoản.",
+          "Yêu cầu xoá tài khoản và thông tin của bạn bằng cách liên hệ với chúng tôi (xem mục 6)."
+        ]
+      },
+      "contact": {
+        "title": "6. Liên hệ",
+        "items": [
+          "Nếu có câu hỏi về chính sách này hoặc muốn xoá dữ liệu, hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn, hoặc gửi yêu cầu qua form tư vấn trên website."
+        ]
+      }
+    },
+    "link": "Chính sách bảo mật",
+    "agree": "Khi tiếp tục, bạn đồng ý với"
   }
 }
