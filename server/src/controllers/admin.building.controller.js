@@ -283,7 +283,7 @@ export async function listBuildings(req, res) {
     return res.status(400).json(result.error);
   }
 
-  const paging = readPaging(query, 20, 100);
+  const paging = readPaging(query, 10, 100);
   const skip = (paging.page - 1) * paging.limit;
 
   const buildings = await Building.find(result.filter)

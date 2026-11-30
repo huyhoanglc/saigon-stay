@@ -221,7 +221,7 @@ function sendRoomNotFound(res) {
 // GET /api/admin/rooms?building=&status=&q=&hot=true&page=&limit=
 export async function listRooms(req, res) {
   const query = req.query;
-  const paging = readPaging(query, 20, 100);
+  const paging = readPaging(query, 10, 100);
   const filter = {};
 
   if (query.building) {

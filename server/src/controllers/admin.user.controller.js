@@ -53,7 +53,7 @@ function toAdminUser(user) {
 // GET /api/admin/users?q=&role=&page=&limit=
 export async function listUsers(req, res) {
   const query = req.query;
-  const paging = readPaging(query, 20, 100);
+  const paging = readPaging(query, 10, 100);
   const filter = {};
 
   if (query.role) {
