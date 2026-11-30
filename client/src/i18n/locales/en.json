@@ -439,7 +439,7 @@
         "title": "3. Sharing",
         "items": [
           "We do not sell or rent your personal information.",
-          "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail / Resend (email).",
+          "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail (email).",
           "Consultation requests are only seen by SaiGon Stay staff in order to contact you."
         ]
       },

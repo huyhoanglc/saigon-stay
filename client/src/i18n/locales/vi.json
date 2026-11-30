@@ -434,7 +434,7 @@
         "title": "3. Chia sẻ thông tin",
         "items": [
           "Chúng tôi không bán hay cho thuê thông tin cá nhân của bạn.",
-          "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail / Resend (gửi email).",
+          "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail (gửi email).",
           "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn."
         ]
       },
