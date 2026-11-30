@@ -63,7 +63,8 @@ export function clearPasswordToken(user) {
 
 // Gửi email mời (nhân viên mới) hoặc đặt lại mật khẩu.
 // Gửi lỗi thì không ném lỗi ra ngoài, trả về { emailSent: false, link } để admin tự gửi link.
-export async function sendPasswordEmail(user, purpose) {
+// inviterName: tên admin bấm gửi (để ghi "Hoàng Huy mời bạn..."), không có khi khách tự bấm "Quên mật khẩu".
+export async function sendPasswordEmail(user, purpose, inviterName) {
   let hours = RESET_HOURS;
   if (purpose === "invite") {
     hours = INVITE_HOURS;
@@ -79,6 +80,7 @@ export async function sendPasswordEmail(user, purpose) {
     staffCode: user.staffCode,
     link: link,
     expiresHours: hours,
+    inviterName: inviterName || "",
   };
 
   let mail;

@@ -314,7 +314,7 @@ export async function createStaff(req, res) {
     note: "Tạo tài khoản " + user.role + ", mã " + user.staffCode,
   });
 
-  const mail = await sendPasswordEmail(user, "invite");
+  const mail = await sendPasswordEmail(user, "invite", req.user.name);
   res.status(201).json(buildMailResponse(user, mail));
 }
 
@@ -366,7 +366,7 @@ export async function sendUserPasswordEmail(req, res) {
     purpose = "invite";
   }
 
-  const mail = await sendPasswordEmail(user, purpose);
+  const mail = await sendPasswordEmail(user, purpose, req.user.name);
   const result = buildMailResponse(user, mail);
   result.purpose = purpose;
 
