@@ -6,6 +6,7 @@ import { useAdminBuildings } from "../hooks/useAdminBuildings";
 import { createRoom, updateRoom, setRoomGroupImages } from "../api/client";
 import { PageHeader, StateMessage } from "../components/AdminUI";
 import LastActivityNote from "../components/LastActivityNote";
+import { AlertIcon } from "../components/Icons";
 import {
   FormSection,
   TextField,
@@ -369,6 +370,12 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
       </FormSection>
 
       <FormSection title={t("admin.images.title")}>
+        {form.images.length === 0 ? (
+          <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 sm:col-span-2 lg:col-span-3 dark:bg-amber-900/30 dark:text-amber-300">
+            <AlertIcon className="h-4 w-4 shrink-0" />
+            {t("admin.rooms.noImagesHint")}
+          </p>
+        ) : null}
         <ImageUploader
           images={form.images}
           onChange={handleImagesChange}

@@ -28,6 +28,7 @@ import {
   SearchIcon,
   FilterIcon,
   ChevronDownIcon,
+  AlertIcon,
   ImagesIcon,
 } from "../components/Icons";
 import DriveImagePicker from "../components/DriveImagePicker";
@@ -57,7 +58,17 @@ const PRICE_RANGES = [
 
 // Các bộ lọc nằm trong phần "Bộ lọc" mở/đóng được (không tính ô tìm kiếm và sắp xếp)
 const SELECT_FILTERS = ["area", "street", "building", "layout", "status", "price"];
-const CHECKBOX_FILTERS = ["hot", "needsInfo"];
+const CHECKBOX_FILTERS = ["hot", "needsInfo", "noImages"];
+
+// Nhãn vàng cảnh báo, vd "Chưa có ảnh"
+function WarningBadge({ children }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+      <AlertIcon className="h-3 w-3" />
+      {children}
+    </span>
+  );
+}
 
 // Công tắc bật/tắt Hot
 function HotSwitch({ checked, onToggle, label }) {
@@ -121,6 +132,7 @@ export default function AdminRoomsPage() {
   const price = searchParams.get("price") || "";
   const hot = searchParams.get("hot") === "true";
   const needsInfo = searchParams.get("needsInfo") === "true";
+  const noImages = searchParams.get("noImages") === "true";
   let sort = searchParams.get("sort") || "newest";
   if (!SORTS.includes(sort)) {
     sort = "newest";
@@ -175,6 +187,7 @@ export default function AdminRoomsPage() {
     minPrice: minPrice,
     maxPrice: maxPrice,
     needsInfo: needsInfo,
+    noImages: noImages,
     sort: sort,
     grouped: true,
     page: page,
@@ -457,6 +470,9 @@ export default function AdminRoomsPage() {
   if (needsInfo) {
     chips.push({ name: "needsInfo", label: t("admin.rooms.filters.needsInfo") });
   }
+  if (noImages) {
+    chips.push({ name: "noImages", label: t("admin.rooms.noImages") });
+  }
 
   // ----- Bảng phòng (đã gộp nhóm) -----
 
@@ -474,6 +490,16 @@ export default function AdminRoomsPage() {
     let sizeText = "— m²";
     if (room.size) {
       sizeText = room.size + " m²";
+    }
+
+    // Phòng chưa có ảnh: nhắc admin bổ sung (trang khách sẽ không có ảnh để hiện)
+    let noImagesBadge = null;
+    if (room.images.length === 0) {
+      noImagesBadge = (
+        <span className="ml-2 align-middle">
+          <WarningBadge>{t("admin.rooms.noImages")}</WarningBadge>
+        </span>
+      );
     }
 
     let trClass = rowClass;
@@ -494,6 +520,7 @@ export default function AdminRoomsPage() {
           >
             {room.code}
           </Link>
+          {noImagesBadge}
           {titleLine}
         </td>
         <td className={tdClass + " text-slate-700 dark:text-slate-200"}>{buildingCell}</td>
@@ -557,6 +584,7 @@ export default function AdminRoomsPage() {
     let minPrice = first.price;
     let maxPrice = first.price;
     let hotCount = 0;
+    let noImagesCount = 0;
     const statusCounts = {};
     for (const room of group.rooms) {
       codes.push(room.code);
@@ -565,6 +593,9 @@ export default function AdminRoomsPage() {
       }
       if (room.price > maxPrice) {
         maxPrice = room.price;
+      }
+      if (room.images.length === 0) {
+        noImagesCount = noImagesCount + 1;
       }
       if (room.isHot) {
         hotCount = hotCount + 1;
@@ -598,6 +629,24 @@ export default function AdminRoomsPage() {
       hotText = (
         <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-700 dark:bg-orange-900/40 dark:text-orange-300">
           {hotCount}/{group.rooms.length}
+        </span>
+      );
+    }
+
+    // Cả nhóm chưa có ảnh → "Chưa có ảnh". Chỉ vài phòng thiếu → "2/4 phòng chưa có ảnh".
+    let groupWarning = null;
+    if (noImagesCount === group.rooms.length) {
+      groupWarning = (
+        <span className="mt-1 block">
+          <WarningBadge>{t("admin.rooms.noImages")}</WarningBadge>
+        </span>
+      );
+    } else if (noImagesCount > 0) {
+      groupWarning = (
+        <span className="mt-1 block">
+          <WarningBadge>
+            {t("admin.rooms.someNoImages", { count: noImagesCount, total: group.rooms.length })}
+          </WarningBadge>
         </span>
       );
     }
@@ -636,6 +685,7 @@ export default function AdminRoomsPage() {
               <span className="mt-1 block text-xs text-emerald-700 dark:text-emerald-400">
                 {t("admin.rooms.group.sameRooms", { count: group.rooms.length })}
               </span>
+              {groupWarning}
             </span>
           </button>
         </td>
@@ -829,6 +879,13 @@ export default function AdminRoomsPage() {
             label={t("admin.rooms.filters.needsInfo")}
             name="needsInfo"
             checked={needsInfo}
+            onChange={handleCheckboxChange}
+            accentClass="border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-900/30 dark:text-amber-300"
+          />
+          <FilterToggle
+            label={t("admin.rooms.noImages")}
+            name="noImages"
+            checked={noImages}
             onChange={handleCheckboxChange}
             accentClass="border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-900/30 dark:text-amber-300"
           />

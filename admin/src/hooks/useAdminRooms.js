@@ -13,6 +13,7 @@ export function useAdminRooms(options) {
   const minPrice = options.minPrice;
   const maxPrice = options.maxPrice;
   const needsInfo = options.needsInfo;
+  const noImages = options.noImages;
   const sort = options.sort;
   // grouped = true: server gộp các phòng cùng bộ ảnh, mỗi phần tử là { key, rooms: [...] }
   const grouped = options.grouped;
@@ -64,6 +65,9 @@ export function useAdminRooms(options) {
       if (needsInfo) {
         params.needsInfo = true;
       }
+      if (noImages) {
+        params.noImages = true;
+      }
       if (sort) {
         params.sort = sort;
       }
@@ -95,7 +99,7 @@ export function useAdminRooms(options) {
     return () => {
       ignore = true;
     };
-  }, [building, status, q, hot, area, street, layout, minPrice, maxPrice, needsInfo, sort, grouped, page, reloadKey]);
+  }, [building, status, q, hot, area, street, layout, minPrice, maxPrice, needsInfo, noImages, sort, grouped, page, reloadKey]);
 
   return {
     rooms: rooms,

@@ -483,7 +483,10 @@
         "current": "Working on: {{label}}",
         "doneSummary": "Finished: photos added for {{ok}} / {{total}} groups.",
         "failedTitle": "{{count}} groups could not get photos:"
-      }
+      },
+      "noImages": "No photos",
+      "someNoImages": "{{count}}/{{total}} rooms have no photos",
+      "noImagesHint": "This room has no photos yet. Customers will see no photos: use \"Import from Google Drive\" or upload below."
     },
     "inquiries": {
       "count_one": "{{count}} inquiry",

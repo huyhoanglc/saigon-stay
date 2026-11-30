@@ -474,7 +474,10 @@
         "current": "Đang lấy: {{label}}",
         "doneSummary": "Hoàn tất: đã gắn ảnh cho {{ok}} / {{total}} nhóm.",
         "failedTitle": "{{count}} nhóm chưa lấy được ảnh:"
-      }
+      },
+      "noImages": "Chưa có ảnh",
+      "someNoImages": "{{count}}/{{total}} phòng chưa có ảnh",
+      "noImagesHint": "Phòng này chưa có ảnh. Trang khách sẽ không có ảnh để hiện: bấm \"Lấy ảnh từ Google Drive\" hoặc tải ảnh lên bên dưới."
     },
     "inquiries": {
       "count": "{{count}} yêu cầu",
