@@ -50,13 +50,16 @@ function toAdminUser(user) {
   };
 }
 
-// GET /api/admin/users?q=&role=&page=&limit=
+// GET /api/admin/users?q=&role=&page=&limit=   (role: guest | sale | admin | staff)
 export async function listUsers(req, res) {
   const query = req.query;
   const paging = readPaging(query, 10, 100);
   const filter = {};
 
-  if (query.role) {
+  // role=staff: gộp sale + admin (tab "Nhân viên" ở trang Người dùng)
+  if (query.role === "staff") {
+    filter.role = { $in: STAFF_ROLES };
+  } else if (query.role) {
     if (!ROLES.includes(query.role)) {
       return res
         .status(400)

@@ -40,7 +40,11 @@ export default function AdminUsersPage() {
   const [editingCodeUser, setEditingCodeUser] = useState(null);
   const [mailResult, setMailResult] = useState(null);
 
-  const role = searchParams.get("role") || "";
+  // 2 tab: "staff" = sale + admin (mặc định), "guest" = khách
+  let tab = "staff";
+  if (searchParams.get("tab") === "guest") {
+    tab = "guest";
+  }
   const q = searchParams.get("q") || "";
   let page = Number(searchParams.get("page"));
   if (!Number.isInteger(page) || page < 1) {
@@ -49,12 +53,37 @@ export default function AdminUsersPage() {
 
   const [keyword, setKeyword] = useState(q);
 
-  const { users, total, totalPages, loading, error } = useAdminUsers({
-    role: role,
+  // Tải cả 2 nhóm để tab nào cũng hiện được số lượng.
+  // Nhóm không xem thì chỉ cần trang 1 (lấy tổng số).
+  let staffPage = 1;
+  let guestPage = 1;
+  if (tab === "staff") {
+    staffPage = page;
+  } else {
+    guestPage = page;
+  }
+  const staffResult = useAdminUsers({
+    role: "staff",
     q: q,
-    page: page,
+    page: staffPage,
     reloadKey: reloadKey,
   });
+  const guestResult = useAdminUsers({
+    role: "guest",
+    q: q,
+    page: guestPage,
+    reloadKey: reloadKey,
+  });
+
+  let activeResult = staffResult;
+  if (tab === "guest") {
+    activeResult = guestResult;
+  }
+  const users = activeResult.users;
+  const totalPages = activeResult.totalPages;
+  const loading = activeResult.loading;
+  const error = activeResult.error;
+  const isStaffTab = tab === "staff";
 
   // Cập nhật 1 tham số trên URL, đổi bộ lọc thì quay về trang 1
   function updateParam(name, value) {
@@ -73,6 +102,15 @@ export default function AdminUsersPage() {
   function handleSearchSubmit(event) {
     event.preventDefault();
     updateParam("q", keyword.trim());
+  }
+
+  // Đổi tab thì về trang 1. Tab nhân viên là mặc định nên không ghi lên URL.
+  function handleTabChange(newTab) {
+    let value = "";
+    if (newTab === "guest") {
+      value = "guest";
+    }
+    updateParam("tab", value);
   }
 
   function handlePageChange(newPage) {
@@ -212,7 +250,11 @@ export default function AdminUsersPage() {
   } else if (error) {
     content = <StateMessage isError>{t("errors." + error.code)}</StateMessage>;
   } else if (users.length === 0) {
-    content = <StateMessage>{t("admin.users.empty")}</StateMessage>;
+    let emptyText = t("admin.users.emptyStaff");
+    if (!isStaffTab) {
+      emptyText = t("admin.users.emptyGuests");
+    }
+    content = <StateMessage>{emptyText}</StateMessage>;
   } else {
     content = (
       <>
@@ -220,7 +262,9 @@ export default function AdminUsersPage() {
           <thead>
             <tr>
               <th className={thClass}>{t("admin.users.user")}</th>
-              <th className={thClass}>{t("admin.users.staffCode")}</th>
+              {isStaffTab ? (
+                <th className={thClass}>{t("admin.users.staffCode")}</th>
+              ) : null}
               <th className={thClass}>{t("admin.users.role")}</th>
               <th className={thClass}>{t("admin.users.createdAt")}</th>
               <th className={thClass}>{t("admin.users.status")}</th>
@@ -341,7 +385,7 @@ export default function AdminUsersPage() {
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
                   </td>
-                  <td className={tdClass}>{staffCodeCell}</td>
+                  {isStaffTab ? <td className={tdClass}>{staffCodeCell}</td> : null}
                   <td className={tdClass}>
                     <select
                       value={user.role}
@@ -389,14 +433,61 @@ export default function AdminUsersPage() {
     );
   }
 
+  // 2 tab nhỏ dưới tiêu đề, mỗi tab kèm số lượng
+  const tabs = [
+    { value: "staff", label: t("admin.users.tabStaff"), count: staffResult.total },
+    { value: "guest", label: t("admin.users.tabGuests"), count: guestResult.total },
+  ];
+
   return (
     <div>
       <PageHeader
         title={t("admin.nav.users")}
-        subtitle={t("admin.users.count", { count: total })}
+        subtitle={t("admin.users.count", { count: staffResult.total + guestResult.total })}
         onAdd={handleOpenStaffForm}
         addLabel={t("admin.users.addStaff")}
       />
+
+      <div
+        role="tablist"
+        aria-label={t("admin.nav.users")}
+        className="mb-4 inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+      >
+        {tabs.map((item) => {
+          const selected = item.value === tab;
+          let tabClass =
+            "inline-flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition";
+          let countClass = "rounded-full px-2 py-0.5 text-xs font-semibold";
+          if (selected) {
+            tabClass =
+              tabClass +
+              " bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-400";
+            countClass =
+              countClass +
+              " bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
+          } else {
+            tabClass =
+              tabClass +
+              " text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100";
+            countClass =
+              countClass + " bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
+          }
+
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => handleTabChange(item.value)}
+              className={tabClass}
+            >
+              {item.label}
+              <span className={countClass}>{item.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
       <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
         {t("admin.users.note")}
@@ -420,20 +511,6 @@ export default function AdminUsersPage() {
             <SearchIcon className="h-4 w-4" />
           </button>
         </form>
-
-        <select
-          value={role}
-          onChange={(e) => updateParam("role", e.target.value)}
-          aria-label={t("admin.users.role")}
-          className={smallSelectClass + " py-2"}
-        >
-          <option value="">{t("admin.users.allRoles")}</option>
-          {roleOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       <div className="space-y-4">

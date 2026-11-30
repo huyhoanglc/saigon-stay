@@ -480,7 +480,6 @@
       "empty": "No users found.",
       "note": "Changing a role or locking an account logs that person out; they get the new permissions after logging in again.",
       "searchPlaceholder": "Search name, email...",
-      "allRoles": "All roles",
       "user": "User",
       "role": "Role",
       "createdAt": "Created",
@@ -523,7 +522,11 @@
       "confirmResend": "Resend the invitation email to {{email}}? {{name}}'s previous link will stop working.",
       "resetSentTitle": "Password reset request handled",
       "inviteSentTitle": "Invitation handled",
-      "pendingInvite": "Pending activation"
+      "pendingInvite": "Pending activation",
+      "tabStaff": "Staff",
+      "tabGuests": "Customers",
+      "emptyStaff": "No matching staff.",
+      "emptyGuests": "No matching customers."
     },
     "loginTitle": "Admin sign in",
     "loginSubtitle": "For admin accounts only.",

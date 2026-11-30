@@ -469,7 +469,6 @@
       "empty": "Không có người dùng nào.",
       "note": "Đổi vai trò hoặc khoá tài khoản sẽ đăng xuất người đó, họ đăng nhập lại để nhận quyền mới.",
       "searchPlaceholder": "Tìm tên, email...",
-      "allRoles": "Tất cả vai trò",
       "user": "Người dùng",
       "role": "Vai trò",
       "createdAt": "Ngày tạo",
@@ -512,7 +511,11 @@
       "confirmResend": "Gửi lại email mời tới {{email}}? Link cũ của {{name}} sẽ không dùng được nữa.",
       "resetSentTitle": "Đã xử lý yêu cầu đặt lại mật khẩu",
       "inviteSentTitle": "Đã xử lý lời mời",
-      "pendingInvite": "Chờ kích hoạt"
+      "pendingInvite": "Chờ kích hoạt",
+      "tabStaff": "Nhân viên",
+      "tabGuests": "Khách hàng",
+      "emptyStaff": "Không có nhân viên nào phù hợp.",
+      "emptyGuests": "Không có khách hàng nào phù hợp."
     },
     "loginTitle": "Đăng nhập quản trị",
     "loginSubtitle": "Chỉ dành cho tài khoản có quyền admin.",
