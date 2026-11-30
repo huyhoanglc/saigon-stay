@@ -280,6 +280,12 @@ export async function getAdminUsers(params) {
   return response.data;
 }
 
+// Xoá hẳn 1 tài khoản (không xoá được chính mình và admin cuối cùng)
+export async function deleteUser(id) {
+  const response = await api.delete("/admin/users/" + id);
+  return response.data;
+}
+
 // Đổi vai trò hoặc khoá/mở khoá, ví dụ: updateUser(id, { role: "sale" })
 export async function updateUser(id, changes) {
   const response = await api.patch("/admin/users/" + id, changes);

@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAdminUsers } from "../hooks/useAdminUsers";
 import { useAuth } from "../hooks/useAuth";
-import { updateUser, sendUserPasswordEmail } from "../api/client";
+import { updateUser, sendUserPasswordEmail, deleteUser } from "../api/client";
 import {
   PageHeader,
   StateMessage,
@@ -17,11 +17,12 @@ import {
   smallSelectClass,
   iconButtonClass,
   rowClass,
+  dangerIconButtonClass,
 } from "../components/adminStyles";
 import Pagination from "../components/Pagination";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
-import { PencilIcon, KeyIcon, MailIcon } from "../components/Icons";
+import { PencilIcon, KeyIcon, MailIcon, TrashIcon } from "../components/Icons";
 import SearchBox from "../components/SearchBox";
 import { useLiveSearch } from "../hooks/useLiveSearch";
 import StaffFormDialog from "../components/StaffFormDialog";
@@ -163,6 +164,29 @@ export default function AdminUsersPage() {
       message: t("admin.users.confirmLock", { name: user.name }),
       confirmLabel: t("admin.users.lock"),
       action: () => saveChanges(user, { isActive: false }),
+    });
+  }
+
+  // Xoá hẳn tài khoản: hỏi lại vì không hoàn tác được
+  function handleDeleteUser(user) {
+    askConfirm({
+      title: t("admin.users.deleteTitle"),
+      message: t("admin.users.confirmDelete", { name: user.name, email: user.email }),
+      confirmLabel: t("admin.common.delete"),
+      action: async () => {
+        setActionError("");
+        try {
+          await deleteUser(user.id);
+          // Xoá người cuối cùng của trang (không phải trang 1) thì lùi về trang trước, tránh trang trống
+          if (users.length === 1 && page > 1) {
+            updateParam("page", String(page - 1));
+          } else {
+            setReloadKey((key) => key + 1);
+          }
+        } catch (err) {
+          setActionError(t("errors." + err.code));
+        }
+      },
     });
   }
 
@@ -433,6 +457,16 @@ export default function AdminUsersPage() {
                         className={toggleClass}
                       >
                         {toggleLabel}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteUser(user)}
+                        disabled={isSelf}
+                        className={dangerIconButtonClass + " disabled:cursor-not-allowed disabled:opacity-40"}
+                        aria-label={t("admin.common.delete") + " " + user.name}
+                        title={t("admin.common.delete")}
+                      >
+                        <TrashIcon className="h-4 w-4" />
                       </button>
                     </div>
                   </td>

@@ -30,6 +30,7 @@ import {
   updateUser,
   createStaff,
   sendUserPasswordEmail,
+  deleteUser,
 } from "../controllers/admin.user.controller.js";
 import { importRoHang } from "../controllers/admin.import.controller.js";
 import { listImages, listRoomImages, importImage } from "../controllers/admin.drive.controller.js";
@@ -66,6 +67,7 @@ router.get("/users", onlyAdmin, listUsers);
 router.post("/users", onlyAdmin, createStaff);
 router.patch("/users/:id", onlyAdmin, updateUser);
 router.post("/users/:id/password-email", onlyAdmin, sendUserPasswordEmail);
+router.delete("/users/:id", onlyAdmin, deleteUser);
 
 router.get("/activity", onlyAdmin, listActivity);
 

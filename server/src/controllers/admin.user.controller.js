@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
+import LoginAttempt from "../models/LoginAttempt.js";
+import { deleteUnusedImages } from "../utils/cloudinary.js";
 import { readString, readPaging } from "../utils/validate.js";
 import { buildWordConditions } from "../utils/search.js";
 import { normalizeStaffCode, saveWithNewStaffCode } from "../utils/staff.js";
@@ -379,4 +381,56 @@ export async function sendUserPasswordEmail(req, res) {
     label: userLogLabel(user),
   });
   res.json(result);
+}
+
+// DELETE /api/admin/users/:id
+// Xoá hẳn 1 tài khoản (vd nhân viên nghỉ, hoặc tạo nhầm muốn tạo lại với cùng email).
+// Chặn: tự xoá mình, xoá admin cuối cùng (hệ thống sẽ không còn ai quản trị).
+// Yêu cầu tư vấn cũ vẫn giữ nguyên mã nhân viên khách đã điền, chỉ không còn hiện tên.
+export async function deleteUser(req, res) {
+  const id = req.params.id;
+  if (!mongoose.isValidObjectId(id)) {
+    return sendError(res, 400, "INVALID_ID", "ID không hợp lệ");
+  }
+
+  if (String(req.user._id) === id) {
+    return sendError(res, 400, "CANNOT_DELETE_SELF", "Không thể tự xoá tài khoản của mình");
+  }
+
+  const user = await User.findById(id);
+  if (!user) {
+    return sendError(res, 404, "USER_NOT_FOUND", "Không tìm thấy người dùng");
+  }
+
+  if (user.role === "admin") {
+    const adminCount = await User.countDocuments({ role: "admin" });
+    if (adminCount <= 1) {
+      return sendError(res, 400, "LAST_ADMIN", "Không thể xoá admin cuối cùng");
+    }
+  }
+
+  await User.deleteOne({ _id: user._id });
+
+  // Dọn thêm: khoá đăng nhập sai của email này, và ảnh đại diện đã upload lên Cloudinary
+  // (ảnh Google / Zalo không thuộc Cloudinary của mình nên hàm xoá tự bỏ qua)
+  if (user.email) {
+    await LoginAttempt.deleteOne({ email: user.email });
+  }
+  if (user.avatar) {
+    await deleteUnusedImages([user.avatar]);
+  }
+
+  let note = "Vai trò " + user.role;
+  if (user.staffCode) {
+    note = note + ", mã " + user.staffCode;
+  }
+  await logActivity(req, {
+    action: "delete",
+    target: "user",
+    targetId: user._id,
+    label: userLogLabel(user),
+    note: note,
+  });
+
+  res.json({ code: "USER_DELETED" });
 }

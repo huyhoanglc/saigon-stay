@@ -117,7 +117,9 @@
     "STAFF_CODE_INVALID": "Staff code may only contain letters, numbers, dashes and underscores (2–20 characters).",
     "STAFF_CODE_EXISTS": "This staff code is already in use.",
     "FILTER_INVALID": "Invalid filter",
-    "BULK_FOLDER_EMPTY": "The Drive photo folder is empty."
+    "BULK_FOLDER_EMPTY": "The Drive photo folder is empty.",
+    "CANNOT_DELETE_SELF": "You cannot delete your own account.",
+    "LAST_ADMIN": "You cannot delete the last admin."
   },
   "pagination": {
     "prev": "Previous",
@@ -569,7 +571,7 @@
       "inviteHint": "An invitation email will be sent. The staff member clicks the link to set their own password (the link expires in 48 hours).",
       "emailSentTo": "An email has been sent to {{name}} ({{email}}). Ask them to check their inbox, including Spam.",
       "mailFailed": "The account was created but the email could not be sent.",
-      "mailNotConfigured": "The account was created but email sending is not configured on the server (RESEND_API_KEY / MAIL_FROM).",
+      "mailNotConfigured": "The account was created but email sending is not configured on the server (GMAIL_* variables).",
       "sendLinkManually": "Copy the link below and send it to {{name}} yourself (chat, message...). The link works once and expires.",
       "inviteLink": "Set password link",
       "copyLink": "Copy link",
@@ -583,7 +585,9 @@
       "tabStaff": "Staff",
       "tabGuests": "Customers",
       "emptyStaff": "No matching staff.",
-      "emptyGuests": "No matching customers."
+      "emptyGuests": "No matching customers.",
+      "deleteTitle": "Delete account?",
+      "confirmDelete": "Permanently delete {{name}} ({{email}})? This cannot be undone. To pause the account instead, use \"Lock\". You can create a new account with the same email afterwards."
     },
     "loginTitle": "Admin sign in",
     "loginSubtitle": "For admin accounts only.",

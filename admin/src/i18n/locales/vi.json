@@ -117,7 +117,9 @@
     "STAFF_CODE_INVALID": "Mã nhân viên chỉ gồm chữ, số, gạch ngang, gạch dưới (2–20 ký tự).",
     "STAFF_CODE_EXISTS": "Mã nhân viên này đã có người dùng.",
     "FILTER_INVALID": "Bộ lọc không hợp lệ",
-    "BULK_FOLDER_EMPTY": "Thư mục ảnh trên Drive đang trống."
+    "BULK_FOLDER_EMPTY": "Thư mục ảnh trên Drive đang trống.",
+    "CANNOT_DELETE_SELF": "Không thể tự xoá tài khoản của mình.",
+    "LAST_ADMIN": "Không thể xoá admin cuối cùng của hệ thống."
   },
   "pagination": {
     "prev": "Trước",
@@ -558,7 +560,7 @@
       "inviteHint": "Hệ thống sẽ gửi email mời tới nhân viên. Nhân viên bấm link trong email để tự đặt mật khẩu (link có hạn 48 giờ).",
       "emailSentTo": "Đã gửi email tới {{name}} ({{email}}). Nhắc nhân viên kiểm tra hộp thư, kể cả mục Spam.",
       "mailFailed": "Tài khoản đã được tạo nhưng gửi email không thành công.",
-      "mailNotConfigured": "Tài khoản đã được tạo nhưng server chưa cấu hình gửi email (RESEND_API_KEY / MAIL_FROM).",
+      "mailNotConfigured": "Tài khoản đã được tạo nhưng server chưa cấu hình gửi email (các biến GMAIL_*).",
       "sendLinkManually": "Sao chép link dưới đây và tự gửi cho {{name}} (qua Zalo, tin nhắn...). Link dùng 1 lần, có hạn sử dụng.",
       "inviteLink": "Link đặt mật khẩu",
       "copyLink": "Sao chép link",
@@ -572,7 +574,9 @@
       "tabStaff": "Nhân viên",
       "tabGuests": "Khách hàng",
       "emptyStaff": "Không có nhân viên nào phù hợp.",
-      "emptyGuests": "Không có khách hàng nào phù hợp."
+      "emptyGuests": "Không có khách hàng nào phù hợp.",
+      "deleteTitle": "Xoá tài khoản?",
+      "confirmDelete": "Xoá hẳn tài khoản {{name}} ({{email}})? Không thể hoàn tác. Nếu chỉ muốn tạm ngưng, hãy bấm \"Khoá\". Xoá xong có thể tạo lại tài khoản mới với cùng email."
     },
     "loginTitle": "Đăng nhập quản trị",
     "loginSubtitle": "Chỉ dành cho tài khoản có quyền admin.",
