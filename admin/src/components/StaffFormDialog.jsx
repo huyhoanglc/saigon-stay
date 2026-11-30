@@ -58,6 +58,7 @@ export default function StaffFormDialog({ open, onClose, onCreated }) {
 
   const roleOptions = [
     { value: "sale", label: t("userRole.sale") },
+    { value: "editor", label: t("userRole.editor") },
     { value: "admin", label: t("userRole.admin") },
   ];
 

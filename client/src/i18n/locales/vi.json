@@ -333,7 +333,8 @@
   "userRole": {
     "guest": "Khách",
     "sale": "Sale",
-    "admin": "Admin"
+    "admin": "Admin",
+    "editor": "Cập nhật (editor)"
   },
   "profile": {
     "title": "Trang cá nhân",

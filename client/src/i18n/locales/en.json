@@ -338,7 +338,8 @@
   "userRole": {
     "guest": "Guest",
     "sale": "Sales",
-    "admin": "Admin"
+    "admin": "Admin",
+    "editor": "Editor"
   },
   "profile": {
     "title": "My profile",

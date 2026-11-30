@@ -11,6 +11,7 @@ import {
   LogOutIcon,
 } from "./Icons";
 import { ADMIN_SITE_URL } from "../utils/sites";
+import { canUseAdminSite } from "../utils/roles";
 
 // Menu tài khoản trên header (màn hình từ sm trở lên).
 // Bấm avatar để mở: Trang cá nhân, Quản trị (chỉ admin), Đăng xuất.
@@ -65,7 +66,7 @@ export default function UserMenu({ onLogout }) {
     "flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800";
 
   let adminItem = null;
-  if (user.role === "admin") {
+  if (canUseAdminSite(user.role)) {
     adminItem = (
       <a
         href={ADMIN_SITE_URL}

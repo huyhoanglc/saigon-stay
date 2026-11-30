@@ -31,7 +31,8 @@ const userSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["guest", "sale", "admin"],
+      // editor: được sửa tòa / phòng / ảnh / nhập Excel / yêu cầu tư vấn, KHÔNG quản lý user
+      enum: ["guest", "sale", "editor", "admin"],
       default: "guest",
     },
     // Link đặt mật khẩu (mời nhân viên / quên mật khẩu). Chỉ lưu bản băm của token,

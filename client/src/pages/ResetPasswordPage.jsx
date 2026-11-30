@@ -7,6 +7,7 @@ import { CheckIcon } from "../components/Icons";
 import { useAuth } from "../hooks/useAuth";
 import { verifyResetToken, resetPassword } from "../api/client";
 import { ADMIN_SITE_URL } from "../utils/sites";
+import { canUseAdminSite } from "../utils/roles";
 
 const PASSWORD_MIN = 8;
 
@@ -180,9 +181,9 @@ export default function ResetPasswordPage() {
   } else if (step === "done") {
     title = t("reset.doneTitle");
 
-    // Admin thì gợi ý vào thẳng trang quản trị
+    // Admin / editor thì gợi ý vào thẳng trang quản trị
     let adminLink = null;
-    if (doneUser && doneUser.role === "admin") {
+    if (doneUser && canUseAdminSite(doneUser.role)) {
       adminLink = (
         <a href={ADMIN_SITE_URL} className={primaryLinkClass}>
           {t("reset.goAdmin")}

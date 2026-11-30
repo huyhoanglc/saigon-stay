@@ -327,7 +327,7 @@ export default function AdminUsersPage() {
               let staffCodeCell = (
                 <span className="text-slate-400 dark:text-slate-500">—</span>
               );
-              if (user.role === "sale" || user.role === "admin") {
+              if (user.role === "sale" || user.role === "editor" || user.role === "admin") {
                 let codeText = (
                   <span className="text-sm text-slate-400 dark:text-slate-500">
                     {t("admin.users.noStaffCode")}

@@ -19,6 +19,7 @@ import UserMenu from "./UserMenu";
 import ConfirmDialog from "./ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
 import { ADMIN_SITE_URL } from "../utils/sites";
+import { canUseAdminSite } from "../utils/roles";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -129,7 +130,7 @@ export default function Header() {
 
   if (user) {
     let mobileAdminLink = null;
-    if (user.role === "admin") {
+    if (canUseAdminSite(user.role)) {
       mobileAdminLink = (
         <a
           href={ADMIN_SITE_URL}

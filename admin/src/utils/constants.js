@@ -33,4 +33,4 @@ export const FEE_UNITS = ["kwh", "m3", "person", "room", "vehicle", "month"];
 
 export const INQUIRY_STATUSES = ["new", "contacted", "viewed", "closed"];
 
-export const USER_ROLES = ["guest", "sale", "admin"];
+export const USER_ROLES = ["guest", "sale", "editor", "admin"];
