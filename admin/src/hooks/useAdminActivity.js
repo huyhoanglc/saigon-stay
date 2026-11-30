@@ -17,6 +17,8 @@ export function useAdminActivity(options) {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [users, setUsers] = useState([]);
+  // Số thao tác theo từng tab: { all, building, room, user, inquiry, import }
+  const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(!skip);
   const [error, setError] = useState(null);
 
@@ -54,6 +56,7 @@ export function useAdminActivity(options) {
           setTotal(result.total);
           setTotalPages(result.totalPages);
           setUsers(result.users);
+          setCounts(result.counts);
         }
       } catch (err) {
         if (!ignore) {
@@ -78,6 +81,7 @@ export function useAdminActivity(options) {
     total: total,
     totalPages: totalPages,
     users: users,
+    counts: counts,
     loading: loading,
     error: error,
   };

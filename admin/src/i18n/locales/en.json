@@ -647,7 +647,7 @@
       "count_other": "{{count}} actions",
       "empty": "No activity yet.",
       "searchPlaceholder": "Search item, note, person...",
-      "allTargets": "All items",
+      "allTargets": "All",
       "allUsers": "Everyone",
       "target": "Item",
       "user": "Person",

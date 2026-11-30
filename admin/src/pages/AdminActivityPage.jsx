@@ -50,7 +50,7 @@ export default function AdminActivityPage() {
 
   const [keyword, setKeyword] = useLiveSearch(q, setSearchParams);
 
-  const { items, total, totalPages, users, loading, error } = useAdminActivity({
+  const { items, total, totalPages, users, counts, loading, error } = useAdminActivity({
     target: target,
     user: user,
     targetId: targetId,
@@ -98,9 +98,14 @@ export default function AdminActivityPage() {
     return new Date(value).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
   }
 
-  const targetOptions = [{ value: "", label: t("admin.activity.allTargets") }];
+  // Các tab nhỏ dưới tiêu đề: Tất cả + từng loại đối tượng, mỗi tab kèm số thao tác
+  const tabs = [{ value: "", label: t("admin.activity.allTargets"), count: counts.all || 0 }];
   for (const item of TARGETS) {
-    targetOptions.push({ value: item, label: t("admin.activity.targets." + item) });
+    tabs.push({ value: item, label: t("admin.activity.targets." + item), count: counts[item] || 0 });
+  }
+
+  function handleTabChange(value) {
+    updateParam("target", value);
   }
 
   const userOptions = [{ value: "", label: t("admin.activity.allUsers") }];
@@ -245,6 +250,38 @@ export default function AdminActivityPage() {
         subtitle={t("admin.activity.count", { count: total })}
       />
 
+      {/* Điện thoại: tab cuộn ngang, không làm tràn màn hình */}
+      <div className="no-scrollbar -mx-4 mb-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <div role="tablist" aria-label={t("admin.activity.target")} className="inline-flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+          {tabs.map((tab) => {
+            const selected = tab.value === target;
+            let tabClass =
+              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition";
+            let countClass = "rounded-full px-2 py-0.5 text-xs font-semibold";
+            if (selected) {
+              tabClass = tabClass + " bg-white text-emerald-700 shadow-sm dark:bg-slate-900 dark:text-emerald-400";
+              countClass = countClass + " bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
+            } else {
+              tabClass = tabClass + " text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-slate-100";
+              countClass = countClass + " bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300";
+            }
+            return (
+              <button
+                key={tab.value}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => handleTabChange(tab.value)}
+                className={tabClass}
+              >
+                {tab.label}
+                <span className={countClass}>{tab.count}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         <SearchBox
           value={keyword}
@@ -253,19 +290,6 @@ export default function AdminActivityPage() {
           placeholder={t("admin.activity.searchPlaceholder")}
           label={t("admin.common.search")}
         />
-        <select
-          name="target"
-          value={target}
-          onChange={handleFilterChange}
-          aria-label={t("admin.activity.target")}
-          className={smallSelectClass + " py-2"}
-        >
-          {targetOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
         <select
           name="user"
           value={user}

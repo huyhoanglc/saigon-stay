@@ -10,20 +10,20 @@ const TARGETS = ["building", "room", "user", "inquiry", "import"];
 export async function listActivity(req, res) {
   const query = req.query;
   const paging = readPaging(query, 20, 100);
+  // Các điều kiện chung (người làm, đối tượng cụ thể, tìm kiếm). Điều kiện theo tab (target) để riêng,
+  // vì số đếm trên từng tab phải tính theo các điều kiện chung, không tính tab đang chọn.
   const conditions = [];
 
-  if (query.target) {
-    if (!TARGETS.includes(query.target)) {
-      return res.status(400).json({ code: "FILTER_INVALID", message: "Bộ lọc không hợp lệ" });
-    }
-    conditions.push({ target: query.target });
+  if (query.target && !TARGETS.includes(query.target)) {
+    return res.status(400).json({ code: "FILTER_INVALID", message: "Bộ lọc không hợp lệ" });
   }
 
   if (query.user) {
     if (!mongoose.isValidObjectId(query.user)) {
       return res.status(400).json({ code: "INVALID_ID", message: "ID không hợp lệ" });
     }
-    conditions.push({ user: query.user });
+    // Đổi sẵn sang ObjectId: aggregate (đếm theo tab) không tự đổi chuỗi như find
+    conditions.push({ user: new mongoose.Types.ObjectId(query.user) });
   }
 
   // Lịch sử của 1 tòa / 1 phòng cụ thể (link "Xem lịch sử" ở form sửa)
@@ -31,7 +31,7 @@ export async function listActivity(req, res) {
     if (!mongoose.isValidObjectId(query.targetId)) {
       return res.status(400).json({ code: "INVALID_ID", message: "ID không hợp lệ" });
     }
-    conditions.push({ targetId: query.targetId });
+    conditions.push({ targetId: new mongoose.Types.ObjectId(query.targetId) });
   }
 
   // Tìm theo từng từ, không cần dấu: tên đối tượng, ghi chú, tên / email người làm
@@ -41,10 +41,33 @@ export async function listActivity(req, res) {
     conditions.push(condition);
   }
 
-  let filter = {};
+  let baseFilter = {};
   if (conditions.length > 0) {
-    filter = { $and: conditions };
+    baseFilter = { $and: conditions };
   }
+
+  // Thêm điều kiện của tab đang chọn
+  const listConditions = conditions.slice();
+  if (query.target) {
+    listConditions.push({ target: query.target });
+  }
+  let filter = {};
+  if (listConditions.length > 0) {
+    filter = { $and: listConditions };
+  }
+
+  // Số thao tác theo từng tab: { building: 12, room: 30, ... }
+  const countRows = await ActivityLog.aggregate([
+    { $match: baseFilter },
+    { $group: { _id: "$target", count: { $sum: 1 } } },
+  ]);
+  const counts = {};
+  let countAll = 0;
+  for (const row of countRows) {
+    counts[row._id] = row.count;
+    countAll = countAll + row.count;
+  }
+  counts.all = countAll;
 
   const skip = (paging.page - 1) * paging.limit;
   const items = await ActivityLog.find(filter)
@@ -71,5 +94,6 @@ export async function listActivity(req, res) {
     page: paging.page,
     totalPages: Math.ceil(total / paging.limit),
     users: users,
+    counts: counts,
   });
 }
