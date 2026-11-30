@@ -7,6 +7,13 @@ export function useAdminRooms(options) {
   const status = options.status;
   const q = options.q;
   const hot = options.hot;
+  const area = options.area;
+  const street = options.street;
+  const layout = options.layout;
+  const minPrice = options.minPrice;
+  const maxPrice = options.maxPrice;
+  const needsInfo = options.needsInfo;
+  const sort = options.sort;
   const page = options.page;
   const reloadKey = options.reloadKey;
 
@@ -36,6 +43,27 @@ export function useAdminRooms(options) {
       if (hot) {
         params.hot = true;
       }
+      if (area) {
+        params.area = area;
+      }
+      if (street) {
+        params.street = street;
+      }
+      if (layout) {
+        params.layout = layout;
+      }
+      if (minPrice) {
+        params.minPrice = minPrice;
+      }
+      if (maxPrice) {
+        params.maxPrice = maxPrice;
+      }
+      if (needsInfo) {
+        params.needsInfo = true;
+      }
+      if (sort) {
+        params.sort = sort;
+      }
 
       try {
         const result = await getAdminRooms(params);
@@ -60,7 +88,7 @@ export function useAdminRooms(options) {
     return () => {
       ignore = true;
     };
-  }, [building, status, q, hot, page, reloadKey]);
+  }, [building, status, q, hot, area, street, layout, minPrice, maxPrice, needsInfo, sort, page, reloadKey]);
 
   return {
     rooms: rooms,

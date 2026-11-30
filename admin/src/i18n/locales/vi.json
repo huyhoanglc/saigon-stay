@@ -402,7 +402,7 @@
       "allBuildings": "Tất cả tòa nhà",
       "allStatuses": "Tất cả trạng thái",
       "hotOnly": "Chỉ phòng Hot",
-      "searchPlaceholder": "Tìm mã phòng, tiêu đề...",
+      "searchPlaceholder": "Tìm mã phòng, tiêu đề, số nhà, tên đường...",
       "layout": "Loại phòng",
       "size": "Diện tích (m²)",
       "price": "Giá thuê (VNĐ/tháng)",
@@ -422,7 +422,31 @@
       "sectionPricing": "Giá và hợp đồng",
       "sectionStatus": "Trạng thái",
       "noBuildingYet": "Cần có ít nhất 1 tòa nhà trước khi thêm phòng.",
-      "deleteTitle": "Xoá phòng?"
+      "deleteTitle": "Xoá phòng?",
+      "filters": {
+        "title": "Bộ lọc",
+        "all": "Tất cả",
+        "keyword": "Từ khoá",
+        "price": "Giá thuê",
+        "needsInfo": "Thiếu diện tích / ảnh",
+        "remove": "Bỏ bộ lọc {{name}}",
+        "none": "Chưa lọc gì, đang hiện tất cả phòng.",
+        "range": "Hiển thị {{from}}–{{to}} / {{total}} phòng"
+      },
+      "sort": {
+        "label": "Sắp xếp",
+        "newest": "Mới thêm gần đây",
+        "oldest": "Cũ nhất",
+        "price_asc": "Giá thấp → cao",
+        "price_desc": "Giá cao → thấp"
+      },
+      "priceRanges": {
+        "under5": "Dưới 5 triệu",
+        "5to7": "5 – 7 triệu",
+        "7to10": "7 – 10 triệu",
+        "10to15": "10 – 15 triệu",
+        "over15": "Trên 15 triệu"
+      }
     },
     "inquiries": {
       "count": "{{count}} yêu cầu",

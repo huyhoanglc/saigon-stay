@@ -220,17 +220,35 @@ function sendRoomNotFound(res) {
     .json({ code: "ROOM_NOT_FOUND", message: "Không tìm thấy phòng" });
 }
 
-// GET /api/admin/rooms?building=&status=&q=&hot=true&page=&limit=
+// GET /api/admin/rooms
+// Query: q, building, area, street, status, layout, minPrice, maxPrice, hot=true, needsInfo=true,
+//        sort (newest | oldest | price_asc | price_desc), page, limit
 export async function listRooms(req, res) {
   const query = req.query;
   const paging = readPaging(query, 10, 100);
-  const filter = {};
+  // Gom điều kiện vào $and vì có nhiều nhóm "hoặc" (tìm kiếm, cần bổ sung) không được ghi đè nhau
+  const conditions = [];
 
   if (query.building) {
     if (!mongoose.isValidObjectId(query.building)) {
       return sendInvalidId(res);
     }
-    filter.building = query.building;
+    conditions.push({ building: query.building });
+  }
+
+  // Khu vực / tên đường nằm ở tòa nhà: tìm các tòa khớp trước, rồi lọc phòng thuộc các tòa đó
+  const area = readString(query.area);
+  const street = readString(query.street);
+  if (area !== "" || street !== "") {
+    const buildingFilter = {};
+    if (area !== "") {
+      buildingFilter["address.area"] = area;
+    }
+    if (street !== "") {
+      buildingFilter["address.street"] = street;
+    }
+    const buildingIds = await Building.distinct("_id", buildingFilter);
+    conditions.push({ building: { $in: buildingIds } });
   }
 
   if (query.status) {
@@ -239,18 +257,82 @@ export async function listRooms(req, res) {
         .status(400)
         .json({ code: "STATUS_INVALID", message: "Trạng thái không hợp lệ" });
     }
-    filter.status = query.status;
+    conditions.push({ status: query.status });
+  }
+
+  if (query.layout) {
+    if (!LAYOUTS.includes(query.layout)) {
+      return res
+        .status(400)
+        .json({ code: "LAYOUT_INVALID", message: "Loại phòng không hợp lệ" });
+    }
+    conditions.push({ layout: query.layout });
+  }
+
+  // Khoảng giá: không gửi hoặc gửi sai thì bỏ qua
+  const minPrice = Number(query.minPrice);
+  if (query.minPrice && Number.isFinite(minPrice) && minPrice > 0) {
+    conditions.push({ price: { $gte: minPrice } });
+  }
+  const maxPrice = Number(query.maxPrice);
+  if (query.maxPrice && Number.isFinite(maxPrice) && maxPrice > 0) {
+    conditions.push({ price: { $lte: maxPrice } });
   }
 
   if (query.hot === "true") {
-    filter.isHot = true;
+    conditions.push({ isHot: true });
   }
 
-  // Tìm theo mã phòng hoặc tiêu đề, không phân biệt hoa thường
+  // Cần bổ sung = chưa có diện tích hoặc chưa có ảnh (phòng nhập từ Excel hay thiếu)
+  if (query.needsInfo === "true") {
+    conditions.push({
+      $or: [
+        { size: { $exists: false } },
+        { size: null },
+        { images: { $size: 0 } },
+        { images: { $exists: false } },
+      ],
+    });
+  }
+
+  // Tìm theo mã phòng, tiêu đề, hoặc số nhà / tên đường / mã dự án của tòa (không phân biệt hoa thường)
   const keyword = readString(query.q);
   if (keyword !== "") {
     const pattern = new RegExp(escapeRegex(keyword), "i");
-    filter.$or = [{ code: pattern }, { title: pattern }];
+    const matchedBuildingIds = await Building.distinct("_id", {
+      $or: [
+        { "address.houseNumber": pattern },
+        { "address.street": pattern },
+        { projectCode: pattern },
+      ],
+    });
+    conditions.push({
+      $or: [
+        { code: pattern },
+        { title: pattern },
+        { building: { $in: matchedBuildingIds } },
+      ],
+    });
+  }
+
+  let sortBy = { createdAt: -1, _id: -1 };
+  if (query.sort) {
+    if (query.sort === "oldest") {
+      sortBy = { createdAt: 1, _id: 1 };
+    } else if (query.sort === "price_asc") {
+      sortBy = { price: 1, _id: 1 };
+    } else if (query.sort === "price_desc") {
+      sortBy = { price: -1, _id: -1 };
+    } else if (query.sort !== "newest") {
+      return res
+        .status(400)
+        .json({ code: "FILTER_INVALID", message: "Bộ lọc không hợp lệ" });
+    }
+  }
+
+  let filter = {};
+  if (conditions.length > 0) {
+    filter = { $and: conditions };
   }
 
   const skip = (paging.page - 1) * paging.limit;
@@ -258,7 +340,7 @@ export async function listRooms(req, res) {
   const items = await Room.find(filter)
     .select("+commission")
     .populate("building", BUILDING_LIST_FIELDS)
-    .sort({ createdAt: -1, _id: -1 })
+    .sort(sortBy)
     .skip(skip)
     .limit(paging.limit);
   const total = await Room.countDocuments(filter);

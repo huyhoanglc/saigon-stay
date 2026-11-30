@@ -411,7 +411,7 @@
       "allBuildings": "All buildings",
       "allStatuses": "All statuses",
       "hotOnly": "Hot rooms only",
-      "searchPlaceholder": "Search code, title...",
+      "searchPlaceholder": "Search room code, title, house number, street...",
       "layout": "Layout",
       "size": "Size (m²)",
       "price": "Rent (VND/month)",
@@ -431,7 +431,31 @@
       "sectionPricing": "Price & lease",
       "sectionStatus": "Status",
       "noBuildingYet": "Add at least one building before adding rooms.",
-      "deleteTitle": "Delete room?"
+      "deleteTitle": "Delete room?",
+      "filters": {
+        "title": "Filters",
+        "all": "All",
+        "keyword": "Keyword",
+        "price": "Rent",
+        "needsInfo": "Missing size / photos",
+        "remove": "Remove filter {{name}}",
+        "none": "No filters, showing all rooms.",
+        "range": "Showing {{from}}–{{to}} of {{total}} rooms"
+      },
+      "sort": {
+        "label": "Sort by",
+        "newest": "Recently added",
+        "oldest": "Oldest",
+        "price_asc": "Price low → high",
+        "price_desc": "Price high → low"
+      },
+      "priceRanges": {
+        "under5": "Under 5M",
+        "5to7": "5M – 7M",
+        "7to10": "7M – 10M",
+        "10to15": "10M – 15M",
+        "over15": "Over 15M"
+      }
     },
     "inquiries": {
       "count_one": "{{count}} inquiry",

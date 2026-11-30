@@ -24,8 +24,13 @@ import {
   AlertIcon,
   SearchIcon,
   FilterIcon,
-  CloseIcon,
 } from "../components/Icons";
+import {
+  FilterSelect,
+  FilterToggle,
+  FilterChips,
+  fieldLabelClass,
+} from "../components/FilterControls";
 import Pagination from "../components/Pagination";
 import { ROAD_TYPES, PARKING_TYPES } from "../utils/constants";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -42,56 +47,6 @@ const SORTS = ["newest", "oldest", "address", "rooms_desc"];
 // Các bộ lọc nằm trong phần "Bộ lọc" mở/đóng được (không tính ô tìm kiếm và sắp xếp)
 const SELECT_FILTERS = ["area", "street", "roadType", "hasRooms", "elevator", "parking"];
 const CHECKBOX_FILTERS = ["needsInfo", "pet", "newOpening"];
-
-const fieldLabelClass =
-  "mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400";
-
-// 1 ô chọn trong khung lọc: nhãn nhỏ ở trên, ô chọn ở dưới
-function FilterSelect({ label, name, value, onChange, options }) {
-  return (
-    <label className="block min-w-0">
-      <span className={fieldLabelClass}>{label}</span>
-      <select
-        name={name}
-        value={value}
-        onChange={onChange}
-        className={smallSelectClass + " w-full py-2"}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-// Ô tick dạng nút bo tròn, tick rồi thì đổi màu
-function FilterToggle({ label, name, checked, onChange, accentClass }) {
-  let cls =
-    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition";
-  if (checked) {
-    cls = cls + " " + accentClass;
-  } else {
-    cls =
-      cls +
-      " border-slate-300 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800";
-  }
-
-  return (
-    <label className={cls}>
-      <input
-        type="checkbox"
-        name={name}
-        checked={checked}
-        onChange={onChange}
-        className="h-4 w-4 accent-emerald-600"
-      />
-      {label}
-    </label>
-  );
-}
 
 export default function AdminBuildingsPage() {
   const { t } = useTranslation();
@@ -622,42 +577,16 @@ export default function AdminBuildingsPage() {
   }
 
   // Dòng cuối khung lọc: các thẻ đang lọc + "Xoá bộ lọc" + đang xem tòa thứ mấy
-  let chipList;
-  if (chips.length > 0) {
-    chipList = (
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        {chips.map((chip) => (
-          <span
-            key={chip.name}
-            className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 py-1 pl-3 pr-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <span className="truncate">{chip.label}</span>
-            <button
-              type="button"
-              onClick={() => handleRemoveFilter(chip.name)}
-              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
-              aria-label={t("admin.buildings.filters.remove", { name: chip.label })}
-            >
-              <CloseIcon className="h-3 w-3" />
-            </button>
-          </span>
-        ))}
-        <button
-          type="button"
-          onClick={handleResetFilters}
-          className="text-xs font-medium text-rose-600 hover:underline dark:text-rose-400"
-        >
-          {t("admin.buildings.resetFilters")}
-        </button>
-      </div>
-    );
-  } else {
-    chipList = (
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        {t("admin.buildings.filters.none")}
-      </p>
-    );
-  }
+  const chipList = (
+    <FilterChips
+      chips={chips}
+      onRemove={handleRemoveFilter}
+      onReset={handleResetFilters}
+      resetLabel={t("admin.buildings.resetFilters")}
+      removeLabel={(label) => t("admin.buildings.filters.remove", { name: label })}
+      emptyText={t("admin.buildings.filters.none")}
+    />
+  );
 
   let rangeText = "";
   if (total > 0 && buildings.length > 0) {
