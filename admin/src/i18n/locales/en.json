@@ -115,7 +115,8 @@
     "DRIVE_KEY_RESTRICTED": "The API key is restricted (by website / IP / API). In Credentials, edit the key: set Application restrictions to None and API restrictions to Google Drive API only.",
     "DRIVE_RATE_LIMITED": "Too many Google Drive requests in a short time, please wait and try again.",
     "STAFF_CODE_INVALID": "Staff code may only contain letters, numbers, dashes and underscores (2–20 characters).",
-    "STAFF_CODE_EXISTS": "This staff code is already in use."
+    "STAFF_CODE_EXISTS": "This staff code is already in use.",
+    "FILTER_INVALID": "Invalid filter"
   },
   "pagination": {
     "prev": "Previous",
@@ -376,7 +377,28 @@
       "searchPlaceholder": "Search name, project code, house number, street...",
       "allAreas": "All areas",
       "needsInfoOnly": "Only buildings needing info",
-      "allStreets": "All streets"
+      "allStreets": "All streets",
+      "filters": {
+        "title": "Filters",
+        "all": "All",
+        "hasRoomsYes": "Has rooms",
+        "hasRoomsNo": "No rooms yet",
+        "elevator": "Elevator",
+        "elevatorYes": "Has elevator",
+        "elevatorNo": "No elevator",
+        "pet": "Pets allowed",
+        "keyword": "Keyword",
+        "remove": "Remove filter {{name}}",
+        "none": "No filters, showing all buildings.",
+        "range": "Showing {{from}}–{{to}} of {{total}} buildings"
+      },
+      "sort": {
+        "label": "Sort by",
+        "newest": "Recently added",
+        "oldest": "Oldest",
+        "address": "Address A → Z",
+        "rooms_desc": "Most rooms"
+      }
     },
     "rooms": {
       "add": "Add room",

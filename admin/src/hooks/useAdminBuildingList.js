@@ -10,6 +10,12 @@ export function useAdminBuildingList(options) {
   const street = options.street;
   const roadType = options.roadType;
   const needsInfo = options.needsInfo;
+  const hasRooms = options.hasRooms;
+  const elevator = options.elevator;
+  const parking = options.parking;
+  const pet = options.pet;
+  const newOpening = options.newOpening;
+  const sort = options.sort;
   const page = options.page;
   const reloadKey = options.reloadKey;
 
@@ -44,6 +50,24 @@ export function useAdminBuildingList(options) {
       if (needsInfo) {
         params.needsInfo = true;
       }
+      if (hasRooms) {
+        params.hasRooms = hasRooms;
+      }
+      if (elevator) {
+        params.elevator = elevator;
+      }
+      if (parking) {
+        params.parking = parking;
+      }
+      if (pet) {
+        params.pet = true;
+      }
+      if (newOpening) {
+        params.newOpening = true;
+      }
+      if (sort) {
+        params.sort = sort;
+      }
 
       try {
         const result = await getAdminBuildingPage(params);
@@ -70,7 +94,7 @@ export function useAdminBuildingList(options) {
     return () => {
       ignore = true;
     };
-  }, [q, area, street, roadType, needsInfo, page, reloadKey]);
+  }, [q, area, street, roadType, needsInfo, hasRooms, elevator, parking, pet, newOpening, sort, page, reloadKey]);
 
   return {
     buildings: buildings,

@@ -115,7 +115,8 @@
     "DRIVE_KEY_RESTRICTED": "API key đang bị giới hạn (theo website / IP / API). Vào Credentials → sửa key: Application restrictions chọn None, API restrictions chỉ chọn Google Drive API.",
     "DRIVE_RATE_LIMITED": "Gọi Google Drive quá nhiều trong thời gian ngắn, đợi một lát rồi thử lại.",
     "STAFF_CODE_INVALID": "Mã nhân viên chỉ gồm chữ, số, gạch ngang, gạch dưới (2–20 ký tự).",
-    "STAFF_CODE_EXISTS": "Mã nhân viên này đã có người dùng."
+    "STAFF_CODE_EXISTS": "Mã nhân viên này đã có người dùng.",
+    "FILTER_INVALID": "Bộ lọc không hợp lệ"
   },
   "pagination": {
     "prev": "Trước",
@@ -367,7 +368,28 @@
       "searchPlaceholder": "Tìm tên, mã dự án, số nhà, tên đường...",
       "allAreas": "Tất cả khu vực",
       "needsInfoOnly": "Chỉ tòa cần bổ sung",
-      "allStreets": "Tất cả tên đường"
+      "allStreets": "Tất cả tên đường",
+      "filters": {
+        "title": "Bộ lọc",
+        "all": "Tất cả",
+        "hasRoomsYes": "Đã có phòng",
+        "hasRoomsNo": "Chưa có phòng",
+        "elevator": "Thang máy",
+        "elevatorYes": "Có thang máy",
+        "elevatorNo": "Không có thang máy",
+        "pet": "Cho nuôi thú cưng",
+        "keyword": "Từ khoá",
+        "remove": "Bỏ bộ lọc {{name}}",
+        "none": "Chưa lọc gì, đang hiện tất cả tòa nhà.",
+        "range": "Hiển thị {{from}}–{{to}} / {{total}} tòa"
+      },
+      "sort": {
+        "label": "Sắp xếp",
+        "newest": "Mới thêm gần đây",
+        "oldest": "Cũ nhất",
+        "address": "Địa chỉ A → Z",
+        "rooms_desc": "Nhiều phòng nhất"
+      }
     },
     "rooms": {
       "add": "Thêm phòng",

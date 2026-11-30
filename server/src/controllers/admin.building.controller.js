@@ -19,6 +19,17 @@ const HIDDEN_FIELDS = "+address.houseNumber +contact +sourcing";
 
 const ROAD_TYPES = ["street_front", "car_alley", "motorbike_alley"];
 const PARKING_TYPES = ["basement", "garage", "none"];
+
+// Bộ lọc dạng có / không (số phòng, thang máy)
+const YES_NO = ["yes", "no"];
+// Cách sắp xếp danh sách tòa ở trang admin
+const BUILDING_SORTS = ["newest", "oldest", "address", "rooms_desc"];
+
+function sendFilterInvalid(res) {
+  return res
+    .status(400)
+    .json({ code: "FILTER_INVALID", message: "Bộ lọc không hợp lệ" });
+}
 const FEE_KEYS = [
   "electricity",
   "water",
@@ -206,7 +217,7 @@ function sendBuildingNotFound(res) {
 
 // GET /api/admin/buildings
 // Dựng điều kiện lọc từ query. Trả về { filter } hoặc { error }.
-function buildBuildingFilter(query) {
+async function buildBuildingFilter(query) {
   // Gom các điều kiện vào $and vì có 2 nhóm "hoặc" (tìm kiếm, cần bổ sung) không được ghi đè nhau
   const conditions = [];
 
@@ -256,6 +267,46 @@ function buildBuildingFilter(query) {
     });
   }
 
+  // Có phòng / chưa có phòng: lấy danh sách id tòa đang có ít nhất 1 phòng rồi lọc theo đó
+  if (query.hasRooms) {
+    if (!YES_NO.includes(query.hasRooms)) {
+      return fail("FILTER_INVALID", "Bộ lọc không hợp lệ");
+    }
+    const buildingIdsWithRooms = await Room.distinct("building");
+    if (query.hasRooms === "yes") {
+      conditions.push({ _id: { $in: buildingIdsWithRooms } });
+    } else {
+      conditions.push({ _id: { $nin: buildingIdsWithRooms } });
+    }
+  }
+
+  // Thang máy: "no" gồm cả tòa chưa nhập thông tin này
+  if (query.elevator) {
+    if (!YES_NO.includes(query.elevator)) {
+      return fail("FILTER_INVALID", "Bộ lọc không hợp lệ");
+    }
+    if (query.elevator === "yes") {
+      conditions.push({ hasElevator: true });
+    } else {
+      conditions.push({ hasElevator: { $ne: true } });
+    }
+  }
+
+  if (query.parking) {
+    if (!PARKING_TYPES.includes(query.parking)) {
+      return fail("FILTER_INVALID", "Bộ lọc không hợp lệ");
+    }
+    conditions.push({ parking: query.parking });
+  }
+
+  if (query.pet === "true") {
+    conditions.push({ petAllowed: true });
+  }
+
+  if (query.newOpening === "true") {
+    conditions.push({ isNewOpening: true });
+  }
+
   let filter = {};
   if (conditions.length > 0) {
     filter = { $and: conditions };
@@ -278,19 +329,41 @@ export async function listBuildings(req, res) {
     return res.json({ items: items });
   }
 
-  const result = buildBuildingFilter(query);
+  const result = await buildBuildingFilter(query);
   if (result.error) {
     return res.status(400).json(result.error);
+  }
+
+  let sort = "newest";
+  if (query.sort) {
+    if (!BUILDING_SORTS.includes(query.sort)) {
+      return sendFilterInvalid(res);
+    }
+    sort = query.sort;
   }
 
   const paging = readPaging(query, 10, 100);
   const skip = (paging.page - 1) * paging.limit;
 
-  const buildings = await Building.find(result.filter)
-    .select(HIDDEN_FIELDS)
-    .sort({ createdAt: -1, _id: -1 })
-    .skip(skip)
-    .limit(paging.limit);
+  let buildings;
+  if (sort === "rooms_desc") {
+    buildings = await findBuildingsByRoomCount(result.filter, skip, paging.limit);
+  } else {
+    let sortBy = { createdAt: -1, _id: -1 };
+    if (sort === "oldest") {
+      sortBy = { createdAt: 1, _id: 1 };
+    } else if (sort === "address") {
+      sortBy = { "address.street": 1, "address.houseNumber": 1, _id: 1 };
+    }
+
+    // collation "vi" + numericOrdering: xếp tên đường theo tiếng Việt, số nhà 9 đứng trước 10
+    buildings = await Building.find(result.filter)
+      .select(HIDDEN_FIELDS)
+      .sort(sortBy)
+      .collation({ locale: "vi", numericOrdering: true })
+      .skip(skip)
+      .limit(paging.limit);
+  }
   const total = await Building.countDocuments(result.filter);
   const items = await attachRoomCounts(buildings);
 
@@ -315,6 +388,63 @@ export async function listBuildings(req, res) {
     areas: areas,
     streets: streets,
   });
+}
+
+// Sắp xếp theo số phòng (nhiều nhất trước). Số phòng không lưu trong Building nên MongoDB
+// không sort trực tiếp được: lấy id của mọi tòa khớp bộ lọc, đếm phòng, sắp xếp bằng JS
+// rồi mới cắt ra đúng trang cần. Chỉ có vài trăm tòa nên vẫn nhanh.
+async function findBuildingsByRoomCount(filter, skip, limit) {
+  const all = await Building.find(filter).select("_id createdAt");
+
+  const ids = [];
+  for (const building of all) {
+    ids.push(building._id);
+  }
+  const counts = await Room.aggregate([
+    { $match: { building: { $in: ids } } },
+    { $group: { _id: "$building", count: { $sum: 1 } } },
+  ]);
+  const countByBuilding = {};
+  for (const item of counts) {
+    countByBuilding[String(item._id)] = item.count;
+  }
+
+  const rows = [];
+  for (const building of all) {
+    let count = countByBuilding[String(building._id)];
+    if (!count) {
+      count = 0;
+    }
+    rows.push({ id: building._id, count: count, createdAt: building.createdAt });
+  }
+  // Cùng số phòng thì tòa mới tạo đứng trước
+  rows.sort((a, b) => {
+    if (b.count !== a.count) {
+      return b.count - a.count;
+    }
+    return b.createdAt - a.createdAt;
+  });
+
+  const pageRows = rows.slice(skip, skip + limit);
+  const pageIds = [];
+  for (const row of pageRows) {
+    pageIds.push(row.id);
+  }
+
+  // $in không giữ thứ tự, nên xếp lại theo đúng thứ tự pageIds
+  const found = await Building.find({ _id: { $in: pageIds } }).select(HIDDEN_FIELDS);
+  const byId = {};
+  for (const building of found) {
+    byId[String(building._id)] = building;
+  }
+  const ordered = [];
+  for (const id of pageIds) {
+    const building = byId[String(id)];
+    if (building) {
+      ordered.push(building);
+    }
+  }
+  return ordered;
 }
 
 // Gắn thêm số phòng vào từng tòa. Chỉ đếm cho các tòa đang trả về, không đếm cả database.

@@ -23,14 +23,75 @@ import {
   SparklesIcon,
   AlertIcon,
   SearchIcon,
+  FilterIcon,
+  CloseIcon,
 } from "../components/Icons";
 import Pagination from "../components/Pagination";
-import { ROAD_TYPES } from "../utils/constants";
+import { ROAD_TYPES, PARKING_TYPES } from "../utils/constants";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
 
 // Ngừng gõ bao lâu thì mới tìm (mili giây)
 const SEARCH_DELAY_MS = 400;
+
+// Số tòa mỗi trang, khớp với mặc định ở server (readPaging(query, 10, 100))
+const PAGE_SIZE = 10;
+
+const SORTS = ["newest", "oldest", "address", "rooms_desc"];
+
+// Các bộ lọc nằm trong phần "Bộ lọc" mở/đóng được (không tính ô tìm kiếm và sắp xếp)
+const SELECT_FILTERS = ["area", "street", "roadType", "hasRooms", "elevator", "parking"];
+const CHECKBOX_FILTERS = ["needsInfo", "pet", "newOpening"];
+
+const fieldLabelClass =
+  "mb-1 block text-xs font-medium text-slate-500 dark:text-slate-400";
+
+// 1 ô chọn trong khung lọc: nhãn nhỏ ở trên, ô chọn ở dưới
+function FilterSelect({ label, name, value, onChange, options }) {
+  return (
+    <label className="block min-w-0">
+      <span className={fieldLabelClass}>{label}</span>
+      <select
+        name={name}
+        value={value}
+        onChange={onChange}
+        className={smallSelectClass + " w-full py-2"}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+// Ô tick dạng nút bo tròn, tick rồi thì đổi màu
+function FilterToggle({ label, name, checked, onChange, accentClass }) {
+  let cls =
+    "inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition";
+  if (checked) {
+    cls = cls + " " + accentClass;
+  } else {
+    cls =
+      cls +
+      " border-slate-300 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800";
+  }
+
+  return (
+    <label className={cls}>
+      <input
+        type="checkbox"
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        className="h-4 w-4 accent-emerald-600"
+      />
+      {label}
+    </label>
+  );
+}
 
 export default function AdminBuildingsPage() {
   const { t } = useTranslation();
@@ -44,15 +105,45 @@ export default function AdminBuildingsPage() {
   const street = searchParams.get("street") || "";
   const roadType = searchParams.get("roadType") || "";
   const needsInfo = searchParams.get("needsInfo") === "true";
+  const hasRooms = searchParams.get("hasRooms") || "";
+  const elevator = searchParams.get("elevator") || "";
+  const parking = searchParams.get("parking") || "";
+  const pet = searchParams.get("pet") === "true";
+  const newOpening = searchParams.get("newOpening") === "true";
+  let sort = searchParams.get("sort") || "newest";
+  if (!SORTS.includes(sort)) {
+    sort = "newest";
+  }
   let page = Number(searchParams.get("page"));
   if (!Number.isInteger(page) || page < 1) {
     page = 1;
   }
 
+  // Đếm số bộ lọc đang bật trong phần "Bộ lọc" để hiện trên nút
+  let activeFilterCount = 0;
+  for (const name of SELECT_FILTERS) {
+    if (searchParams.get(name)) {
+      activeFilterCount = activeFilterCount + 1;
+    }
+  }
+  for (const name of CHECKBOX_FILTERS) {
+    if (searchParams.get(name) === "true") {
+      activeFilterCount = activeFilterCount + 1;
+    }
+  }
+
   let hasFilter = false;
-  if (q !== "" || area !== "" || street !== "" || roadType !== "" || needsInfo) {
+  if (q !== "" || activeFilterCount > 0) {
     hasFilter = true;
   }
+
+  // Phần bộ lọc: màn hình rộng thì mở sẵn, điện thoại thì đóng cho gọn (trừ khi đang có bộ lọc)
+  const [filtersOpen, setFiltersOpen] = useState(() => {
+    if (activeFilterCount > 0) {
+      return true;
+    }
+    return window.matchMedia("(min-width: 1024px)").matches;
+  });
 
   // Chữ đang gõ trong ô tìm kiếm. Khác với q (đang dùng để lọc) cho tới khi ngừng gõ.
   const [keyword, setKeyword] = useState(q);
@@ -64,6 +155,12 @@ export default function AdminBuildingsPage() {
       street: street,
       roadType: roadType,
       needsInfo: needsInfo,
+      hasRooms: hasRooms,
+      elevator: elevator,
+      parking: parking,
+      pet: pet,
+      newOpening: newOpening,
+      sort: sort,
       page: page,
       reloadKey: reloadKey,
     });
@@ -127,12 +224,33 @@ export default function AdminBuildingsPage() {
     setSearchParams(next);
   }
 
-  function handleNeedsInfoChange(event) {
+  function handleCheckboxChange(event) {
     let value = "";
     if (event.target.checked) {
       value = "true";
     }
-    updateParam("needsInfo", value);
+    updateParam(event.target.name, value);
+  }
+
+  // "Mới thêm gần đây" là mặc định nên không cần ghi lên URL
+  function handleSortChange(event) {
+    let value = event.target.value;
+    if (value === "newest") {
+      value = "";
+    }
+    updateParam("sort", value);
+  }
+
+  function handleToggleFilters() {
+    setFiltersOpen(!filtersOpen);
+  }
+
+  // Bấm dấu × trên 1 thẻ bộ lọc
+  function handleRemoveFilter(name) {
+    if (name === "q") {
+      setKeyword("");
+    }
+    updateParam(name, "");
   }
 
   function handleSearchSubmit(event) {
@@ -322,19 +440,6 @@ export default function AdminBuildingsPage() {
     );
   }
 
-  let resetButton = null;
-  if (hasFilter) {
-    resetButton = (
-      <button
-        type="button"
-        onClick={handleResetFilters}
-        className="text-sm text-slate-500 underline hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400"
-      >
-        {t("admin.buildings.resetFilters")}
-      </button>
-    );
-  }
-
   const roadOptions = [
     { value: "", label: t("admin.buildings.allRoadTypes") },
   ];
@@ -342,6 +447,224 @@ export default function AdminBuildingsPage() {
     roadOptions.push({ value: road, label: t("road." + road) });
   }
   roadOptions.push({ value: "none", label: t("admin.buildings.roadTypeMissing") });
+
+  const areaOptions = [{ value: "", label: t("admin.buildings.allAreas") }];
+  for (const item of areas) {
+    areaOptions.push({ value: item, label: item });
+  }
+
+  // Tên đường: đã chọn khu vực thì server chỉ trả các đường trong khu vực đó
+  const streetOptions = [{ value: "", label: t("admin.buildings.allStreets") }];
+  for (const item of streets) {
+    streetOptions.push({ value: item, label: item });
+  }
+
+  const hasRoomsOptions = [
+    { value: "", label: t("admin.buildings.filters.all") },
+    { value: "yes", label: t("admin.buildings.filters.hasRoomsYes") },
+    { value: "no", label: t("admin.buildings.filters.hasRoomsNo") },
+  ];
+
+  const elevatorOptions = [
+    { value: "", label: t("admin.buildings.filters.all") },
+    { value: "yes", label: t("admin.buildings.filters.elevatorYes") },
+    { value: "no", label: t("admin.buildings.filters.elevatorNo") },
+  ];
+
+  const parkingOptions = [{ value: "", label: t("admin.buildings.filters.all") }];
+  for (const item of PARKING_TYPES) {
+    parkingOptions.push({ value: item, label: t("parking." + item) });
+  }
+
+  const sortOptions = [];
+  for (const item of SORTS) {
+    sortOptions.push({ value: item, label: t("admin.buildings.sort." + item) });
+  }
+
+  // Tìm chữ hiển thị của giá trị đang chọn trong 1 danh sách lựa chọn
+  function findOptionLabel(options, value) {
+    for (const option of options) {
+      if (option.value === value) {
+        return option.label;
+      }
+    }
+    return value;
+  }
+
+  // Các thẻ bộ lọc đang bật, bấm × để bỏ từng cái
+  const chips = [];
+  if (q) {
+    chips.push({ name: "q", label: t("admin.buildings.filters.keyword") + ": \"" + q + "\"" });
+  }
+  if (area) {
+    chips.push({ name: "area", label: t("admin.buildings.area") + ": " + area });
+  }
+  if (street) {
+    chips.push({ name: "street", label: t("admin.buildings.street") + ": " + street });
+  }
+  if (roadType) {
+    chips.push({ name: "roadType", label: t("admin.buildings.roadType") + ": " + findOptionLabel(roadOptions, roadType) });
+  }
+  if (hasRooms) {
+    chips.push({ name: "hasRooms", label: findOptionLabel(hasRoomsOptions, hasRooms) });
+  }
+  if (elevator) {
+    chips.push({ name: "elevator", label: findOptionLabel(elevatorOptions, elevator) });
+  }
+  if (parking) {
+    chips.push({ name: "parking", label: t("admin.buildings.parking") + ": " + findOptionLabel(parkingOptions, parking) });
+  }
+  if (needsInfo) {
+    chips.push({ name: "needsInfo", label: t("admin.buildings.needsInfo") });
+  }
+  if (pet) {
+    chips.push({ name: "pet", label: t("admin.buildings.filters.pet") });
+  }
+  if (newOpening) {
+    chips.push({ name: "newOpening", label: t("room.newOpening") });
+  }
+
+  // Nút mở/đóng bộ lọc: có số bộ lọc đang bật thì hiện thêm số tròn
+  let filterCountBadge = null;
+  if (activeFilterCount > 0) {
+    filterCountBadge = (
+      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1.5 text-xs font-semibold text-white">
+        {activeFilterCount}
+      </span>
+    );
+  }
+  let filterButtonClass =
+    "inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition";
+  if (filtersOpen) {
+    filterButtonClass =
+      filterButtonClass +
+      " border-emerald-600 bg-emerald-50 text-emerald-700 dark:border-emerald-500 dark:bg-emerald-900/30 dark:text-emerald-300";
+  } else {
+    filterButtonClass =
+      filterButtonClass +
+      " border-slate-300 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800";
+  }
+
+  let filterPanel = null;
+  if (filtersOpen) {
+    filterPanel = (
+      <div id="building-filters" className="border-t border-slate-200 p-3 dark:border-slate-800 sm:p-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          <FilterSelect
+            label={t("admin.buildings.area")}
+            name="area"
+            value={area}
+            onChange={handleAreaChange}
+            options={areaOptions}
+          />
+          <FilterSelect
+            label={t("admin.buildings.street")}
+            name="street"
+            value={street}
+            onChange={handleFilterChange}
+            options={streetOptions}
+          />
+          <FilterSelect
+            label={t("admin.buildings.roadType")}
+            name="roadType"
+            value={roadType}
+            onChange={handleFilterChange}
+            options={roadOptions}
+          />
+          <FilterSelect
+            label={t("admin.buildings.roomCount")}
+            name="hasRooms"
+            value={hasRooms}
+            onChange={handleFilterChange}
+            options={hasRoomsOptions}
+          />
+          <FilterSelect
+            label={t("admin.buildings.filters.elevator")}
+            name="elevator"
+            value={elevator}
+            onChange={handleFilterChange}
+            options={elevatorOptions}
+          />
+          <FilterSelect
+            label={t("admin.buildings.parking")}
+            name="parking"
+            value={parking}
+            onChange={handleFilterChange}
+            options={parkingOptions}
+          />
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <FilterToggle
+            label={t("admin.buildings.needsInfoOnly")}
+            name="needsInfo"
+            checked={needsInfo}
+            onChange={handleCheckboxChange}
+            accentClass="border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-900/30 dark:text-amber-300"
+          />
+          <FilterToggle
+            label={t("admin.buildings.filters.pet")}
+            name="pet"
+            checked={pet}
+            onChange={handleCheckboxChange}
+            accentClass="border-emerald-500 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300"
+          />
+          <FilterToggle
+            label={t("room.newOpening")}
+            name="newOpening"
+            checked={newOpening}
+            onChange={handleCheckboxChange}
+            accentClass="border-sky-500 bg-sky-50 text-sky-700 dark:border-sky-600 dark:bg-sky-900/30 dark:text-sky-300"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  // Dòng cuối khung lọc: các thẻ đang lọc + "Xoá bộ lọc" + đang xem tòa thứ mấy
+  let chipList;
+  if (chips.length > 0) {
+    chipList = (
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {chips.map((chip) => (
+          <span
+            key={chip.name}
+            className="inline-flex max-w-full items-center gap-1 rounded-full bg-slate-100 py-1 pl-3 pr-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <span className="truncate">{chip.label}</span>
+            <button
+              type="button"
+              onClick={() => handleRemoveFilter(chip.name)}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-200 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+              aria-label={t("admin.buildings.filters.remove", { name: chip.label })}
+            >
+              <CloseIcon className="h-3 w-3" />
+            </button>
+          </span>
+        ))}
+        <button
+          type="button"
+          onClick={handleResetFilters}
+          className="text-xs font-medium text-rose-600 hover:underline dark:text-rose-400"
+        >
+          {t("admin.buildings.resetFilters")}
+        </button>
+      </div>
+    );
+  } else {
+    chipList = (
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        {t("admin.buildings.filters.none")}
+      </p>
+    );
+  }
+
+  let rangeText = "";
+  if (total > 0 && buildings.length > 0) {
+    const from = (page - 1) * PAGE_SIZE + 1;
+    const to = (page - 1) * PAGE_SIZE + buildings.length;
+    rangeText = t("admin.buildings.filters.range", { from: from, to: to, total: total });
+  }
 
   return (
     <div>
@@ -352,86 +675,62 @@ export default function AdminBuildingsPage() {
         addLabel={t("admin.buildings.add")}
       />
 
-      {/* Thanh lọc: điện thoại xếp dọc, màn rộng xếp ngang */}
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-        <form
-          onSubmit={handleSearchSubmit}
-          className="flex min-w-0 flex-1 gap-2 sm:max-w-sm"
-        >
-          <input
-            type="search"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder={t("admin.buildings.searchPlaceholder")}
-            aria-label={t("admin.common.search")}
-            className={smallSelectClass + " min-w-0 flex-1 py-2"}
-          />
-          <button
-            type="submit"
-            className={iconButtonClass + " h-10 w-10 border border-slate-300 dark:border-slate-700"}
-            aria-label={t("admin.common.search")}
-          >
-            <SearchIcon className="h-4 w-4" />
-          </button>
-        </form>
+      <section className="mb-4 rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        {/* Hàng 1: tìm kiếm + sắp xếp + nút mở bộ lọc */}
+        <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-end sm:p-4">
+          <form onSubmit={handleSearchSubmit} className="min-w-0 flex-1">
+            <label className="block">
+              <span className={fieldLabelClass}>{t("admin.common.search")}</span>
+              <span className="relative block">
+                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="search"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder={t("admin.buildings.searchPlaceholder")}
+                  className={smallSelectClass + " w-full py-2 pl-9"}
+                />
+              </span>
+            </label>
+          </form>
 
-        <select
-          name="area"
-          value={area}
-          onChange={handleAreaChange}
-          aria-label={t("admin.buildings.area")}
-          className={smallSelectClass + " py-2"}
-        >
-          <option value="">{t("admin.buildings.allAreas")}</option>
-          {areas.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+          <div className="flex items-end gap-2">
+            <label className="block min-w-0 flex-1 sm:w-48 sm:flex-none">
+              <span className={fieldLabelClass}>{t("admin.buildings.sort.label")}</span>
+              <select
+                value={sort}
+                onChange={handleSortChange}
+                className={smallSelectClass + " w-full py-2"}
+              >
+                {sortOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-        {/* Tên đường: đã chọn khu vực thì server chỉ trả các đường trong khu vực đó */}
-        <select
-          name="street"
-          value={street}
-          onChange={handleFilterChange}
-          aria-label={t("admin.buildings.street")}
-          className={smallSelectClass + " max-w-full py-2 sm:max-w-56"}
-        >
-          <option value="">{t("admin.buildings.allStreets")}</option>
-          {streets.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
+            <button
+              type="button"
+              onClick={handleToggleFilters}
+              className={filterButtonClass}
+              aria-expanded={filtersOpen}
+              aria-controls="building-filters"
+            >
+              <FilterIcon className="h-4 w-4" />
+              {t("admin.buildings.filters.title")}
+              {filterCountBadge}
+            </button>
+          </div>
+        </div>
 
-        <select
-          name="roadType"
-          value={roadType}
-          onChange={handleFilterChange}
-          aria-label={t("admin.buildings.roadType")}
-          className={smallSelectClass + " py-2"}
-        >
-          {roadOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        {filterPanel}
 
-        <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
-          <input
-            type="checkbox"
-            checked={needsInfo}
-            onChange={handleNeedsInfoChange}
-            className="h-4 w-4 accent-amber-500"
-          />
-          {t("admin.buildings.needsInfoOnly")}
-        </label>
-
-        {resetButton}
-      </div>
+        <div className="flex flex-col gap-2 border-t border-slate-200 px-3 py-2.5 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          {chipList}
+          <p className="shrink-0 text-xs text-slate-500 dark:text-slate-400">{rangeText}</p>
+        </div>
+      </section>
 
       <div className="space-y-4">
         <ErrorMessage message={actionError} />
