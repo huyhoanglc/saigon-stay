@@ -4,6 +4,7 @@ import User from "../models/User.js";
 import Room from "../models/Room.js";
 import { readPaging, readString } from "../utils/validate.js";
 import { splitWords, wordToRegex } from "../utils/search.js";
+import { logActivity } from "../utils/activityLog.js";
 
 const STATUSES = ["new", "contacted", "viewed", "closed"];
 
@@ -87,10 +88,11 @@ export async function updateInquiryStatus(req, res) {
     });
   }
 
+  // Lấy bản TRƯỚC khi sửa để ghi nhật ký "từ ... sang ..."
   const inquiry = await Inquiry.findByIdAndUpdate(
     id,
     { status: status },
-    { returnDocument: "after" },
+    { returnDocument: "before" },
   );
   if (!inquiry) {
     return res.status(404).json({
@@ -99,7 +101,21 @@ export async function updateInquiryStatus(req, res) {
     });
   }
 
-  res.json({ id: inquiry._id, status: inquiry.status });
+  if (inquiry.status !== status) {
+    let label = inquiry.phone;
+    if (inquiry.name) {
+      label = inquiry.name + " · " + inquiry.phone;
+    }
+    await logActivity(req, {
+      action: "update",
+      target: "inquiry",
+      targetId: inquiry._id,
+      label: label,
+      changes: [{ field: "status", from: inquiry.status, to: status }],
+    });
+  }
+
+  res.json({ id: inquiry._id, status: status });
 }
 
 // Gắn tên nhân viên theo mã khách điền ở form tư vấn (khách có thể gõ chữ thường: "nv001").

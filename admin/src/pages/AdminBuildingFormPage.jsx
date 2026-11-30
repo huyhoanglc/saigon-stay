@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAdminItem } from "../hooks/useAdminItem";
 import { createBuilding, updateBuilding } from "../api/client";
 import { PageHeader, StateMessage } from "../components/AdminUI";
+import LastActivityNote from "../components/LastActivityNote";
 import {
   FormSection,
   TextField,
@@ -619,6 +620,7 @@ export default function AdminBuildingFormPage() {
   return (
     <div>
       <PageHeader title={title} />
+      {id ? <LastActivityNote targetId={id} /> : null}
       {roomsSection}
       {content}
     </div>

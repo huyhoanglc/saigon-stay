@@ -2,10 +2,12 @@ import { Navigate, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import Container from "./Container";
+import { canUseAdminSite, isFullAdmin } from "../utils/roles";
 
 // Bọc các trang admin. Đây chỉ là chặn ở giao diện cho tiện,
-// bảo vệ thật sự là middleware requireRole("admin") ở server.
-export default function RequireAdmin({ children }) {
+// bảo vệ thật sự là middleware requireRole ở server.
+// adminOnly: trang chỉ admin được vào (Người dùng, Nhật ký), editor sẽ thấy 403.
+export default function RequireAdmin({ children, adminOnly }) {
   const { t } = useTranslation();
   const { user, loading, logout } = useAuth();
   const location = useLocation();
@@ -24,7 +26,12 @@ export default function RequireAdmin({ children }) {
     return <Navigate to={"/login?redirect=" + redirect} replace />;
   }
 
-  if (user.role !== "admin") {
+  let allowed = canUseAdminSite(user.role);
+  if (adminOnly && !isFullAdmin(user.role)) {
+    allowed = false;
+  }
+
+  if (!allowed) {
     return (
       <Container className="py-16 text-center">
         <p className="text-5xl font-bold text-slate-300 dark:text-slate-700">

@@ -245,6 +245,13 @@ export async function patchRoom(id, changes) {
   return response.data;
 }
 
+// Nhật ký thao tác (chỉ admin). params: { target, user, targetId, q, page, limit }
+// Trả về { items, total, page, totalPages, users }
+export async function getActivity(params) {
+  const response = await api.get("/admin/activity", { params: params });
+  return response.data;
+}
+
 // Gắn cùng 1 bộ ảnh cho mọi phòng cùng nhóm với phòng id (vd 101, 201, 301, 401)
 export async function setRoomGroupImages(id, images) {
   const response = await api.put("/admin/rooms/" + id + "/group-images", { images: images });

@@ -33,11 +33,15 @@ import {
 } from "../controllers/admin.user.controller.js";
 import { importRoHang } from "../controllers/admin.import.controller.js";
 import { listImages, listRoomImages, importImage } from "../controllers/admin.drive.controller.js";
+import { listActivity } from "../controllers/admin.activity.controller.js";
 
 const router = Router();
 
-// Mọi API bên dưới đều bắt buộc đăng nhập và phải là admin
-router.use(requireAuth, requireRole("admin"));
+// Mọi API bên dưới đều bắt buộc đăng nhập, là admin hoặc editor (nhân viên cập nhật dữ liệu).
+// Riêng quản lý user và nhật ký thì chỉ admin (xem onlyAdmin bên dưới), để editor
+// không khoá / đổi quyền được ai.
+router.use(requireAuth, requireRole("admin", "editor"));
+const onlyAdmin = requireRole("admin");
 
 router.get("/stats", getStats);
 
@@ -58,10 +62,12 @@ router.put("/rooms/:id/group-images", setGroupImages);
 router.get("/inquiries", listInquiries);
 router.patch("/inquiries/:id", updateInquiryStatus);
 
-router.get("/users", listUsers);
-router.post("/users", createStaff);
-router.patch("/users/:id", updateUser);
-router.post("/users/:id/password-email", sendUserPasswordEmail);
+router.get("/users", onlyAdmin, listUsers);
+router.post("/users", onlyAdmin, createStaff);
+router.patch("/users/:id", onlyAdmin, updateUser);
+router.post("/users/:id/password-email", onlyAdmin, sendUserPasswordEmail);
+
+router.get("/activity", onlyAdmin, listActivity);
 
 router.post("/uploads/signature", createUploadSignature);
 router.post("/uploads/cleanup", cleanupUploads);

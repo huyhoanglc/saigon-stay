@@ -5,6 +5,7 @@ import { useAdminItem } from "../hooks/useAdminItem";
 import { useAdminBuildings } from "../hooks/useAdminBuildings";
 import { createRoom, updateRoom, setRoomGroupImages } from "../api/client";
 import { PageHeader, StateMessage } from "../components/AdminUI";
+import LastActivityNote from "../components/LastActivityNote";
 import {
   FormSection,
   TextField,
@@ -452,6 +453,7 @@ export default function AdminRoomFormPage() {
   return (
     <div>
       <PageHeader title={title} />
+      {id ? <LastActivityNote targetId={id} /> : null}
       {content}
     </div>
   );

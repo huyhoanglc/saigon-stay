@@ -4,10 +4,19 @@ import { readString, readPaging } from "../utils/validate.js";
 import { buildWordConditions } from "../utils/search.js";
 import { normalizeStaffCode, saveWithNewStaffCode } from "../utils/staff.js";
 import { sendPasswordEmail } from "../utils/passwordToken.js";
+import { logActivity, diffChanges } from "../utils/activityLog.js";
 
-const ROLES = ["guest", "sale", "admin"];
+// Tên dễ đọc của 1 user cho nhật ký: "Huy Staff (huy@gmail.com)"
+function userLogLabel(user) {
+  if (user.email) {
+    return user.name + " (" + user.email + ")";
+  }
+  return user.name;
+}
+
+const ROLES = ["guest", "sale", "editor", "admin"];
 // Vai trò của nhân viên (được cấp mã nhân viên)
-const STAFF_ROLES = ["sale", "admin"];
+const STAFF_ROLES = ["sale", "editor", "admin"];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Số di động Việt Nam: 0 hoặc +84, sau đó là đầu 3/5/7/8/9 và 8 số
 const PHONE_REGEX = /^(0|\+84)(3|5|7|8|9)\d{8}$/;
@@ -178,6 +187,9 @@ export async function updateUser(req, res) {
       .json({ code: "USER_NOT_FOUND", message: "Không tìm thấy người dùng" });
   }
 
+  // Nhớ giá trị cũ để ghi nhật ký
+  const oldData = { role: user.role, isActive: user.isActive, staffCode: user.staffCode };
+
   // Chỉ tính là thay đổi khi giá trị mới khác giá trị cũ
   let hasChanged = false;
   if (changes.role !== undefined && changes.role !== user.role) {
@@ -206,6 +218,21 @@ export async function updateUser(req, res) {
     await saveWithNewStaffCode(user);
   } else {
     await user.save();
+  }
+
+  const logChanges = diffChanges(oldData, {
+    role: user.role,
+    isActive: user.isActive,
+    staffCode: user.staffCode,
+  });
+  if (logChanges.length > 0) {
+    await logActivity(req, {
+      action: "update",
+      target: "user",
+      targetId: user._id,
+      label: userLogLabel(user),
+      changes: logChanges,
+    });
   }
 
   res.json({ user: toAdminUser(user) });
@@ -277,6 +304,14 @@ export async function createStaff(req, res) {
     await saveWithNewStaffCode(user);
   }
 
+  await logActivity(req, {
+    action: "create",
+    target: "user",
+    targetId: user._id,
+    label: userLogLabel(user),
+    note: "Tạo tài khoản " + user.role + ", mã " + user.staffCode,
+  });
+
   const mail = await sendPasswordEmail(user, "invite");
   res.status(201).json(buildMailResponse(user, mail));
 }
@@ -332,5 +367,16 @@ export async function sendUserPasswordEmail(req, res) {
   const mail = await sendPasswordEmail(user, purpose);
   const result = buildMailResponse(user, mail);
   result.purpose = purpose;
+
+  let action = "password_email";
+  if (purpose === "invite") {
+    action = "invite";
+  }
+  await logActivity(req, {
+    action: action,
+    target: "user",
+    targetId: user._id,
+    label: userLogLabel(user),
+  });
   res.json(result);
 }

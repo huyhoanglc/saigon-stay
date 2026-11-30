@@ -12,6 +12,20 @@ import {
   readPaging,
 } from "../utils/validate.js";
 import { splitWords, wordToRegex } from "../utils/search.js";
+import { logActivity, diffChanges, buildingLogLabel } from "../utils/activityLog.js";
+
+// Tên dễ đọc của 1 phòng cho nhật ký: "Phòng 101 · 89/6 Cách Mạng Tháng Tám, Quận 1"
+async function roomLogLabel(code, buildingId) {
+  const building = await Building.findById(buildingId).select(
+    "name address.houseNumber address.street address.area"
+  );
+  let label = "Phòng " + code;
+  const buildingLabel = buildingLogLabel(building);
+  if (buildingLabel !== "") {
+    label = label + " · " + buildingLabel;
+  }
+  return label;
+}
 import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
 
 const LAYOUTS = ["studio", "duplex", "1br", "2br", "3br"];
@@ -511,6 +525,14 @@ export async function setGroupImages(req, res) {
 
   await Room.updateMany({ _id: { $in: ids } }, { $set: { images: images } });
 
+  await logActivity(req, {
+    action: "images",
+    target: "room",
+    targetId: room._id,
+    label: await roomLogLabel(room.code, room.building),
+    note: "Gắn " + images.length + " ảnh cho " + ids.length + " phòng: " + codes.join(", "),
+  });
+
   // Xoá sau khi đã cập nhật, để hàm xoá thấy đúng là không còn phòng nào dùng ảnh cũ
   const removed = findRemovedImages(oldImages, images);
   await deleteUnusedImages(removed);
@@ -540,6 +562,12 @@ export async function createRoom(req, res) {
   }
 
   const room = await Room.create(result.data);
+  await logActivity(req, {
+    action: "create",
+    target: "room",
+    targetId: room._id,
+    label: await roomLogLabel(room.code, room.building),
+  });
   res.status(201).json({ id: room._id });
 }
 
@@ -576,9 +604,22 @@ export async function updateRoom(req, res) {
 
   // Nhớ danh sách ảnh cũ để biết ảnh nào bị bỏ đi
   const oldImages = room.images.slice();
+  // Nhớ dữ liệu cũ để ghi nhật ký những trường đã đổi
+  const oldData = room.toObject();
 
   room.set(result.data);
   await room.save();
+
+  const changes = diffChanges(oldData, result.data);
+  if (changes.length > 0) {
+    await logActivity(req, {
+      action: "update",
+      target: "room",
+      targetId: room._id,
+      label: await roomLogLabel(room.code, room.building),
+      changes: changes,
+    });
+  }
 
   // Lưu xong mới xoá ảnh trên Cloudinary (nếu lưu lỗi thì ảnh vẫn còn nguyên)
   await deleteUnusedImages(findRemovedImages(oldImages, result.data.images));
@@ -624,14 +665,34 @@ export async function patchRoom(req, res) {
       .json({ code: "NOTHING_TO_UPDATE", message: "Không có gì để cập nhật" });
   }
 
-  const room = await Room.findByIdAndUpdate(id, changes, {
-    returnDocument: "after",
+  // Lấy bản TRƯỚC khi sửa để ghi nhật ký "từ ... sang ..."
+  const before = await Room.findByIdAndUpdate(id, changes, {
+    returnDocument: "before",
   });
-  if (!room) {
+  if (!before) {
     return sendRoomNotFound(res);
   }
 
-  res.json({ id: room._id, status: room.status, isHot: room.isHot });
+  const logChanges = diffChanges(before.toObject(), changes);
+  if (logChanges.length > 0) {
+    await logActivity(req, {
+      action: "update",
+      target: "room",
+      targetId: before._id,
+      label: await roomLogLabel(before.code, before.building),
+      changes: logChanges,
+    });
+  }
+
+  let newStatus = before.status;
+  if (changes.status !== undefined) {
+    newStatus = changes.status;
+  }
+  let newIsHot = before.isHot;
+  if (changes.isHot !== undefined) {
+    newIsHot = changes.isHot;
+  }
+  res.json({ id: before._id, status: newStatus, isHot: newIsHot });
 }
 
 // DELETE /api/admin/rooms/:id
@@ -647,6 +708,13 @@ export async function deleteRoom(req, res) {
   }
 
   await deleteUnusedImages(deleted.images);
+
+  await logActivity(req, {
+    action: "delete",
+    target: "room",
+    targetId: deleted._id,
+    label: await roomLogLabel(deleted.code, deleted.building),
+  });
 
   res.json({ code: "ROOM_DELETED" });
 }

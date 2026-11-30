@@ -10,19 +10,33 @@ import {
   MessageIcon,
   UsersIcon,
   UploadIcon,
+  HistoryIcon,
 } from "../components/Icons";
+import { useAuth } from "../hooks/useAuth";
+import { isFullAdmin } from "../utils/roles";
 
 export default function AdminLayout() {
   const { t } = useTranslation();
+  const { user } = useAuth();
 
-  const navItems = [
+  const allNavItems = [
     { to: "/", label: t("admin.nav.dashboard"), icon: DashboardIcon, end: true },
     { to: "/buildings", label: t("admin.nav.buildings"), icon: BuildingIcon, end: false },
     { to: "/rooms", label: t("admin.nav.rooms"), icon: DoorIcon, end: false },
     { to: "/inquiries", label: t("admin.nav.inquiries"), icon: MessageIcon, end: false },
-    { to: "/users", label: t("admin.nav.users"), icon: UsersIcon, end: false },
+    { to: "/users", label: t("admin.nav.users"), icon: UsersIcon, end: false, adminOnly: true },
     { to: "/import", label: t("admin.nav.import"), icon: UploadIcon, end: false },
+    { to: "/activity", label: t("admin.nav.activity"), icon: HistoryIcon, end: false, adminOnly: true },
   ];
+
+  // Editor không thấy mục chỉ dành cho admin (Người dùng, Nhật ký)
+  const navItems = [];
+  for (const item of allNavItems) {
+    if (item.adminOnly && !isFullAdmin(user.role)) {
+      continue;
+    }
+    navItems.push(item);
+  }
 
   function getNavClass({ isActive }) {
     let cls =

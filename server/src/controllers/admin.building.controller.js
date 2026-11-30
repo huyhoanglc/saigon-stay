@@ -12,6 +12,7 @@ import {
   readPaging,
 } from "../utils/validate.js";
 import { buildWordConditions } from "../utils/search.js";
+import { logActivity, diffChanges, buildingLogLabel } from "../utils/activityLog.js";
 import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
 
 // Admin được xem đủ, kể cả các trường ẩn với khách
@@ -508,6 +509,12 @@ export async function createBuilding(req, res) {
   }
 
   const building = await Building.create(result.data);
+  await logActivity(req, {
+    action: "create",
+    target: "building",
+    targetId: building._id,
+    label: buildingLogLabel(building),
+  });
   res.status(201).json({ id: building._id });
 }
 
@@ -535,9 +542,22 @@ export async function updateBuilding(req, res) {
 
   // Nhớ danh sách ảnh cũ để biết ảnh nào bị bỏ đi
   const oldImages = building.images.slice();
+  // Nhớ dữ liệu cũ để ghi nhật ký những trường đã đổi
+  const oldData = building.toObject();
 
   building.set(result.data);
   await building.save();
+
+  const changes = diffChanges(oldData, result.data);
+  if (changes.length > 0) {
+    await logActivity(req, {
+      action: "update",
+      target: "building",
+      targetId: building._id,
+      label: buildingLogLabel(building),
+      changes: changes,
+    });
+  }
 
   // Lưu xong mới xoá ảnh trên Cloudinary (nếu lưu lỗi thì ảnh vẫn còn nguyên)
   await deleteUnusedImages(findRemovedImages(oldImages, result.data.images));
@@ -553,7 +573,7 @@ export async function deleteBuilding(req, res) {
     return sendInvalidId(res);
   }
 
-  const building = await Building.findById(id).select("_id");
+  const building = await Building.findById(id).select("_id name address.houseNumber address.street address.area");
   if (!building) {
     return sendBuildingNotFound(res);
   }
@@ -586,6 +606,18 @@ export async function deleteBuilding(req, res) {
 
   // Xoá dữ liệu xong mới xoá ảnh (ảnh nào còn chỗ khác dùng thì được giữ lại)
   await deleteUnusedImages(deleted.images.concat(roomImages));
+
+  let note = "";
+  if (roomCount > 0) {
+    note = "Xoá luôn " + roomCount + " phòng";
+  }
+  await logActivity(req, {
+    action: "delete",
+    target: "building",
+    targetId: building._id,
+    label: buildingLogLabel(building),
+    note: note,
+  });
 
   res.json({ code: "BUILDING_DELETED", deletedRooms: roomCount });
 }

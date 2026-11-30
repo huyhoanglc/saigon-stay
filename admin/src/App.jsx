@@ -12,6 +12,7 @@ import AdminInquiriesPage from "./pages/AdminInquiriesPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminImportPage from "./pages/AdminImportPage";
+import AdminActivityPage from "./pages/AdminActivityPage";
 
 function NotFound() {
   const { t } = useTranslation();
@@ -40,7 +41,7 @@ export default function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
 
-        {/* Mọi trang còn lại đều cần đăng nhập bằng tài khoản admin */}
+        {/* Mọi trang còn lại đều cần đăng nhập bằng tài khoản admin hoặc editor */}
         <Route
           element={
             <RequireAdmin>
@@ -56,7 +57,22 @@ export default function App() {
           <Route path="rooms/new" element={<AdminRoomFormPage />} />
           <Route path="rooms/:id" element={<AdminRoomFormPage />} />
           <Route path="inquiries" element={<AdminInquiriesPage />} />
-          <Route path="users" element={<AdminUsersPage />} />
+          <Route
+            path="users"
+            element={
+              <RequireAdmin adminOnly>
+                <AdminUsersPage />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="activity"
+            element={
+              <RequireAdmin adminOnly>
+                <AdminActivityPage />
+              </RequireAdmin>
+            }
+          />
           <Route path="import" element={<AdminImportPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFound />} />

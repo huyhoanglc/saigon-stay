@@ -1,6 +1,7 @@
 import { readXlsx } from "../import/readXlsx.js";
 import { parseRoHang } from "../import/roHang.js";
 import { applyRoHang } from "../import/applyRoHang.js";
+import { logActivity } from "../utils/activityLog.js";
 import { DriveError } from "../utils/googleDrive.js";
 import {
   isDriveIndexConfigured,
@@ -91,6 +92,18 @@ export async function importRoHang(req, res) {
 
   const drive = await matchDriveFolders(parsed.projects, parsed.issues);
   const summary = await applyRoHang(parsed.projects, commit);
+
+  // Chỉ ghi nhật ký khi nhập thật (xem trước thì không đổi gì)
+  if (commit) {
+    await logActivity(req, {
+      action: "import",
+      target: "import",
+      label: "Nhập Excel rổ hàng",
+      note:
+        "Tòa: tạo " + summary.buildingsCreated + ", cập nhật " + summary.buildingsUpdated +
+        ". Phòng: tạo " + summary.roomsCreated + ", cập nhật " + summary.roomsUpdated,
+    });
+  }
 
   res.json({
     committed: commit,
