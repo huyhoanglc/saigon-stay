@@ -13,6 +13,8 @@ import { ErrorMessage } from "../components/FormFields";
 import { thClass, tdClass, smallSelectClass, rowClass } from "../components/adminStyles";
 import Pagination from "../components/Pagination";
 import { INQUIRY_STATUSES } from "../utils/constants";
+import SearchBox from "../components/SearchBox";
+import { useLiveSearch } from "../hooks/useLiveSearch";
 
 export default function AdminInquiriesPage() {
   const { t, i18n } = useTranslation();
@@ -21,22 +23,44 @@ export default function AdminInquiriesPage() {
   const [actionError, setActionError] = useState("");
 
   const status = searchParams.get("status") || "";
+  const q = searchParams.get("q") || "";
   let page = Number(searchParams.get("page"));
   if (!Number.isInteger(page) || page < 1) {
     page = 1;
   }
 
+  // Chữ đang gõ trong ô tìm kiếm, tự lọc khi ngừng gõ
+  const [keyword, setKeyword] = useLiveSearch(q, setSearchParams);
+
   const { inquiries, total, totalPages, loading, error } = useAdminInquiries({
     status: status,
+    q: q,
     page: page,
     reloadKey: reloadKey,
   });
 
+  // Đổi trạng thái thì về trang 1, vẫn giữ từ khoá đang tìm
   function handleStatusFilter(newStatus) {
-    const next = new URLSearchParams();
+    const next = new URLSearchParams(searchParams);
     if (newStatus) {
       next.set("status", newStatus);
+    } else {
+      next.delete("status");
     }
+    next.delete("page");
+    setSearchParams(next);
+  }
+
+  // Bấm Enter thì tìm ngay, không chờ
+  function handleSearchSubmit() {
+    const next = new URLSearchParams(searchParams);
+    const trimmed = keyword.trim();
+    if (trimmed) {
+      next.set("q", trimmed);
+    } else {
+      next.delete("q");
+    }
+    next.delete("page");
     setSearchParams(next);
   }
 
@@ -87,13 +111,28 @@ export default function AdminInquiriesPage() {
     return cls;
   }
 
+  // Chỉ hiện "Đang tải" ở lần đầu. Đang gõ tìm thì giữ bảng cũ và làm mờ đi, đỡ bị nháy.
+  let isFirstLoad = false;
+  if (loading && inquiries.length === 0) {
+    isFirstLoad = true;
+  }
+  let contentClass = "transition-opacity";
+  if (loading && !isFirstLoad) {
+    contentClass = contentClass + " pointer-events-none opacity-60";
+  }
+
   let content;
-  if (loading) {
+  if (isFirstLoad) {
     content = <StateMessage>{t("common.loading")}</StateMessage>;
   } else if (error) {
     content = <StateMessage isError>{t("errors." + error.code)}</StateMessage>;
   } else if (inquiries.length === 0) {
-    content = <StateMessage>{t("admin.inquiries.empty")}</StateMessage>;
+    // Có tìm kiếm mà không ra thì nói rõ là không có kết quả phù hợp
+    let emptyText = t("admin.inquiries.empty");
+    if (q) {
+      emptyText = t("admin.inquiries.noMatch");
+    }
+    content = <StateMessage>{emptyText}</StateMessage>;
   } else {
     content = (
       <>
@@ -227,9 +266,21 @@ export default function AdminInquiriesPage() {
         ))}
       </div>
 
+      <div className="mb-4">
+        <SearchBox
+          value={keyword}
+          onChange={setKeyword}
+          onSubmit={handleSearchSubmit}
+          placeholder={t("admin.inquiries.searchPlaceholder")}
+          label={t("admin.common.search")}
+        />
+      </div>
+
       <div className="space-y-4">
         <ErrorMessage message={actionError} />
-        {content}
+        <div className={contentClass} aria-busy={loading}>
+          {content}
+        </div>
       </div>
     </div>
   );

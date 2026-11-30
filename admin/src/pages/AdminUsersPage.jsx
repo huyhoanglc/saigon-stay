@@ -21,7 +21,9 @@ import {
 import Pagination from "../components/Pagination";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
-import { SearchIcon, PencilIcon, KeyIcon, MailIcon } from "../components/Icons";
+import { PencilIcon, KeyIcon, MailIcon } from "../components/Icons";
+import SearchBox from "../components/SearchBox";
+import { useLiveSearch } from "../hooks/useLiveSearch";
 import StaffFormDialog from "../components/StaffFormDialog";
 import StaffCodeDialog from "../components/StaffCodeDialog";
 import InviteResultDialog from "../components/InviteResultDialog";
@@ -51,7 +53,8 @@ export default function AdminUsersPage() {
     page = 1;
   }
 
-  const [keyword, setKeyword] = useState(q);
+  // Chữ đang gõ trong ô tìm kiếm, tự lọc khi ngừng gõ
+  const [keyword, setKeyword] = useLiveSearch(q, setSearchParams);
 
   // Tải cả 2 nhóm để tab nào cũng hiện được số lượng.
   // Nhóm không xem thì chỉ cần trang 1 (lấy tổng số).
@@ -99,8 +102,8 @@ export default function AdminUsersPage() {
     setSearchParams(next);
   }
 
-  function handleSearchSubmit(event) {
-    event.preventDefault();
+  // Bấm Enter thì tìm ngay, không chờ
+  function handleSearchSubmit() {
     updateParam("q", keyword.trim());
   }
 
@@ -244,8 +247,18 @@ export default function AdminUsersPage() {
     roleOptions.push({ value: item, label: t("userRole." + item) });
   }
 
+  // Chỉ hiện "Đang tải" ở lần đầu. Đang gõ tìm thì giữ bảng cũ và làm mờ đi, đỡ bị nháy.
+  let isFirstLoad = false;
+  if (loading && users.length === 0) {
+    isFirstLoad = true;
+  }
+  let contentClass = "transition-opacity";
+  if (loading && !isFirstLoad) {
+    contentClass = contentClass + " pointer-events-none opacity-60";
+  }
+
   let content;
-  if (loading) {
+  if (isFirstLoad) {
     content = <StateMessage>{t("common.loading")}</StateMessage>;
   } else if (error) {
     content = <StateMessage isError>{t("errors." + error.code)}</StateMessage>;
@@ -493,29 +506,21 @@ export default function AdminUsersPage() {
         {t("admin.users.note")}
       </p>
 
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-        <form onSubmit={handleSearchSubmit} className="flex min-w-0 flex-1 gap-2 sm:max-w-xs">
-          <input
-            type="search"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder={t("admin.users.searchPlaceholder")}
-            aria-label={t("admin.common.search")}
-            className={smallSelectClass + " min-w-0 flex-1 py-2"}
-          />
-          <button
-            type="submit"
-            className={iconButtonClass + " h-10 w-10 border border-slate-300 dark:border-slate-700"}
-            aria-label={t("admin.common.search")}
-          >
-            <SearchIcon className="h-4 w-4" />
-          </button>
-        </form>
+      <div className="mb-4">
+        <SearchBox
+          value={keyword}
+          onChange={setKeyword}
+          onSubmit={handleSearchSubmit}
+          placeholder={t("admin.users.searchPlaceholder")}
+          label={t("admin.common.search")}
+        />
       </div>
 
       <div className="space-y-4">
         <ErrorMessage message={actionError} />
-        {content}
+        <div className={contentClass} aria-busy={loading}>
+          {content}
+        </div>
       </div>
       <ConfirmDialog {...dialogProps} />
       <StaffFormDialog

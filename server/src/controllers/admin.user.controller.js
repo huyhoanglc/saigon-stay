@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import User from "../models/User.js";
-import { readString, escapeRegex, readPaging } from "../utils/validate.js";
+import { readString, readPaging } from "../utils/validate.js";
+import { buildWordConditions } from "../utils/search.js";
 import { normalizeStaffCode, saveWithNewStaffCode } from "../utils/staff.js";
 import { sendPasswordEmail } from "../utils/passwordToken.js";
 
@@ -68,11 +69,11 @@ export async function listUsers(req, res) {
     filter.role = query.role;
   }
 
-  // Tìm theo tên, email hoặc mã nhân viên, không phân biệt hoa thường
+  // Tìm theo từng từ, không cần dấu: tên, email, mã nhân viên, số điện thoại
   const keyword = readString(query.q);
-  if (keyword !== "") {
-    const pattern = new RegExp(escapeRegex(keyword), "i");
-    filter.$or = [{ name: pattern }, { email: pattern }, { staffCode: pattern }];
+  const keywordConditions = buildWordConditions(keyword, ["name", "email", "staffCode", "phone"]);
+  if (keywordConditions.length > 0) {
+    filter.$and = keywordConditions;
   }
 
   const skip = (paging.page - 1) * paging.limit;

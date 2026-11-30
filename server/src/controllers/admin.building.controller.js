@@ -9,9 +9,9 @@ import {
   isNumberInRange,
   isIntegerInRange,
   readImages,
-  escapeRegex,
   readPaging,
 } from "../utils/validate.js";
+import { buildWordConditions } from "../utils/search.js";
 import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
 
 // Admin được xem đủ, kể cả các trường ẩn với khách
@@ -19,6 +19,16 @@ const HIDDEN_FIELDS = "+address.houseNumber +contact +sourcing";
 
 const ROAD_TYPES = ["street_front", "car_alley", "motorbike_alley"];
 const PARKING_TYPES = ["basement", "garage", "none"];
+
+// Các trường được tìm ở ô tìm kiếm trang Tòa nhà
+const BUILDING_SEARCH_FIELDS = [
+  "name",
+  "projectCode",
+  "address.houseNumber",
+  "address.street",
+  "address.ward",
+  "address.area",
+];
 
 // Bộ lọc dạng có / không (số phòng, thang máy)
 const YES_NO = ["yes", "no"];
@@ -221,18 +231,11 @@ async function buildBuildingFilter(query) {
   // Gom các điều kiện vào $and vì có 2 nhóm "hoặc" (tìm kiếm, cần bổ sung) không được ghi đè nhau
   const conditions = [];
 
-  // Tìm theo tên, mã dự án, số nhà, tên đường (không phân biệt hoa thường)
+  // Tìm theo từng từ, không cần dấu: tên, mã dự án, số nhà, tên đường, phường, khu vực
   const keyword = readString(query.q);
-  if (keyword !== "") {
-    const pattern = new RegExp(escapeRegex(keyword), "i");
-    conditions.push({
-      $or: [
-        { name: pattern },
-        { projectCode: pattern },
-        { "address.houseNumber": pattern },
-        { "address.street": pattern },
-      ],
-    });
+  const keywordConditions = buildWordConditions(keyword, BUILDING_SEARCH_FIELDS);
+  for (const condition of keywordConditions) {
+    conditions.push(condition);
   }
 
   const area = readString(query.area);

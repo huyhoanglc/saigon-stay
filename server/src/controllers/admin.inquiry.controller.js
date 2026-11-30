@@ -1,11 +1,13 @@
 import mongoose from "mongoose";
 import Inquiry from "../models/Inquiry.js";
 import User from "../models/User.js";
-import { readPaging } from "../utils/validate.js";
+import Room from "../models/Room.js";
+import { readPaging, readString } from "../utils/validate.js";
+import { splitWords, wordToRegex } from "../utils/search.js";
 
 const STATUSES = ["new", "contacted", "viewed", "closed"];
 
-// GET /api/admin/inquiries?status=&page=&limit=
+// GET /api/admin/inquiries?status=&q=&page=&limit=
 export async function listInquiries(req, res) {
   const query = req.query;
   const paging = readPaging(query, 10, 100);
@@ -19,6 +21,27 @@ export async function listInquiries(req, res) {
       });
     }
     filter.status = query.status;
+  }
+
+  // Tìm theo từng từ, không cần dấu: tên khách, số điện thoại, mã nhân viên, ghi chú, hoặc mã phòng
+  const keyword = readString(query.q);
+  const words = splitWords(keyword);
+  if (words.length > 0) {
+    const conditions = [];
+    for (const word of words) {
+      const regex = wordToRegex(word);
+      const matchedRoomIds = await Room.distinct("_id", { code: regex });
+      conditions.push({
+        $or: [
+          { name: regex },
+          { phone: regex },
+          { staffCode: regex },
+          { note: regex },
+          { room: { $in: matchedRoomIds } },
+        ],
+      });
+    }
+    filter.$and = conditions;
   }
 
   const skip = (paging.page - 1) * paging.limit;

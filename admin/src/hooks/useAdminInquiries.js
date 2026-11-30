@@ -3,6 +3,7 @@ import { getAdminInquiries } from "../api/client";
 
 export function useAdminInquiries(options) {
   const status = options.status;
+  const q = options.q;
   const page = options.page;
   const reloadKey = options.reloadKey;
 
@@ -22,6 +23,9 @@ export function useAdminInquiries(options) {
       const params = { page: page };
       if (status) {
         params.status = status;
+      }
+      if (q) {
+        params.q = q;
       }
 
       try {
@@ -47,7 +51,7 @@ export function useAdminInquiries(options) {
     return () => {
       ignore = true;
     };
-  }, [status, page, reloadKey]);
+  }, [status, q, page, reloadKey]);
 
   return {
     inquiries: inquiries,

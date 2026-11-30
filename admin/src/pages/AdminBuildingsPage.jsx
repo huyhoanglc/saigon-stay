@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAdminBuildingList } from "../hooks/useAdminBuildingList";
@@ -35,9 +35,7 @@ import Pagination from "../components/Pagination";
 import { ROAD_TYPES, PARKING_TYPES } from "../utils/constants";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
-
-// Ngừng gõ bao lâu thì mới tìm (mili giây)
-const SEARCH_DELAY_MS = 400;
+import { useLiveSearch } from "../hooks/useLiveSearch";
 
 // Số tòa mỗi trang, khớp với mặc định ở server (readPaging(query, 10, 100))
 const PAGE_SIZE = 10;
@@ -101,7 +99,7 @@ export default function AdminBuildingsPage() {
   });
 
   // Chữ đang gõ trong ô tìm kiếm. Khác với q (đang dùng để lọc) cho tới khi ngừng gõ.
-  const [keyword, setKeyword] = useState(q);
+  const [keyword, setKeyword] = useLiveSearch(q, setSearchParams);
 
   const { buildings, total, totalPages, areas, streets, loading, error } =
     useAdminBuildingList({
@@ -121,32 +119,6 @@ export default function AdminBuildingsPage() {
     });
   const { askConfirm, dialogProps } = useConfirm();
 
-  // Tìm khi đang gõ: ngừng gõ 0.4 giây mới đưa từ khoá lên URL (để hook gọi API).
-  // Gõ tiếp trước 0.4 giây thì huỷ hẹn giờ cũ → gõ cả chữ dài cũng chỉ gọi server 1-2 lần.
-  useEffect(() => {
-    const trimmed = keyword.trim();
-    if (trimmed === q) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      // Dạng hàm: lấy URL mới nhất, không ghi đè bộ lọc khác vừa đổi trong lúc chờ
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev);
-        if (trimmed) {
-          next.set("q", trimmed);
-        } else {
-          next.delete("q");
-        }
-        next.delete("page");
-        return next;
-      });
-    }, SEARCH_DELAY_MS);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [keyword, q, setSearchParams]);
 
   // Cập nhật 1 tham số trên URL, đổi bộ lọc thì quay về trang 1
   function updateParam(name, value) {
