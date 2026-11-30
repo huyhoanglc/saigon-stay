@@ -52,7 +52,7 @@ function layout(preheader, bodyHtml) {
         </tr>
         <tr>
           <td style="padding:20px 8px 0 8px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:${MUTED_COLOR};text-align:center;">
-            Đây là email tự động từ ${BRAND}, vui lòng không trả lời email này.<br>
+            Email này được gửi từ ${BRAND}. Cần hỗ trợ? Hãy trả lời email này.<br>
             Căn hộ dịch vụ tại TP. Hồ Chí Minh
           </td>
         </tr>
@@ -135,7 +135,7 @@ ${fallbackLink(data.link)}`;
     staffCodeLine +
     "\nĐặt mật khẩu tại: " + data.link + "\n" +
     "Liên kết có hiệu lực trong " + data.expiresHours + " giờ và chỉ dùng được một lần.\n\n" +
-    "Đây là email tự động, vui lòng không trả lời.";
+    "Cần hỗ trợ? Hãy trả lời email này.";
 
   return {
     subject: "[" + BRAND + "] Mời bạn kích hoạt tài khoản nhân viên",
@@ -160,7 +160,7 @@ ${fallbackLink(data.link)}`;
     "Đặt mật khẩu mới tại: " + data.link + "\n" +
     "Liên kết có hiệu lực trong " + data.expiresHours + " giờ và chỉ dùng được một lần.\n" +
     "Nếu bạn không yêu cầu, hãy bỏ qua email này.\n\n" +
-    "Đây là email tự động, vui lòng không trả lời.";
+    "Cần hỗ trợ? Hãy trả lời email này.";
 
   return {
     subject: "[" + BRAND + "] Đặt lại mật khẩu",

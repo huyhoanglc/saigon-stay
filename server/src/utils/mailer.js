@@ -1,8 +1,16 @@
-// Gửi email qua Resend (https://resend.com) bằng fetch có sẵn của Node, không cần thư viện.
-// Biến môi trường:
+import { isGmailConfigured, sendGmail } from "./gmail.js";
+
+// Gửi email, không cần thư viện. Có 2 cách, tự chọn theo biến môi trường:
+//   1. Gmail API (xem utils/gmail.js): ưu tiên nếu có đủ biến GMAIL_*. Mail đi từ Gmail của chủ web,
+//      ít vào Spam hơn domain mới.
+//   2. Resend (https://resend.com): dùng khi chưa cấu hình Gmail.
+// Biến môi trường của Resend:
 //   RESEND_API_KEY  khoá API của Resend (bắt đầu bằng "re_")
 //   MAIL_FROM       người gửi, vd "SaiGon Stay <no-reply@huyhoanggia.id.vn>"
 //                   (domain phải được xác thực trên Resend, nếu không mail bị từ chối)
+//   MAIL_REPLY_TO   (không bắt buộc) hộp thư thật nhận phản hồi, vd Gmail của chủ web.
+//                   Mail cho phép trả lời, và người nhận có trả lời, giúp Gmail tin tưởng domain hơn,
+//                   ít bị vào Spam hơn kiểu "no-reply".
 
 const RESEND_API = "https://api.resend.com/emails";
 
@@ -13,8 +21,15 @@ export class MailError extends Error {
   }
 }
 
-export function isMailConfigured() {
+function isResendConfigured() {
   if (process.env.RESEND_API_KEY && process.env.MAIL_FROM) {
+    return true;
+  }
+  return false;
+}
+
+export function isMailConfigured() {
+  if (isGmailConfigured() || isResendConfigured()) {
     return true;
   }
   return false;
@@ -23,7 +38,29 @@ export function isMailConfigured() {
 // Gửi 1 email. html: bản đẹp, text: bản chữ thường (cho ứng dụng mail không hiện HTML, và giảm bị coi là spam)
 export async function sendMail(to, subject, html, text) {
   if (!isMailConfigured()) {
-    throw new MailError("MAIL_NOT_CONFIGURED", "Chưa cấu hình RESEND_API_KEY / MAIL_FROM");
+    throw new MailError("MAIL_NOT_CONFIGURED", "Chưa cấu hình gửi email (GMAIL_* hoặc RESEND_API_KEY / MAIL_FROM)");
+  }
+
+  if (isGmailConfigured()) {
+    try {
+      await sendGmail(to, subject, html, text, process.env.MAIL_REPLY_TO);
+    } catch (err) {
+      // Ghi log để dò lỗi trên Render (detail là lời nhắn của Google, không chứa token)
+      console.error("Gửi Gmail lỗi: " + err.message + " " + (err.detail || ""));
+      throw new MailError("MAIL_FAILED", "Gửi email thất bại");
+    }
+    return;
+  }
+
+  const payload = {
+    from: process.env.MAIL_FROM,
+    to: [to],
+    subject: subject,
+    html: html,
+    text: text,
+  };
+  if (process.env.MAIL_REPLY_TO) {
+    payload.reply_to = process.env.MAIL_REPLY_TO;
   }
 
   let response;
@@ -34,13 +71,7 @@ export async function sendMail(to, subject, html, text) {
         Authorization: "Bearer " + process.env.RESEND_API_KEY,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from: process.env.MAIL_FROM,
-        to: [to],
-        subject: subject,
-        html: html,
-        text: text,
-      }),
+      body: JSON.stringify(payload),
     });
   } catch (err) {
     throw new MailError("MAIL_FAILED", "Không kết nối được Resend: " + err.message);
