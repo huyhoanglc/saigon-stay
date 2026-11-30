@@ -14,3 +14,24 @@ export function formatShort(value) {
   if (value >= 1000) return `${+(value / 1000).toFixed(1)}k`;
   return String(value);
 }
+
+// Nhãn tòa nhà cho admin: số nhà + tên đường + khu vực, vd "159/30 Hòa Hưng, Quận 10".
+// Tên tòa thường chỉ là "tên đường, quận" nên nhiều tòa trùng tên, phải có số nhà mới phân biệt được.
+export function formatBuildingLabel(building) {
+  if (!building) {
+    return "-";
+  }
+  const address = building.address;
+  if (!address || !address.street) {
+    return building.name;
+  }
+
+  let label = address.street;
+  if (address.houseNumber) {
+    label = address.houseNumber + " " + address.street;
+  }
+  if (address.area) {
+    label = label + ", " + address.area;
+  }
+  return label;
+}

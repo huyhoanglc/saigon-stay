@@ -20,8 +20,10 @@ const FURNITURES = ["full", "basic", "empty"];
 const STATUSES = ["available", "upcoming", "rented", "hidden"];
 const MAX_PRICE = 1000000000;
 
-// Admin xem danh sách thì chỉ cần vài trường của tòa nhà
-const BUILDING_LIST_FIELDS = "name address.street address.ward address.area";
+// Admin xem danh sách thì chỉ cần vài trường của tòa nhà.
+// Có cả số nhà vì đây là API chỉ admin gọi được, cần số nhà để biết đúng tòa nào.
+const BUILDING_LIST_FIELDS =
+  "name address.houseNumber address.street address.ward address.area";
 
 // Kiểm tra và lấy dữ liệu phòng từ body. Trả về { data } hoặc { error }.
 // Chưa kiểm tra tòa nhà có tồn tại không (cần query DB, làm ở controller).

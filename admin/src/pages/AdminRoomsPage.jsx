@@ -23,7 +23,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
 import { PencilIcon, TrashIcon, SearchIcon } from "../components/Icons";
 import { ROOM_STATUSES } from "../utils/constants";
-import { formatPrice } from "../utils/format";
+import { formatPrice, formatBuildingLabel } from "../utils/format";
 
 // Công tắc bật/tắt Hot
 function HotSwitch({ checked, onToggle, label }) {
@@ -175,10 +175,7 @@ export default function AdminRoomsPage() {
           </thead>
           <tbody>
             {rooms.map((room) => {
-              let buildingName = "-";
-              if (room.building) {
-                buildingName = room.building.name;
-              }
+              const buildingLabel = formatBuildingLabel(room.building);
 
               let titleLine = null;
               if (room.title) {
@@ -201,7 +198,7 @@ export default function AdminRoomsPage() {
                     {titleLine}
                   </td>
                   <td className={tdClass + " text-slate-700 dark:text-slate-200"}>
-                    {buildingName}
+                    {buildingLabel}
                   </td>
                   <td className={tdClass + " whitespace-nowrap text-slate-600 dark:text-slate-300"}>
                     {t("layout." + room.layout)} · {room.size ? room.size + " m²" : "— m²"}
@@ -305,7 +302,7 @@ export default function AdminRoomsPage() {
           <option value="">{t("admin.rooms.allBuildings")}</option>
           {buildingsResult.buildings.map((item) => (
             <option key={item._id} value={item._id}>
-              {item.name}
+              {formatBuildingLabel(item)}
             </option>
           ))}
         </select>

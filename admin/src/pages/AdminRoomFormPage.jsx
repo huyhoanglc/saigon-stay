@@ -22,6 +22,7 @@ import {
   FURNITURES,
   ROOM_STATUSES,
 } from "../utils/constants";
+import { formatBuildingLabel } from "../utils/format";
 
 function numberToText(value) {
   if (value === undefined || value === null) {
@@ -150,7 +151,7 @@ function RoomForm({ id, initialForm, buildings }) {
   for (const building of buildings) {
     buildingOptions.push({
       value: building._id,
-      label: building.name + " (" + building.address.area + ")",
+      label: formatBuildingLabel(building),
     });
   }
 
