@@ -15,6 +15,7 @@ import {
   updateRoom,
   patchRoom,
   deleteRoom,
+  setGroupImages,
 } from "../controllers/admin.room.controller.js";
 import {
   listInquiries,
@@ -52,6 +53,7 @@ router.post("/rooms", createRoom);
 router.put("/rooms/:id", updateRoom);
 router.patch("/rooms/:id", patchRoom);
 router.delete("/rooms/:id", deleteRoom);
+router.put("/rooms/:id/group-images", setGroupImages);
 
 router.get("/inquiries", listInquiries);
 router.patch("/inquiries/:id", updateInquiryStatus);

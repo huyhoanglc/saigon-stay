@@ -116,7 +116,8 @@
     "DRIVE_RATE_LIMITED": "Gọi Google Drive quá nhiều trong thời gian ngắn, đợi một lát rồi thử lại.",
     "STAFF_CODE_INVALID": "Mã nhân viên chỉ gồm chữ, số, gạch ngang, gạch dưới (2–20 ký tự).",
     "STAFF_CODE_EXISTS": "Mã nhân viên này đã có người dùng.",
-    "FILTER_INVALID": "Bộ lọc không hợp lệ"
+    "FILTER_INVALID": "Bộ lọc không hợp lệ",
+    "BULK_FOLDER_EMPTY": "Thư mục ảnh trên Drive đang trống."
   },
   "pagination": {
     "prev": "Trước",
@@ -431,7 +432,7 @@
         "needsInfo": "Thiếu diện tích / ảnh",
         "remove": "Bỏ bộ lọc {{name}}",
         "none": "Chưa lọc gì, đang hiện tất cả phòng.",
-        "range": "Hiển thị {{from}}–{{to}} / {{total}} phòng"
+        "range": "Hiển thị {{from}}–{{to}} / {{total}} nhóm ({{rooms}} phòng)"
       },
       "sort": {
         "label": "Sắp xếp",
@@ -446,6 +447,32 @@
         "7to10": "7 – 10 triệu",
         "10to15": "10 – 15 triệu",
         "over15": "Trên 15 triệu"
+      },
+      "group": {
+        "expand": "Xem từng phòng",
+        "collapse": "Thu gọn",
+        "sameRooms_one": "{{count}} phòng",
+        "sameRooms_other": "{{count}} phòng giống nhau",
+        "applyImages": "Dùng bộ ảnh này cho cả nhóm: {{codes}}",
+        "addImages": "Lấy ảnh từ Drive cho cả nhóm {{codes}}"
+      },
+      "bulkImages": {
+        "button": "Lấy ảnh tự động",
+        "buttonHint": "Lấy ảnh từ Google Drive cho mọi nhóm phòng chưa có ảnh (theo bộ lọc đang chọn)",
+        "title": "Lấy ảnh tự động từ Google Drive",
+        "loading": "Đang tìm các nhóm phòng chưa có ảnh...",
+        "nothing": "Mọi phòng trong bộ lọc hiện tại đều đã có ảnh.",
+        "found": "Có {{groups}} nhóm ({{rooms}} phòng) chưa có ảnh trong bộ lọc hiện tại.",
+        "ruleFolder": "Mỗi nhóm tự tìm thư mục ảnh trên Drive theo mã dự án và mã phòng.",
+        "ruleMax": "Lấy tối đa {{max}} ảnh đầu tiên của thư mục. Muốn bỏ hoặc thêm ảnh thì vào sửa phòng sau.",
+        "ruleShared": "Ảnh chỉ tải lên 1 lần và dùng chung cho mọi phòng trong nhóm.",
+        "ruleTime": "Nhiều nhóm sẽ mất khá lâu: giữ trang này mở cho tới khi xong. Nên lọc theo từng khu vực.",
+        "start": "Bắt đầu ({{count}} nhóm)",
+        "stop": "Dừng sau nhóm này",
+        "progress": "Đã xong {{done}} / {{total}} nhóm",
+        "current": "Đang lấy: {{label}}",
+        "doneSummary": "Hoàn tất: đã gắn ảnh cho {{ok}} / {{total}} nhóm.",
+        "failedTitle": "{{count}} nhóm chưa lấy được ảnh:"
       }
     },
     "inquiries": {
@@ -460,7 +487,9 @@
       "staffCode": "Mã NV",
       "noName": "(Không để tên)",
       "deletedRoom": "(Phòng đã xoá)",
-      "staffUnknown": "không khớp nhân viên nào"
+      "staffUnknown": "không khớp nhân viên nào",
+      "searchPlaceholder": "Tìm tên, số điện thoại, mã NV, mã phòng...",
+      "noMatch": "Không có yêu cầu nào phù hợp."
     },
     "images": {
       "title": "Hình ảnh",
@@ -492,7 +521,7 @@
       "count": "{{count}} người dùng",
       "empty": "Không có người dùng nào.",
       "note": "Đổi vai trò hoặc khoá tài khoản sẽ đăng xuất người đó, họ đăng nhập lại để nhận quyền mới.",
-      "searchPlaceholder": "Tìm tên, email...",
+      "searchPlaceholder": "Tìm tên, email, số điện thoại, mã NV...",
       "user": "Người dùng",
       "role": "Vai trò",
       "createdAt": "Ngày tạo",

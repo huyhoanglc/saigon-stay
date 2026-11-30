@@ -9,9 +9,9 @@ import {
   isNumberInRange,
   isIntegerInRange,
   readImages,
-  escapeRegex,
   readPaging,
 } from "../utils/validate.js";
+import { splitWords, wordToRegex } from "../utils/search.js";
 import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
 
 const LAYOUTS = ["studio", "duplex", "1br", "2br", "3br"];
@@ -295,21 +295,29 @@ export async function listRooms(req, res) {
     });
   }
 
-  // Tìm theo mã phòng, tiêu đề, hoặc số nhà / tên đường / mã dự án của tòa (không phân biệt hoa thường)
+  // Chưa có ảnh nào (dùng cho nút "Lấy ảnh tự động")
+  if (query.noImages === "true") {
+    conditions.push({ $or: [{ images: { $size: 0 } }, { images: { $exists: false } }] });
+  }
+
+  // Tìm theo từng từ, không cần dấu. Mỗi từ khớp mã phòng, tiêu đề,
+  // hoặc số nhà / tên đường / khu vực / mã dự án của tòa chứa phòng.
+  // Ví dụ "493 cach mang" → phòng thuộc tòa 493/58 Cách Mạng Tháng Tám.
   const keyword = readString(query.q);
-  if (keyword !== "") {
-    const pattern = new RegExp(escapeRegex(keyword), "i");
+  for (const word of splitWords(keyword)) {
+    const regex = wordToRegex(word);
     const matchedBuildingIds = await Building.distinct("_id", {
       $or: [
-        { "address.houseNumber": pattern },
-        { "address.street": pattern },
-        { projectCode: pattern },
+        { "address.houseNumber": regex },
+        { "address.street": regex },
+        { "address.area": regex },
+        { projectCode: regex },
       ],
     });
     conditions.push({
       $or: [
-        { code: pattern },
-        { title: pattern },
+        { code: regex },
+        { title: regex },
         { building: { $in: matchedBuildingIds } },
       ],
     });
@@ -337,6 +345,18 @@ export async function listRooms(req, res) {
 
   const skip = (paging.page - 1) * paging.limit;
 
+  // grouped=true (trang Phòng): gộp các phòng cùng bộ ảnh thành 1 nhóm, phân trang theo nhóm
+  if (query.grouped === "true") {
+    const result = await findRoomGroups(filter, sortBy, skip, paging.limit);
+    return res.json({
+      items: result.groups,
+      total: result.totalRooms,
+      totalGroups: result.totalGroups,
+      page: paging.page,
+      totalPages: Math.ceil(result.totalGroups / paging.limit),
+    });
+  }
+
   const items = await Room.find(filter)
     .select("+commission")
     .populate("building", BUILDING_LIST_FIELDS)
@@ -353,6 +373,57 @@ export async function listRooms(req, res) {
   });
 }
 
+// Khoá nhóm của 1 phòng. Các phòng cùng tòa, cùng loại phòng và cùng "LINK HÌNH ẢNH" trong Excel
+// (vd imageRef = "101,201,301,401") là các căn giống nhau, dùng chung 1 bộ ảnh → cùng nhóm.
+// Phòng không có imageRef, hoặc imageRef chỉ có 1 mã, thì đứng riêng 1 nhóm.
+export function getRoomGroupKey(room) {
+  const imageRef = room.imageRef;
+  if (imageRef && imageRef.includes(",")) {
+    // Bỏ khoảng trắng để "101, 201" và "101,201" là một
+    const normalized = imageRef.replace(/\s+/g, "").toUpperCase();
+    let buildingId = room.building;
+    if (room.building && room.building._id) {
+      buildingId = room.building._id;
+    }
+    return String(buildingId) + "|" + room.layout + "|" + normalized;
+  }
+  return "room|" + String(room._id);
+}
+
+// Lấy mọi phòng khớp bộ lọc (đã sắp xếp), gộp theo nhóm rồi cắt ra đúng trang cần.
+// Nhóm đứng ở vị trí của phòng đầu tiên trong nhóm, nên thứ tự sắp xếp vẫn đúng.
+// Chỉ vài trăm phòng nên lấy hết rồi gộp bằng JS vẫn nhanh và dễ hiểu hơn aggregate.
+async function findRoomGroups(filter, sortBy, skip, limit) {
+  const rooms = await Room.find(filter)
+    .select("+commission +imageRef")
+    .populate("building", BUILDING_LIST_FIELDS)
+    .sort(sortBy);
+
+  const groups = [];
+  const groupByKey = {};
+  for (const room of rooms) {
+    const key = getRoomGroupKey(room);
+    let group = groupByKey[key];
+    if (!group) {
+      group = { key: key, rooms: [] };
+      groupByKey[key] = group;
+      groups.push(group);
+    }
+    group.rooms.push(room);
+  }
+
+  // Trong 1 nhóm, xếp phòng theo mã cho dễ nhìn (101, 201, 301...)
+  for (const group of groups) {
+    group.rooms.sort((a, b) => a.code.localeCompare(b.code, "vi", { numeric: true }));
+  }
+
+  return {
+    groups: groups.slice(skip, skip + limit),
+    totalGroups: groups.length,
+    totalRooms: rooms.length,
+  };
+}
+
 // GET /api/admin/rooms/:id
 export async function getRoom(req, res) {
   const id = req.params.id;
@@ -365,7 +436,86 @@ export async function getRoom(req, res) {
     return sendRoomNotFound(res);
   }
 
-  res.json(room);
+  // Kèm mã các phòng cùng nhóm, để form sửa phòng hỏi "dùng ảnh này cho cả nhóm?"
+  const groupRooms = await findGroupRooms(room);
+  const groupCodes = [];
+  for (const item of groupRooms) {
+    groupCodes.push(item.code);
+  }
+
+  const data = room.toObject();
+  data.groupCodes = groupCodes;
+  res.json(data);
+}
+
+// Các phòng cùng nhóm với 1 phòng (kể cả chính nó), xếp theo mã. Xem getRoomGroupKey.
+export async function findGroupRooms(room) {
+  const key = getRoomGroupKey(room);
+  // Phòng đứng riêng thì nhóm chỉ có nó
+  if (key.startsWith("room|")) {
+    return [room];
+  }
+
+  const candidates = await Room.find({ building: room.building, layout: room.layout }).select(
+    "code images building layout +imageRef"
+  );
+  const result = [];
+  for (const item of candidates) {
+    if (getRoomGroupKey(item) === key) {
+      result.push(item);
+    }
+  }
+  result.sort((a, b) => a.code.localeCompare(b.code, "vi", { numeric: true }));
+  return result;
+}
+
+// PUT /api/admin/rooms/:id/group-images   body: { images: [link ảnh] }
+// Gắn cùng 1 bộ ảnh cho mọi phòng cùng nhóm với phòng :id (vd 101, 201, 301, 401).
+// Ảnh chỉ upload lên Cloudinary 1 lần, các phòng dùng chung link.
+// Ảnh cũ bị bỏ thì xoá trên Cloudinary nếu không còn phòng / tòa nào dùng.
+export async function setGroupImages(req, res) {
+  const id = req.params.id;
+  if (!mongoose.isValidObjectId(id)) {
+    return sendInvalidId(res);
+  }
+
+  let body = req.body;
+  if (!body) {
+    body = {};
+  }
+  const images = readImages(body.images);
+  if (images === null) {
+    return res
+      .status(400)
+      .json({ code: "IMAGES_INVALID", message: "Danh sách ảnh không hợp lệ" });
+  }
+
+  const room = await Room.findById(id).select("code images building layout +imageRef");
+  if (!room) {
+    return sendRoomNotFound(res);
+  }
+
+  const groupRooms = await findGroupRooms(room);
+  const ids = [];
+  const codes = [];
+  const oldImages = [];
+  for (const item of groupRooms) {
+    ids.push(item._id);
+    codes.push(item.code);
+    for (const url of item.images) {
+      if (!oldImages.includes(url)) {
+        oldImages.push(url);
+      }
+    }
+  }
+
+  await Room.updateMany({ _id: { $in: ids } }, { $set: { images: images } });
+
+  // Xoá sau khi đã cập nhật, để hàm xoá thấy đúng là không còn phòng nào dùng ảnh cũ
+  const removed = findRemovedImages(oldImages, images);
+  await deleteUnusedImages(removed);
+
+  res.json({ updated: ids.length, codes: codes });
 }
 
 // POST /api/admin/rooms

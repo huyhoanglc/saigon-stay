@@ -245,6 +245,12 @@ export async function patchRoom(id, changes) {
   return response.data;
 }
 
+// Gắn cùng 1 bộ ảnh cho mọi phòng cùng nhóm với phòng id (vd 101, 201, 301, 401)
+export async function setRoomGroupImages(id, images) {
+  const response = await api.put("/admin/rooms/" + id + "/group-images", { images: images });
+  return response.data;
+}
+
 export async function deleteRoom(id) {
   const response = await api.delete("/admin/rooms/" + id);
   return response.data;

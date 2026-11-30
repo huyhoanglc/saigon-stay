@@ -116,7 +116,8 @@
     "DRIVE_RATE_LIMITED": "Too many Google Drive requests in a short time, please wait and try again.",
     "STAFF_CODE_INVALID": "Staff code may only contain letters, numbers, dashes and underscores (2–20 characters).",
     "STAFF_CODE_EXISTS": "This staff code is already in use.",
-    "FILTER_INVALID": "Invalid filter"
+    "FILTER_INVALID": "Invalid filter",
+    "BULK_FOLDER_EMPTY": "The Drive photo folder is empty."
   },
   "pagination": {
     "prev": "Previous",
@@ -440,7 +441,7 @@
         "needsInfo": "Missing size / photos",
         "remove": "Remove filter {{name}}",
         "none": "No filters, showing all rooms.",
-        "range": "Showing {{from}}–{{to}} of {{total}} rooms"
+        "range": "Showing {{from}}–{{to}} of {{total}} groups ({{rooms}} rooms)"
       },
       "sort": {
         "label": "Sort by",
@@ -455,6 +456,32 @@
         "7to10": "7M – 10M",
         "10to15": "10M – 15M",
         "over15": "Over 15M"
+      },
+      "group": {
+        "expand": "Show rooms",
+        "collapse": "Collapse",
+        "sameRooms_one": "{{count}} room",
+        "sameRooms_other": "{{count}} identical rooms",
+        "applyImages": "Use these photos for the whole group: {{codes}}",
+        "addImages": "Get Drive photos for group {{codes}}"
+      },
+      "bulkImages": {
+        "button": "Auto photos",
+        "buttonHint": "Get Google Drive photos for every room group without photos (current filters)",
+        "title": "Auto photos from Google Drive",
+        "loading": "Finding room groups without photos...",
+        "nothing": "Every room in the current filters already has photos.",
+        "found": "{{groups}} groups ({{rooms}} rooms) in the current filters have no photos.",
+        "ruleFolder": "Each group finds its Drive folder by project code and room code.",
+        "ruleMax": "Takes up to the first {{max}} photos of the folder. Edit the room later to add or remove photos.",
+        "ruleShared": "Photos are uploaded once and shared by every room in the group.",
+        "ruleTime": "Many groups take a while: keep this page open until it finishes. Filtering by area is recommended.",
+        "start": "Start ({{count}} groups)",
+        "stop": "Stop after this group",
+        "progress": "Done {{done}} / {{total}} groups",
+        "current": "Working on: {{label}}",
+        "doneSummary": "Finished: photos added for {{ok}} / {{total}} groups.",
+        "failedTitle": "{{count}} groups could not get photos:"
       }
     },
     "inquiries": {
@@ -470,7 +497,9 @@
       "staffCode": "Staff code",
       "noName": "(No name)",
       "deletedRoom": "(Room deleted)",
-      "staffUnknown": "no matching staff"
+      "staffUnknown": "no matching staff",
+      "searchPlaceholder": "Search name, phone, staff code, room code...",
+      "noMatch": "No matching requests."
     },
     "images": {
       "title": "Images",
@@ -503,7 +532,7 @@
       "count_other": "{{count}} users",
       "empty": "No users found.",
       "note": "Changing a role or locking an account logs that person out; they get the new permissions after logging in again.",
-      "searchPlaceholder": "Search name, email...",
+      "searchPlaceholder": "Search name, email, phone, staff code...",
       "user": "User",
       "role": "Role",
       "createdAt": "Created",

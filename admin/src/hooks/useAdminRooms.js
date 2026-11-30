@@ -14,12 +14,15 @@ export function useAdminRooms(options) {
   const maxPrice = options.maxPrice;
   const needsInfo = options.needsInfo;
   const sort = options.sort;
+  // grouped = true: server gộp các phòng cùng bộ ảnh, mỗi phần tử là { key, rooms: [...] }
+  const grouped = options.grouped;
   const page = options.page;
   const reloadKey = options.reloadKey;
 
   const [rooms, setRooms] = useState([]);
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [totalGroups, setTotalGroups] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -64,6 +67,9 @@ export function useAdminRooms(options) {
       if (sort) {
         params.sort = sort;
       }
+      if (grouped) {
+        params.grouped = true;
+      }
 
       try {
         const result = await getAdminRooms(params);
@@ -71,6 +77,7 @@ export function useAdminRooms(options) {
           setRooms(result.items);
           setTotal(result.total);
           setTotalPages(result.totalPages);
+          setTotalGroups(result.totalGroups || 0);
         }
       } catch (err) {
         if (!ignore) {
@@ -88,12 +95,13 @@ export function useAdminRooms(options) {
     return () => {
       ignore = true;
     };
-  }, [building, status, q, hot, area, street, layout, minPrice, maxPrice, needsInfo, sort, page, reloadKey]);
+  }, [building, status, q, hot, area, street, layout, minPrice, maxPrice, needsInfo, sort, grouped, page, reloadKey]);
 
   return {
     rooms: rooms,
     total: total,
     totalPages: totalPages,
+    totalGroups: totalGroups,
     loading: loading,
     error: error,
   };

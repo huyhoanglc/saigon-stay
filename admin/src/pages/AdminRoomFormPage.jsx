@@ -3,7 +3,7 @@ import { Link, useParams, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAdminItem } from "../hooks/useAdminItem";
 import { useAdminBuildings } from "../hooks/useAdminBuildings";
-import { createRoom, updateRoom } from "../api/client";
+import { createRoom, updateRoom, setRoomGroupImages } from "../api/client";
 import { PageHeader, StateMessage } from "../components/AdminUI";
 import {
   FormSection,
@@ -96,13 +96,25 @@ function roomToForm(room, defaultBuilding) {
   };
 }
 
-function RoomForm({ id, initialForm, buildings }) {
+// groupCodes: mã các phòng cùng nhóm (cùng bộ ảnh), vd ["101", "201", "301", "401"]
+function RoomForm({ id, initialForm, buildings, groupCodes }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [errorCode, setErrorCode] = useState("");
+  // Phòng thuộc nhóm thì mặc định lưu ảnh cho cả nhóm, đỡ phải sửa từng phòng
+  const [applyImagesToGroup, setApplyImagesToGroup] = useState(true);
   const { trackUpload, finishSave } = useUploadTracker();
+
+  let isInGroup = false;
+  if (id && groupCodes.length > 1) {
+    isInGroup = true;
+  }
+
+  function handleApplyToGroupChange(event) {
+    setApplyImagesToGroup(event.target.checked);
+  }
 
   function handleChange(event) {
     const target = event.target;
@@ -130,6 +142,10 @@ function RoomForm({ id, initialForm, buildings }) {
     try {
       if (id) {
         await updateRoom(id, form);
+        // Lưu xong phòng này thì gắn cùng bộ ảnh cho các phòng còn lại trong nhóm
+        if (isInGroup && applyImagesToGroup) {
+          await setRoomGroupImages(id, form.images);
+        }
       } else {
         await createRoom(form);
       }
@@ -358,6 +374,16 @@ function RoomForm({ id, initialForm, buildings }) {
           onUploaded={trackUpload}
           driveRoomId={id}
         />
+        {isInGroup ? (
+          <div className="sm:col-span-2 lg:col-span-3">
+            <CheckboxField
+              label={t("admin.rooms.group.applyImages", { codes: groupCodes.join(", ") })}
+              name="applyImagesToGroup"
+              checked={applyImagesToGroup}
+              onChange={handleApplyToGroupChange}
+            />
+          </div>
+        ) : null}
       </FormSection>
 
       <FormActions
@@ -408,12 +434,17 @@ export default function AdminRoomFormPage() {
     );
   } else {
     const defaultBuilding = searchParams.get("building") || "";
+    let groupCodes = [];
+    if (roomResult.item && roomResult.item.groupCodes) {
+      groupCodes = roomResult.item.groupCodes;
+    }
     content = (
       <RoomForm
         key={id}
         id={id}
         initialForm={roomToForm(roomResult.item, defaultBuilding)}
         buildings={buildingsResult.buildings}
+        groupCodes={groupCodes}
       />
     );
   }
