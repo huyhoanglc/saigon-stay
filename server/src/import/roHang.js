@@ -67,6 +67,20 @@ export function cleanText(value) {
   return text;
 }
 
+// Ô Excel bị tự đổi thành ngày được readXlsx trả về dạng "2026-02-03T00:00:00.000Z".
+// Trả về { day, month } (ở đây là { day: 3, month: 2 }), không phải dạng đó thì trả về null.
+// Lấy ngày trước tháng sau vì Excel ở Việt Nam hiểu "3/2" là ngày 3 tháng 2.
+export function readExcelDayMonth(text) {
+  if (text === null) {
+    return null;
+  }
+  const match = text.match(/^\d{4}-(\d{2})-(\d{2})T00:00:00\.000Z$/);
+  if (!match) {
+    return null;
+  }
+  return { day: Number(match[2]), month: Number(match[1]) };
+}
+
 // Số nguyên bị lưu thành "79.0" / 79 → "79". Chuỗi khác giữ nguyên.
 export function cleanCode(value) {
   const text = cleanText(value);
@@ -353,9 +367,24 @@ function parseProjects(rows, addIssue) {
       addIssue(sheet, rowNumber, PROJECT_COLUMNS[field], "error", message);
     }
 
-    const houseNumber = cleanCode(raw.houseNumber);
-    const street = cleanText(raw.street);
+    let houseNumber = cleanCode(raw.houseNumber);
+    let street = cleanText(raw.street);
     const district = cleanDistrict(raw.district);
+
+    // Excel / Google Sheets hay tự đổi "3/2" thành ngày 3 tháng 2, đọc ra thành chuỗi ngày ISO.
+    // Đổi lại cho đúng và cảnh báo để admin kiểm tra.
+    const streetDate = readExcelDayMonth(street);
+    if (streetDate !== null) {
+      const original = street;
+      street = streetDate.day + " Tháng " + streetDate.month;
+      warn("street", "Excel đã đổi tên đường thành ngày (" + original + "), tự sửa lại thành \"" + street + "\"");
+    }
+    const houseNumberDate = readExcelDayMonth(houseNumber);
+    if (houseNumberDate !== null) {
+      const original = houseNumber;
+      houseNumber = houseNumberDate.day + "/" + houseNumberDate.month;
+      warn("houseNumber", "Excel đã đổi số nhà thành ngày (" + original + "), tự sửa lại thành \"" + houseNumber + "\", kiểm tra lại");
+    }
 
     // Mã dự án: ưu tiên giá trị trong file, trống thì tự tính lại theo công thức
     const computedCode = buildProjectCode(houseNumber, street, district);
