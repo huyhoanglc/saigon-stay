@@ -14,6 +14,7 @@ import {
   ErrorMessage,
 } from "../components/FormFields";
 import ImageUploader from "../components/ImageUploader";
+import BuildingRoomsSection from "../components/BuildingRoomsSection";
 import { useUploadTracker } from "../hooks/useUploadTracker";
 import {
   AREAS,
@@ -609,9 +610,16 @@ export default function AdminBuildingFormPage() {
     content = <BuildingForm key={id} id={id} initialForm={buildingToForm(item)} sourceBuilding={item} />;
   }
 
+  // Đang sửa tòa có sẵn thì hiện luôn danh sách phòng của tòa (tòa mới thì chưa có phòng)
+  let roomsSection = null;
+  if (id) {
+    roomsSection = <BuildingRoomsSection buildingId={id} />;
+  }
+
   return (
     <div>
       <PageHeader title={title} />
+      {roomsSection}
       {content}
     </div>
   );
