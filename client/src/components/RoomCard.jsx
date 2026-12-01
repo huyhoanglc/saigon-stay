@@ -121,8 +121,9 @@ export default function RoomCard({ room }) {
     toggleFavorite(room);
   }
 
+  // relative z-10: nằm trên lớp link phủ kín card, bấm tim không bị mở trang chi tiết
   let favoriteButtonClass =
-    "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition";
+    "relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition";
   let favoriteLabel;
   if (saved) {
     favoriteButtonClass =
@@ -136,11 +137,15 @@ export default function RoomCard({ room }) {
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
-      {/* Ảnh */}
+    // relative: để link ở tiêu đề phủ kín cả card (xem phần tiêu đề bên dưới)
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
+      {/* Ảnh. Bấm vào vẫn mở trang chi tiết (nhờ link tiêu đề phủ kín card),
+          link này giữ lại cho chắc nhưng bỏ khỏi thứ tự phím Tab để không bị lặp 2 lần */}
       <Link
         to={"/rooms/" + room._id}
         draggable={false}
+        tabIndex={-1}
+        aria-hidden="true"
         className="relative block aspect-4/3 overflow-hidden bg-slate-200 dark:bg-slate-800"
       >
         {imageUrl ? (
@@ -192,10 +197,12 @@ export default function RoomCard({ room }) {
         </p>
 
         <h3 className="line-clamp-2 font-bold uppercase leading-snug">
+          {/* "Stretched link": lớp after: vô hình phủ kín cả card, nên bấm chỗ nào trên card
+              (loại phòng, nhãn, giá...) cũng mở trang chi tiết. Nút tim có z-10 nên vẫn bấm riêng được. */}
           <Link
             to={"/rooms/" + room._id}
             draggable={false}
-            className="hover:text-emerald-700 dark:hover:text-emerald-400"
+            className="after:absolute after:inset-0 after:content-[''] group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
           >
             {title}
           </Link>
