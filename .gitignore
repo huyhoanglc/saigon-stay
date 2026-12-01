@@ -3,3 +3,8 @@ node_modules/
 dist/
 *.log
 CLAUDE.md
+
+# File Excel rổ hàng: có SĐT chủ nhà, số nhà -> không bao giờ đưa lên GitHub
+*.xlsx
+*.xls
+*.csv
