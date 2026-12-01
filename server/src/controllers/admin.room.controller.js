@@ -39,6 +39,13 @@ const MAX_PRICE = 1000000000;
 const BUILDING_LIST_FIELDS =
   "name address.houseNumber address.street address.ward address.area";
 
+// Ngày hôm nay theo giờ Việt Nam, dạng "YYYY-MM-DD".
+// Server trên Render chạy giờ UTC (chậm hơn VN 7 tiếng): nếu dùng giờ server thì từ 0h tới 7h sáng
+// giờ VN, "hôm nay" của server vẫn là hôm qua. Locale en-CA cho sẵn định dạng YYYY-MM-DD.
+function getVietnamTodayText() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+}
+
 // Kiểm tra và lấy dữ liệu phòng từ body. Trả về { data } hoặc { error }.
 // Chưa kiểm tra tòa nhà có tồn tại không (cần query DB, làm ở controller).
 function parseRoomInput(body) {
@@ -143,12 +150,17 @@ function parseRoomInput(body) {
     return fail("STATUS_INVALID", "Trạng thái không hợp lệ");
   }
 
-  // Ngày trống phòng: để trống thì bỏ qua, có nhập thì phải là ngày hợp lệ
+  // Ngày trống phòng: để trống thì bỏ qua, có nhập thì phải là ngày hợp lệ và không được ở quá khứ
   let availableFrom = undefined;
   if (body.availableFrom) {
     const date = new Date(body.availableFrom);
     if (Number.isNaN(date.getTime())) {
       return fail("DATE_INVALID", "Ngày không hợp lệ");
+    }
+    // So theo ngày "YYYY-MM-DD" (giờ Việt Nam), hôm nay vẫn được chọn
+    const dateText = date.toISOString().slice(0, 10);
+    if (dateText < getVietnamTodayText()) {
+      return fail("AVAILABLE_FROM_PAST", "Ngày trống không được ở quá khứ");
     }
     availableFrom = date;
   }

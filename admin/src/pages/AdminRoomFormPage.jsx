@@ -77,6 +77,16 @@ function roomToForm(room, defaultBuilding) {
     availableFrom = room.availableFrom.slice(0, 10);
   }
 
+  // Ngày trống đã qua thì bỏ: ô ngày không cho chọn ngày quá khứ (min = hôm nay),
+  // để nguyên thì trình duyệt chặn không cho lưu form. "Sắp trống" mà đã qua ngày nghĩa là đã trống rồi.
+  let status = room.status;
+  if (availableFrom !== "" && availableFrom < getTodayText()) {
+    availableFrom = "";
+    if (status === "upcoming") {
+      status = "available";
+    }
+  }
+
   let images = [];
   if (room.images) {
     images = room.images;
@@ -100,7 +110,7 @@ function roomToForm(room, defaultBuilding) {
     depositMonths: numberToText(room.depositMonths),
     minLeaseMonths: numberToText(room.minLeaseMonths),
     commission: numberToText(room.commission),
-    status: room.status,
+    status: status,
     availableFrom: availableFrom,
     isHot: room.isHot,
     images: images,
@@ -395,6 +405,7 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
           type="date"
           value={form.availableFrom}
           onChange={handleAvailableFromChange}
+          min={getTodayText()}
           hint={availableFromHint}
         />
         <div className="flex items-end">

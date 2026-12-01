@@ -119,7 +119,8 @@
     "FILTER_INVALID": "Invalid filter",
     "BULK_FOLDER_EMPTY": "The Drive photo folder is empty.",
     "CANNOT_DELETE_SELF": "You cannot delete your own account.",
-    "LAST_ADMIN": "You cannot delete the last admin."
+    "LAST_ADMIN": "You cannot delete the last admin.",
+    "AVAILABLE_FROM_PAST": "The available-from date cannot be in the past. Pick today or later."
   },
   "pagination": {
     "prev": "Previous",
