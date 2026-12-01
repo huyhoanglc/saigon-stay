@@ -65,14 +65,14 @@ export async function importRoHang(req, res) {
     return res.status(400).json({ code: "FILE_NOT_XLSX", message: "File không phải Excel (.xlsx)" });
   }
 
-  let sheets;
+  let workbook;
   try {
-    sheets = await readXlsx(file);
+    workbook = await readXlsx(file);
   } catch {
     return res.status(400).json({ code: "FILE_NOT_XLSX", message: "Không đọc được file Excel" });
   }
 
-  const parsed = parseRoHang(sheets);
+  const parsed = parseRoHang(workbook.sheets, workbook.links);
   const commit = req.query.commit === "1";
 
   let roomGroups = 0;

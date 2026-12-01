@@ -646,7 +646,8 @@
         "price": "Rent",
         "window": "Window",
         "imageFolder": "Photo folder"
-      }
+      },
+      "getImages": "Get photos for rooms without photos"
     },
     "activity": {
       "count_one": "{{count}} action",

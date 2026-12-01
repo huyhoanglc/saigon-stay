@@ -20,8 +20,9 @@ const MAX_IMAGES_PER_GROUP = 20;
 // tự tìm thư mục ảnh trên Drive → tải ảnh lên Cloudinary 1 lần → gắn cho cả nhóm.
 //   filters: bộ lọc đang dùng ở trang Phòng (gửi kèm khi lấy danh sách nhóm)
 //   onClose(changed): đóng popup, changed = true nếu đã gắn ảnh cho ít nhất 1 nhóm
+//   autoStart: tìm xong danh sách nhóm là tự chạy luôn, không chờ bấm "Bắt đầu" (dùng sau khi nhập Excel)
 // Component chỉ được render khi popup đang mở.
-export default function BulkDriveImageDialog({ filters, onClose }) {
+export default function BulkDriveImageDialog({ filters, onClose, autoStart }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   // Bấm "Dừng" thì chạy xong nhóm đang làm rồi dừng (không cắt ngang giữa chừng)
@@ -40,44 +41,6 @@ export default function BulkDriveImageDialog({ filters, onClose }) {
     dialogRef.current.showModal();
   }, []);
 
-  // Lấy mọi nhóm chưa có ảnh (server phân trang tối đa 100 nhóm / lần nên phải lặp)
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadGroups() {
-      const all = [];
-      let page = 1;
-      let totalPages = 1;
-      try {
-        while (page <= totalPages) {
-          const params = { ...filters, grouped: true, noImages: true, limit: 100, page: page };
-          const result = await getAdminRooms(params);
-          for (const group of result.items) {
-            all.push(group);
-          }
-          totalPages = result.totalPages;
-          page = page + 1;
-        }
-        if (!ignore) {
-          setGroups(all);
-          setStep("ready");
-        }
-      } catch (err) {
-        if (!ignore) {
-          setErrorCode(err.code);
-          setStep("ready");
-        }
-      }
-    }
-
-    loadGroups();
-
-    return () => {
-      ignore = true;
-    };
-    // filters là object nhưng chỉ đọc 1 lần lúc mở popup, nên không bỏ vào mảng phụ thuộc
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Tên hiển thị của 1 nhóm: "101, 201, 301, 401 · 89/6 Cách Mạng Tháng Tám, Quận 1"
   function getGroupLabel(group) {
@@ -155,7 +118,13 @@ export default function BulkDriveImageDialog({ filters, onClose }) {
     }
   }
 
-  async function handleStart() {
+  function handleStart() {
+    runGroups(groups);
+  }
+
+  // Chạy lấy ảnh cho danh sách nhóm truyền vào (nhận tham số để autoStart gọi được ngay khi vừa tải xong,
+  // lúc đó state groups có thể chưa kịp cập nhật)
+  async function runGroups(list) {
     stopRef.current = false;
     setStep("running");
     setDoneCount(0);
@@ -164,7 +133,7 @@ export default function BulkDriveImageDialog({ filters, onClose }) {
     const failList = [];
     let done = 0;
     // Chạy lần lượt từng nhóm để Drive / Cloudinary không bị quá tải
-    for (const group of groups) {
+    for (const group of list) {
       if (stopRef.current) {
         break;
       }
@@ -186,6 +155,50 @@ export default function BulkDriveImageDialog({ filters, onClose }) {
     setCurrentLabel("");
     setStep("done");
   }
+
+  // (Đặt sau runGroups vì autoStart gọi tới hàm đó.)
+  // Lấy mọi nhóm chưa có ảnh (server phân trang tối đa 100 nhóm / lần nên phải lặp)
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadGroups() {
+      const all = [];
+      let page = 1;
+      let totalPages = 1;
+      try {
+        while (page <= totalPages) {
+          const params = { ...filters, grouped: true, noImages: true, limit: 100, page: page };
+          const result = await getAdminRooms(params);
+          for (const group of result.items) {
+            all.push(group);
+          }
+          totalPages = result.totalPages;
+          page = page + 1;
+        }
+        if (!ignore) {
+          setGroups(all);
+          setStep("ready");
+          // Mở từ trang Nhập Excel: có nhóm cần ảnh thì chạy luôn, không chờ bấm "Bắt đầu"
+          if (autoStart && all.length > 0) {
+            runGroups(all);
+          }
+        }
+      } catch (err) {
+        if (!ignore) {
+          setErrorCode(err.code);
+          setStep("ready");
+        }
+      }
+    }
+
+    loadGroups();
+
+    return () => {
+      ignore = true;
+    };
+    // filters là object nhưng chỉ đọc 1 lần lúc mở popup, nên không bỏ vào mảng phụ thuộc
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function handleStop() {
     stopRef.current = true;

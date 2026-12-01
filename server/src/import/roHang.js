@@ -302,7 +302,8 @@ export function findSheet(sheets, name) {
 
 // ===== Hàm chính =====
 
-export function parseRoHang(sheets) {
+// links: link gắn trong từng ô (cùng hình dạng với sheets), để lấy link thư mục ảnh Drive của từng nhóm phòng
+export function parseRoHang(sheets, links) {
   const issues = [];
 
   function addIssue(sheet, row, column, level, message) {
@@ -321,8 +322,13 @@ export function parseRoHang(sheets) {
     return { projects: [], issues: issues };
   }
 
+  let roomLinkRows = null;
+  if (links) {
+    roomLinkRows = findSheet(links, ROOM_SHEET);
+  }
+
   const projects = parseProjects(projectRows, addIssue);
-  parseRooms(roomRows, projects, addIssue);
+  parseRooms(roomRows, roomLinkRows, projects, addIssue);
 
   return { projects: projects, issues: issues };
 }
@@ -508,7 +514,7 @@ function limitText(text) {
   return text.slice(0, MAX_TEXT_LENGTH);
 }
 
-function parseRooms(rows, projects, addIssue) {
+function parseRooms(rows, linkRows, projects, addIssue) {
   const sheet = ROOM_SHEET;
   const columns = checkColumns(sheet, rows[0], ROOM_COLUMNS, ROOM_REQUIRED_COLUMNS, addIssue);
   if (!columns.ok) {
@@ -618,6 +624,23 @@ function parseRooms(rows, projects, addIssue) {
       warn("imageRef", "Khác cột " + ROOM_COLUMNS.roomCodes + ": \"" + imageRef + "\"");
     }
 
+    // Link thư mục ảnh: ưu tiên link gắn trong ô (ô hiện "101,201" nhưng trỏ tới thư mục Drive),
+    // file cũ ghi thẳng link vào ô thì dùng luôn chữ đó
+    let imageLink = null;
+    if ("imageRef" in columns.positions && linkRows && linkRows[i]) {
+      const cellLink = linkRows[i][columns.positions.imageRef];
+      if (cellLink) {
+        imageLink = cellLink;
+      }
+    }
+    if (imageLink === null && imageRef !== null && /^https?:\/\//i.test(imageRef)) {
+      imageLink = imageRef;
+    }
+    if (imageLink !== null && !/^https?:\/\//i.test(imageLink)) {
+      warn("imageRef", "Link ảnh không hợp lệ: \"" + imageLink + "\"");
+      imageLink = null;
+    }
+
     project.rooms.push({
       roomCodes: roomCodes,
       price: price,
@@ -626,6 +649,7 @@ function parseRooms(rows, projects, addIssue) {
       window: hasWindow,
       privateWasher: privateWasher,
       imageRef: limitText(imageRef),
+      imageLink: imageLink,
       sourceRow: rowNumber,
     });
   }

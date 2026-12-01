@@ -139,6 +139,7 @@ export async function applyRoHang(projects, commit) {
       setIfKnown(set, "window", toWindowType(group.balcony, group.window));
       setIfKnown(set, "privateWasher", group.privateWasher);
       setIfKnown(set, "imageRef", group.imageRef);
+      setIfKnown(set, "imageLink", group.imageLink);
 
       for (const code of group.roomCodes) {
         roomOps.push({

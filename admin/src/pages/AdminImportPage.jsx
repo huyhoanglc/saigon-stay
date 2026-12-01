@@ -6,7 +6,8 @@ import { PageHeader } from "../components/AdminUI";
 import { ErrorMessage } from "../components/FormFields";
 import ImportPreview from "../components/ImportPreview";
 import { thClass, tdClass, rowClass } from "../components/adminStyles";
-import { UploadIcon, CheckIcon, AlertIcon } from "../components/Icons";
+import { UploadIcon, CheckIcon, AlertIcon, ImagesIcon } from "../components/Icons";
+import BulkDriveImageDialog from "../components/BulkDriveImageDialog";
 
 const cardClass =
   "rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6";
@@ -107,6 +108,8 @@ export default function AdminImportPage() {
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState("");
   const [errorCode, setErrorCode] = useState("");
+  // Popup lấy ảnh từ Drive: tự mở và tự chạy ngay sau khi nhập thật xong
+  const [showImages, setShowImages] = useState(false);
 
   // Chọn file xong là kiểm tra luôn (chưa ghi gì)
   async function handleSelectFile(event) {
@@ -135,10 +138,20 @@ export default function AdminImportPage() {
     try {
       const data = await importRoHang(file, true);
       setResult(data);
+      // Dữ liệu đã vào DB (kèm link thư mục ảnh của từng nhóm) → lấy ảnh luôn cho các phòng chưa có ảnh
+      setShowImages(true);
     } catch (err) {
       setErrorCode(err.code);
     }
     setBusy("");
+  }
+
+  function handleOpenImages() {
+    setShowImages(true);
+  }
+
+  function handleCloseImages() {
+    setShowImages(false);
   }
 
   let errorMessage = "";
@@ -185,6 +198,11 @@ export default function AdminImportPage() {
           <Link to="/rooms?status=hidden" className={secondaryButtonClass}>
             {t("admin.import.viewHiddenRooms")}
           </Link>
+          {/* Lỡ đóng popup giữa chừng thì bấm lại để lấy tiếp (chỉ chạy cho nhóm chưa có ảnh) */}
+          <button type="button" onClick={handleOpenImages} className={secondaryButtonClass}>
+            <ImagesIcon className="h-4 w-4" />
+            {t("admin.import.getImages")}
+          </button>
         </div>
       );
     } else {
@@ -305,6 +323,9 @@ export default function AdminImportPage() {
 
         {resultBlock}
       </div>
+      {showImages ? (
+        <BulkDriveImageDialog filters={{}} autoStart onClose={handleCloseImages} />
+      ) : null}
     </div>
   );
 }

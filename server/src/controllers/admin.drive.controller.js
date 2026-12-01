@@ -45,12 +45,19 @@ export async function listRoomImages(req, res) {
     return res.status(400).json({ code: "INVALID_ID", message: "ID không hợp lệ" });
   }
 
-  const room = await Room.findById(id).select("building code +imageRef");
+  const room = await Room.findById(id).select("building code +imageRef +imageLink");
   if (!room) {
     return res.status(404).json({ code: "ROOM_NOT_FOUND", message: "Không tìm thấy phòng" });
   }
 
   try {
+    // Ưu tiên link thư mục lấy từ Excel (link gắn trong ô "LINK HÌNH ẢNH"): mở thẳng đúng thư mục,
+    // không phải dò theo tên thư mục trong cây Drive
+    if (room.imageLink) {
+      const images = await listDriveImages(room.imageLink);
+      return res.json({ images: images, folder: { path: null, url: room.imageLink } });
+    }
+
     if (room.imageRef && /^https?:\/\//i.test(room.imageRef)) {
       const images = await listDriveImages(room.imageRef);
       return res.json({ images: images, folder: { path: null, url: room.imageRef } });

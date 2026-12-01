@@ -635,7 +635,8 @@
         "price": "Giá thuê",
         "window": "Cửa sổ",
         "imageFolder": "Thư mục ảnh"
-      }
+      },
+      "getImages": "Lấy ảnh cho các phòng chưa có ảnh"
     },
     "activity": {
       "count_one": "{{count}} thao tác",

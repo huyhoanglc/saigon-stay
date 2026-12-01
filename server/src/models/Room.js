@@ -65,6 +65,8 @@ const roomSchema = new mongoose.Schema(
 
     // Cột "LINK HÌNH ẢNH" trong file rổ hàng (hiện đang ghi tên thư mục ảnh), chỉ admin xem
     imageRef: { type: String, select: false },
+    // Link thư mục ảnh Google Drive của nhóm phòng (lấy từ link gắn trong ô "LINK HÌNH ẢNH" của Excel)
+    imageLink: { type: String, select: false },
   },
   { timestamps: true },
 );
