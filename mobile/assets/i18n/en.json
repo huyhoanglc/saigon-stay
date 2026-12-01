@@ -1,0 +1,546 @@
+{
+  "app": {
+    "title": "SaiGon Stay",
+    "subtitle": "Serviced apartments in Ho Chi Minh City",
+    "slogan": "Feel at home anywhere"
+  },
+  "nav": {
+    "rooms": "Apartments",
+    "favorites": "Saved",
+    "jobs": "Careers",
+    "login": "Log in",
+    "register": "Sign up",
+    "menu": "Open menu"
+  },
+  "theme": {
+    "light": "Light mode",
+    "dark": "Dark mode"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Retry",
+    "backToTop": "Back to top",
+    "prev": "Previous",
+    "next": "Next",
+    "close": "Close"
+  },
+  "home": {
+    "tagline": "Serviced apartments · Ho Chi Minh City",
+    "heroTitle": "Find your place, move in today",
+    "hot": "Hot apartments",
+    "newOpening": "Newly opened",
+    "latest": "Recently updated",
+    "all": "All apartments"
+  },
+  "errors": {
+    "INVALID_ID": "Invalid ID",
+    "ROOM_NOT_FOUND": "Room not found",
+    "NETWORK_ERROR": "Cannot connect to server",
+    "UNKNOWN": "Something went wrong, please try again",
+    "PHONE_REQUIRED": "Please enter your phone number",
+    "PHONE_INVALID": "Invalid phone number",
+    "NAME_TOO_LONG": "Name is too long (max 100 characters)",
+    "NOTE_TOO_LONG": "Note is too long (max 1000 characters)",
+    "VALIDATION_ERROR": "Invalid data",
+    "NOT_FOUND": "Not found",
+    "INVALID_JSON": "Invalid request data",
+    "DUPLICATE_KEY": "This data already exists",
+    "UNAUTHORIZED": "You are not logged in",
+    "TOKEN_EXPIRED": "Your session has expired, please log in again",
+    "FORBIDDEN": "You don't have permission to do this",
+    "CREDENTIALS_REQUIRED": "Please enter your email and password",
+    "INVALID_CREDENTIALS": "Incorrect email or password",
+    "TOO_MANY_ATTEMPTS": "Too many failed attempts, please try again in 15 minutes",
+    "ACCOUNT_DISABLED": "This account has been disabled",
+    "NAME_REQUIRED": "Please enter your name",
+    "EMAIL_INVALID": "Invalid email address",
+    "EMAIL_EXISTS": "This email is already registered",
+    "PASSWORD_TOO_SHORT": "Password must be at least 8 characters",
+    "PASSWORD_TOO_LONG": "Password is too long (max 72 characters)",
+    "PASSWORD_MISMATCH": "Passwords do not match",
+    "BUILDING_NAME_REQUIRED": "Please enter the building name",
+    "BUILDING_NAME_TOO_LONG": "Building name is too long (max 150 characters)",
+    "ADDRESS_REQUIRED": "Please fill in house number, street, ward and area",
+    "LOCATION_INVALID": "Invalid coordinates",
+    "ROAD_TYPE_INVALID": "Invalid access road type",
+    "PARKING_INVALID": "Invalid parking type",
+    "FLOORS_INVALID": "Floors must be a whole number from 1 to 100",
+    "CLEANING_INVALID": "Cleanings per week must be from 0 to 14",
+    "FEE_INVALID": "Invalid service fee (fixed price needs an amount and a unit)",
+    "CONTACT_TOO_LONG": "Contact information is too long",
+    "DESCRIPTION_TOO_LONG": "Description is too long (max 5000 characters)",
+    "IMAGES_INVALID": "Invalid image list (max 30 images)",
+    "BUILDING_NOT_FOUND": "Building not found",
+    "BUILDING_HAS_ROOMS": "This building still has rooms, delete or move them first",
+    "BUILDING_REQUIRED": "Please choose a building",
+    "ROOM_CODE_REQUIRED": "Please enter the room code",
+    "ROOM_CODE_TOO_LONG": "Room code is too long (max 20 characters)",
+    "ROOM_CODE_EXISTS": "This room code already exists in the building",
+    "TITLE_TOO_LONG": "Title is too long (max 150 characters)",
+    "FLOOR_INVALID": "Floor must be a whole number from 0 to 100",
+    "LAYOUT_INVALID": "Invalid layout",
+    "SIZE_INVALID": "Invalid size",
+    "OCCUPANTS_INVALID": "Occupants must be from 1 to 20",
+    "WINDOW_INVALID": "Invalid window type",
+    "FURNITURE_INVALID": "Invalid furniture type",
+    "PRICE_INVALID": "Invalid rent",
+    "ORIGINAL_PRICE_INVALID": "Invalid original price",
+    "DEPOSIT_INVALID": "Deposit must be from 0 to 12 months",
+    "MIN_LEASE_INVALID": "Minimum lease must be a whole number from 0 to 60 months",
+    "COMMISSION_INVALID": "Invalid commission",
+    "STATUS_INVALID": "Invalid room status",
+    "DATE_INVALID": "Invalid date",
+    "NOTHING_TO_UPDATE": "Nothing to update",
+    "INQUIRY_STATUS_INVALID": "Invalid inquiry status",
+    "INQUIRY_NOT_FOUND": "Inquiry not found",
+    "UPLOAD_NOT_CONFIGURED": "Cloudinary is not configured on the server yet",
+    "UPLOAD_FAILED": "Image upload failed, please try again",
+    "FILE_TOO_LARGE": "Image is too large (max 10MB)",
+    "FILE_NOT_IMAGE": "Please choose an image file",
+    "ROLE_INVALID": "Invalid role",
+    "CANNOT_CHANGE_SELF": "You can't demote or lock your own account",
+    "USER_NOT_FOUND": "User not found",
+    "ORIGIN_INVALID": "Invalid website address",
+    "OAUTH_NOT_CONFIGURED": "This sign-in method isn't available yet, please use another one",
+    "OAUTH_STATE_INVALID": "The sign-in session is invalid or expired, please try again",
+    "OAUTH_CANCELLED": "You cancelled the sign-in",
+    "OAUTH_FAILED": "Sign-in failed, please try again",
+    "PROVIDER_ALREADY_LINKED": "This account is already linked to another user",
+    "PROVIDER_NOT_LINKED": "Not linked",
+    "LAST_LOGIN_METHOD": "You can't remove your only sign-in method. Set a password or link another one first",
+    "CURRENT_PASSWORD_WRONG": "Current password is incorrect",
+    "EMAIL_REQUIRED_FOR_PASSWORD": "Your account has no email, so a password can't be set",
+    "AVATAR_INVALID": "Invalid profile picture",
+    "AVATAR_TOO_LARGE": "Profile picture is too large (max 5MB)",
+    "RESET_TOKEN_INVALID": "The link is invalid or has expired.",
+    "STAFF_CANNOT_SELF_DELETE": "Staff accounts cannot delete themselves. Please ask an administrator."
+  },
+  "filters": {
+    "area": "Area",
+    "allAreas": "All areas",
+    "layout": "Room type",
+    "allLayouts": "All types",
+    "priceRange": "Price range",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "sort": "Sort by",
+    "reset": "Clear filters"
+  },
+  "sort": {
+    "newest": "Newest",
+    "price_asc": "Price: low to high",
+    "price_desc": "Price: high to low"
+  },
+  "pagination": {
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{total}}"
+  },
+  "layout": {
+    "studio": "Studio",
+    "duplex": "Duplex",
+    "1br": "1 bedroom",
+    "2br": "2 bedrooms",
+    "3br": "3 bedrooms"
+  },
+  "room": {
+    "perMonth": "/month",
+    "balcony": "Balcony",
+    "washer": "Private washer",
+    "pet": "Pet friendly",
+    "elevator": "Elevator",
+    "availableFrom": "Available from {{date}}",
+    "available": "Available",
+    "upcoming": "Coming soon",
+    "moveInNow": "Move in now",
+    "hot": "Hot",
+    "newOpening": "New 100%",
+    "electricity": "Electricity",
+    "water": "Water",
+    "statePrice": "state rate",
+    "fireSafety": "Fire safety",
+    "longTerm": "Long term",
+    "shortTerm": "Short term"
+  },
+  "detail": {
+    "back": "Back to listings",
+    "roomCode": "Room",
+    "description": "Description",
+    "noDescription": "No description yet.",
+    "roomInfo": "Room details",
+    "buildingInfo": "Building amenities",
+    "fees": "Service fees",
+    "noFees": "No fee information yet.",
+    "size": "Size",
+    "floor": "Floor",
+    "groundFloor": "Ground floor",
+    "maxOccupants": "Max occupants",
+    "people_one": "{{count}} person",
+    "people_other": "{{count}} people",
+    "window": "Window",
+    "furniture": "Furniture",
+    "separateKitchen": "Separate kitchen",
+    "privateWasher": "Private washer",
+    "deposit": "Deposit",
+    "minLease": "Minimum lease",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months",
+    "road": "Access road",
+    "parking": "Parking",
+    "yes": "Yes",
+    "no": "No",
+    "favoriteAdd": "Save",
+    "favoriteRemove": "Saved",
+    "contactNow": "Request a viewing",
+    "otherRooms": "Other rooms in this building",
+    "notFound": "This room does not exist or has been rented.",
+    "updating": "Updating"
+  },
+  "amenity": {
+    "elevator": "Elevator",
+    "security": "24/7 security",
+    "fireSafety": "Fire safety certified",
+    "pet": "Pets allowed",
+    "freeHours": "No curfew",
+    "deadEnd": "Dead-end alley",
+    "cleaning_one": "Cleaning {{count}} time/week",
+    "cleaning_other": "Cleaning {{count}} times/week",
+    "noCleaning": "Room cleaning"
+  },
+  "parking": {
+    "basement": "Basement parking",
+    "garage": "Parking garage",
+    "none": "No parking"
+  },
+  "window": {
+    "balcony": "Balcony",
+    "outside": "Outside window",
+    "hallway": "Hallway window",
+    "none": "No window"
+  },
+  "fee": {
+    "electricity": "Electricity",
+    "water": "Water",
+    "wifi": "Internet",
+    "trash": "Trash",
+    "parking": "Parking",
+    "management": "Management fee"
+  },
+  "estimator": {
+    "title": "Estimated monthly cost",
+    "people": "Occupants",
+    "vehicles": "Motorbikes",
+    "electricityUsage": "Electricity (kWh/month)",
+    "waterUsage": "Water (m³/person)",
+    "rent": "Rent",
+    "total": "Estimated total",
+    "statePriceNote": "{{items}} charged at the state rate, not included in the total.",
+    "disclaimer": "For reference only."
+  },
+  "inquiry": {
+    "title": "Ask about this apartment",
+    "subtitle": "Leave your details and our team will contact you shortly.",
+    "name": "Full name",
+    "namePlaceholder": "Your name",
+    "phone": "Phone number",
+    "phonePlaceholder": "09xxxxxxxx",
+    "note": "Note",
+    "notePlaceholder": "Preferred viewing time, other questions...",
+    "staffCode": "Consultant code (if any)",
+    "staffCodePlaceholder": "e.g. NV001",
+    "submit": "Send request",
+    "sending": "Sending...",
+    "success": "Request sent! We will contact you soon.",
+    "sendAnother": "Send another request"
+  },
+  "share": {
+    "title": "Share this listing",
+    "sendPhotos": "Send all photos",
+    "downloadPhotos": "Download all photos",
+    "downloading": "Downloading {{done}}/{{total}}",
+    "preparing": "Preparing photos...",
+    "readyTapAgain": "Photos are ready, tap again to send",
+    "copyLink": "Copy link",
+    "copyContent": "Copy details",
+    "linkCopied": "Link copied",
+    "contentCopied": "Details copied",
+    "pasteHint": "Link copied, paste it into {{app}} to send",
+    "priceLine": "Price: {{price}}/month"
+  },
+  "favorites": {
+    "title": "Saved apartments",
+    "empty": "You haven't saved any apartments yet.",
+    "browse": "Browse apartments",
+    "clear": "Clear all",
+    "confirmClear": "All apartments you saved will be removed from the list. This cannot be undone.",
+    "add": "Save apartment",
+    "remove": "Remove from saved",
+    "clearTitle": "Clear your saved list?"
+  },
+  "jobs": {
+    "title": "Careers",
+    "comingSoon": "Open positions will be posted soon."
+  },
+  "rooms": {
+    "count_one": "{{count}} room",
+    "count_other": "{{count}} rooms",
+    "empty": "No matching rooms"
+  },
+  "furniture": {
+    "full": "Fully furnished",
+    "basic": "Basic furniture",
+    "empty": "Unfurnished"
+  },
+  "road": {
+    "street_front": "Street front",
+    "car_alley": "Car alley",
+    "motorbike_alley": "Motorbike alley"
+  },
+  "unit": {
+    "kwh": "kWh",
+    "m3": "m³",
+    "person": "person",
+    "room": "room",
+    "vehicle": "vehicle",
+    "month": "month"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "loginSubtitle": "Welcome back to SaiGon Stay.",
+    "registerTitle": "Create an account",
+    "registerSubtitle": "Sign up to save and follow apartments you like.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint_one": "At least {{count}} character.",
+    "passwordHint_other": "At least {{count}} characters.",
+    "confirmPassword": "Confirm password",
+    "submitLogin": "Log in",
+    "submitRegister": "Sign up",
+    "submitting": "Please wait...",
+    "noAccount": "Don't have an account?",
+    "haveAccount": "Already have an account?",
+    "logout": "Log out",
+    "admin": "Admin",
+    "continueWithGoogle": "Continue with Google",
+    "continueWithZalo": "Continue with Zalo",
+    "or": "or",
+    "logoutTitle": "Log out?",
+    "logoutMessage": "You will need to sign in again to keep using your account.",
+    "forgotPassword": "Forgot password?"
+  },
+  "userRole": {
+    "guest": "Guest",
+    "sale": "Sales",
+    "admin": "Admin",
+    "editor": "Editor"
+  },
+  "profile": {
+    "title": "My profile",
+    "changeAvatar": "Change photo",
+    "removeAvatar": "Remove photo",
+    "uploading": "Uploading...",
+    "noEmail": "No email",
+    "infoTitle": "Personal information",
+    "phone": "Phone number",
+    "emailHint": "Your email is used to log in and can't be changed.",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Your information has been saved.",
+    "passwordTitle": "Change password",
+    "passwordHint": "After changing it, your other devices will be logged out.",
+    "setPasswordTitle": "Set a password",
+    "setPasswordHint": "Set a password to log in with your email, without Google/Zalo.",
+    "passwordNeedsEmail": "Accounts created with Zalo have no email, so a password can't be set yet.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "savePassword": "Save password",
+    "passwordSaved": "Your password has been updated.",
+    "connectionsTitle": "Connected accounts",
+    "connectionsHint": "Link Google or Zalo for faster sign-in.",
+    "linked": "Linked",
+    "notLinked": "Not linked",
+    "link": "Link",
+    "unlink": "Unlink",
+    "confirmUnlink": "You won't be able to sign in with {{provider}} until you link it again.",
+    "linkedSuccess": "{{provider}} has been linked.",
+    "provider": {
+      "google": "Google",
+      "zalo": "Zalo"
+    },
+    "unlinkTitle": "Unlink {{provider}}?",
+    "removeAvatarTitle": "Remove profile picture?",
+    "confirmRemoveAvatar": "Your current profile picture will be removed. You can upload a new one any time.",
+    "deleteTitle": "Delete account",
+    "deleteHint": "Permanently delete your account and personal information. This cannot be undone.",
+    "deleteStaffNote": "This is a staff account. To delete it, ask an administrator to remove it from the admin site.",
+    "deletePassword": "Enter your current password to confirm",
+    "deleteButton": "Delete account",
+    "deleteConfirmTitle": "Permanently delete your account?",
+    "deleteConfirmMessage": "Your account, name, email, phone number and profile photo will be permanently deleted and cannot be restored. Are you sure?"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "zalo": "Zalo sign-in will be available soon. In the meantime, you can sign in with Google or email.",
+    "ok": "Got it"
+  },
+  "userMenu": {
+    "label": "Account menu"
+  },
+  "confirm": {
+    "ok": "Confirm",
+    "cancel": "Cancel",
+    "processing": "Processing..."
+  },
+  "forgot": {
+    "title": "Forgot password",
+    "subtitle": "Enter your account email and we will send you a link to set a new password.",
+    "submit": "Send reset link",
+    "sent": "If {{email}} has an account, we have sent a password reset link. The link is valid for 1 hour.",
+    "checkSpam": "Can't find the email? Check your Spam folder, or try again in a minute.",
+    "backToLogin": "Back to sign in"
+  },
+  "reset": {
+    "title": "Set a new password",
+    "subtitle": "Enter a new password for your account.",
+    "inviteTitle": "Hi {{name}}!",
+    "inviteSubtitle": "Set a password to activate your SaiGon Stay staff account.",
+    "submit": "Save password",
+    "invalidTitle": "This link is no longer valid",
+    "invalidMessage": "The password link has expired or has already been used. You can request a new one.",
+    "requestNew": "Send a new link",
+    "doneTitle": "Password set",
+    "doneMessage": "Your password has been saved and you are now signed in.",
+    "goAdmin": "Go to admin",
+    "goHome": "Go to homepage"
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "Last updated: November 30, 2026",
+    "intro": "SaiGon Stay is a serviced apartment rental website in Ho Chi Minh City. This page explains what information we collect, how we use it, and what rights you have over it.",
+    "sections": {
+      "collect": {
+        "title": "1. Information we collect",
+        "items": [
+          "When you register or update your account: name, email, phone number, profile photo and password (passwords are stored only as a secure hash that nobody can read).",
+          "When you sign in with Google or Zalo: your name, email address (Google) and profile photo provided by Google / Zalo. We never receive your Google or Zalo password.",
+          "When you send a consultation request: your name, phone number, note and staff code (if provided), together with the apartment you are interested in.",
+          "A sign-in cookie to keep you logged in, and data stored in your browser (language, light / dark theme, saved apartments). We do not use advertising cookies."
+        ]
+      },
+      "use": {
+        "title": "2. How we use information",
+        "items": [
+          "To sign you in and manage your account.",
+          "To contact you about the apartments you asked about.",
+          "To send account-related emails, such as password reset links or staff account invitations. We do not send marketing emails."
+        ]
+      },
+      "share": {
+        "title": "3. Sharing",
+        "items": [
+          "We do not sell or rent your personal information.",
+          "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail (email).",
+          "Consultation requests are only seen by SaiGon Stay staff in order to contact you."
+        ]
+      },
+      "storage": {
+        "title": "4. Storage and security",
+        "items": [
+          "Connections to the website are encrypted with HTTPS. Sign-in cookies cannot be read by JavaScript (httpOnly).",
+          "Information is kept while your account is active or until you ask us to delete it."
+        ]
+      },
+      "rights": {
+        "title": "5. Your rights",
+        "items": [
+          "View and edit your name, phone number and profile photo on your Account page.",
+          "Unlink Google / Zalo at any time on your Account page.",
+          "Delete your account yourself at any time on the Account page (instructions at /delete-account)."
+        ]
+      },
+      "contact": {
+        "title": "6. Contact",
+        "items": [
+          "If you have questions about this policy or want your data deleted, reply to any email SaiGon Stay has sent you, or send a request through the consultation form on the website."
+        ]
+      }
+    },
+    "link": "Privacy Policy",
+    "agree": "By continuing, you agree to our"
+  },
+  "deleteAccount": {
+    "title": "Delete your SaiGon Stay account",
+    "intro": "You can delete your SaiGon Stay account yourself at any time, on the website or in the app.",
+    "stepsTitle": "How to delete",
+    "steps": [
+      "Sign in to SaiGon Stay (website or app).",
+      "Open the Account page.",
+      "Scroll to \"Delete account\", enter your password if you have one, then tap \"Delete account\" and confirm."
+    ],
+    "goProfile": "Open Account page",
+    "removedTitle": "What is deleted",
+    "removed": [
+      "Your login account, name, email and phone number.",
+      "Your uploaded profile photo.",
+      "Your Google / Zalo sign-in links.",
+      "Deletion happens immediately and cannot be undone."
+    ],
+    "helpTitle": "Cannot sign in?",
+    "help": "If you can no longer sign in, reply to any email SaiGon Stay has sent you, or send a request through the consultation form on the website with your account email, and we will delete it for you."
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Home",
+      "favorites": "Saved",
+      "account": "Account"
+    },
+    "hello": "Hello",
+    "helloName": "Hello, {{name}}",
+    "findHome": "Find your next home in Ho Chi Minh City",
+    "filters": "Filters",
+    "applyFilters": "Show results",
+    "anyPrice": "Any price",
+    "priceUpTo": "Up to {{price}}",
+    "priceFrom": "From {{price}}",
+    "seeAll": "See all",
+    "resultCount_one": "{{count}} apartment",
+    "resultCount_other": "{{count}} apartments",
+    "loadingSlow": "The server is waking up, this can take up to a minute...",
+    "settings": "Settings",
+    "appearance": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "languageVi": "Tiếng Việt",
+    "languageEn": "English",
+    "privacy": "Privacy Policy",
+    "deleteGuide": "How to delete your account",
+    "version": "Version {{version}}",
+    "guestTitle": "You are not signed in",
+    "guestHint": "Sign in to manage your account and get advice faster.",
+    "editProfile": "Edit profile",
+    "share": "Share",
+    "photos": "{{index}} / {{total}}",
+    "viewDetail": "View details",
+    "favoritesHint": "Tap the heart on an apartment to save it for later.",
+    "roomsInBuilding": "other apartments in this building",
+    "address": "Address",
+    "addressHidden": "The exact house number is shared when you request a consultation.",
+    "estimator": "Cost estimate",
+    "staffAccount": "Staff account",
+    "logoutDone": "Signed out",
+    "deleted": "Your account has been deleted",
+    "chooseAvatar": "Choose a profile photo",
+    "gallery": "Photo library",
+    "camera": "Take a photo",
+    "close": "Close"
+  }
+}

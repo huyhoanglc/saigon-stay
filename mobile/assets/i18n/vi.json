@@ -1,0 +1,541 @@
+{
+  "app": {
+    "title": "SaiGon Stay",
+    "subtitle": "Căn hộ dịch vụ tại TP.HCM",
+    "slogan": "Ở đâu cũng như nhà"
+  },
+  "nav": {
+    "rooms": "Căn hộ",
+    "favorites": "Đang quan tâm",
+    "jobs": "Tuyển dụng",
+    "login": "Đăng nhập",
+    "register": "Đăng ký",
+    "menu": "Mở menu"
+  },
+  "theme": {
+    "light": "Giao diện sáng",
+    "dark": "Giao diện tối"
+  },
+  "language": {
+    "label": "Ngôn ngữ"
+  },
+  "common": {
+    "loading": "Đang tải...",
+    "retry": "Thử lại",
+    "backToTop": "Lên đầu trang",
+    "prev": "Trước",
+    "next": "Sau",
+    "close": "Đóng"
+  },
+  "home": {
+    "tagline": "Căn hộ dịch vụ · TP.HCM",
+    "heroTitle": "Tìm căn hộ ưng ý, dọn vào ở ngay",
+    "hot": "Căn hộ Hot",
+    "newOpening": "Căn hộ mới khai trương",
+    "latest": "Mới cập nhật",
+    "all": "Tất cả căn hộ"
+  },
+  "errors": {
+    "INVALID_ID": "ID không hợp lệ",
+    "ROOM_NOT_FOUND": "Không tìm thấy phòng",
+    "NETWORK_ERROR": "Không kết nối được máy chủ",
+    "UNKNOWN": "Đã có lỗi xảy ra, vui lòng thử lại",
+    "PHONE_REQUIRED": "Vui lòng nhập số điện thoại",
+    "PHONE_INVALID": "Số điện thoại không hợp lệ",
+    "NAME_TOO_LONG": "Họ tên quá dài (tối đa 100 ký tự)",
+    "NOTE_TOO_LONG": "Ghi chú quá dài (tối đa 1000 ký tự)",
+    "VALIDATION_ERROR": "Dữ liệu không hợp lệ",
+    "NOT_FOUND": "Không tìm thấy",
+    "INVALID_JSON": "Dữ liệu gửi lên sai định dạng",
+    "DUPLICATE_KEY": "Dữ liệu đã tồn tại",
+    "UNAUTHORIZED": "Bạn chưa đăng nhập",
+    "TOKEN_EXPIRED": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+    "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này",
+    "CREDENTIALS_REQUIRED": "Vui lòng nhập email và mật khẩu",
+    "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng",
+    "TOO_MANY_ATTEMPTS": "Bạn đã nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút",
+    "ACCOUNT_DISABLED": "Tài khoản đã bị khoá",
+    "NAME_REQUIRED": "Vui lòng nhập họ tên",
+    "EMAIL_INVALID": "Email không hợp lệ",
+    "EMAIL_EXISTS": "Email này đã được đăng ký",
+    "PASSWORD_TOO_SHORT": "Mật khẩu phải có ít nhất 8 ký tự",
+    "PASSWORD_TOO_LONG": "Mật khẩu quá dài (tối đa 72 ký tự)",
+    "PASSWORD_MISMATCH": "Mật khẩu nhập lại không khớp",
+    "BUILDING_NAME_REQUIRED": "Vui lòng nhập tên tòa nhà",
+    "BUILDING_NAME_TOO_LONG": "Tên tòa nhà quá dài (tối đa 150 ký tự)",
+    "ADDRESS_REQUIRED": "Vui lòng nhập đủ số nhà, đường, phường và khu vực",
+    "LOCATION_INVALID": "Toạ độ không hợp lệ",
+    "ROAD_TYPE_INVALID": "Loại đường vào không hợp lệ",
+    "PARKING_INVALID": "Loại chỗ để xe không hợp lệ",
+    "FLOORS_INVALID": "Số tầng phải là số nguyên từ 1 đến 100",
+    "CLEANING_INVALID": "Số lần dọn phòng phải từ 0 đến 14",
+    "FEE_INVALID": "Thông tin phí dịch vụ không hợp lệ (giá cố định cần số tiền và đơn vị)",
+    "CONTACT_TOO_LONG": "Thông tin liên hệ quá dài",
+    "DESCRIPTION_TOO_LONG": "Mô tả quá dài (tối đa 5000 ký tự)",
+    "IMAGES_INVALID": "Danh sách ảnh không hợp lệ (tối đa 30 ảnh)",
+    "BUILDING_NOT_FOUND": "Không tìm thấy tòa nhà",
+    "BUILDING_HAS_ROOMS": "Tòa nhà vẫn còn phòng, hãy xoá hoặc chuyển phòng trước",
+    "BUILDING_REQUIRED": "Vui lòng chọn tòa nhà",
+    "ROOM_CODE_REQUIRED": "Vui lòng nhập mã phòng",
+    "ROOM_CODE_TOO_LONG": "Mã phòng quá dài (tối đa 20 ký tự)",
+    "ROOM_CODE_EXISTS": "Mã phòng đã tồn tại trong tòa nhà này",
+    "TITLE_TOO_LONG": "Tiêu đề quá dài (tối đa 150 ký tự)",
+    "FLOOR_INVALID": "Tầng phải là số nguyên từ 0 đến 100",
+    "LAYOUT_INVALID": "Loại phòng không hợp lệ",
+    "SIZE_INVALID": "Diện tích không hợp lệ",
+    "OCCUPANTS_INVALID": "Số người ở phải từ 1 đến 20",
+    "WINDOW_INVALID": "Loại cửa sổ không hợp lệ",
+    "FURNITURE_INVALID": "Loại nội thất không hợp lệ",
+    "PRICE_INVALID": "Giá thuê không hợp lệ",
+    "ORIGINAL_PRICE_INVALID": "Giá gốc không hợp lệ",
+    "DEPOSIT_INVALID": "Số tháng cọc phải từ 0 đến 12",
+    "MIN_LEASE_INVALID": "Thời hạn hợp đồng phải là số nguyên từ 0 đến 60 tháng",
+    "COMMISSION_INVALID": "Hoa hồng không hợp lệ",
+    "STATUS_INVALID": "Trạng thái phòng không hợp lệ",
+    "DATE_INVALID": "Ngày không hợp lệ",
+    "NOTHING_TO_UPDATE": "Không có gì để cập nhật",
+    "INQUIRY_STATUS_INVALID": "Trạng thái yêu cầu không hợp lệ",
+    "INQUIRY_NOT_FOUND": "Không tìm thấy yêu cầu tư vấn",
+    "UPLOAD_NOT_CONFIGURED": "Server chưa cấu hình Cloudinary nên chưa upload ảnh được",
+    "UPLOAD_FAILED": "Upload ảnh thất bại, vui lòng thử lại",
+    "FILE_TOO_LARGE": "Ảnh quá lớn (tối đa 10MB)",
+    "FILE_NOT_IMAGE": "Chỉ được chọn file ảnh",
+    "ROLE_INVALID": "Vai trò không hợp lệ",
+    "CANNOT_CHANGE_SELF": "Bạn không thể tự hạ quyền hoặc tự khoá tài khoản của mình",
+    "USER_NOT_FOUND": "Không tìm thấy người dùng",
+    "ORIGIN_INVALID": "Địa chỉ trang web không hợp lệ",
+    "OAUTH_NOT_CONFIGURED": "Cách đăng nhập này chưa được bật, vui lòng dùng cách khác",
+    "OAUTH_STATE_INVALID": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng thử lại",
+    "OAUTH_CANCELLED": "Bạn đã huỷ đăng nhập",
+    "OAUTH_FAILED": "Đăng nhập không thành công, vui lòng thử lại",
+    "PROVIDER_ALREADY_LINKED": "Tài khoản này đã được liên kết với một người dùng khác",
+    "PROVIDER_NOT_LINKED": "Chưa liên kết",
+    "LAST_LOGIN_METHOD": "Không thể gỡ cách đăng nhập duy nhất. Hãy đặt mật khẩu hoặc liên kết cách khác trước",
+    "CURRENT_PASSWORD_WRONG": "Mật khẩu hiện tại không đúng",
+    "EMAIL_REQUIRED_FOR_PASSWORD": "Tài khoản chưa có email nên chưa đặt được mật khẩu",
+    "AVATAR_INVALID": "Ảnh đại diện không hợp lệ",
+    "AVATAR_TOO_LARGE": "Ảnh đại diện quá lớn (tối đa 5MB)",
+    "RESET_TOKEN_INVALID": "Link không hợp lệ hoặc đã hết hạn.",
+    "STAFF_CANNOT_SELF_DELETE": "Tài khoản nhân viên không tự xoá được, hãy nhờ quản trị viên xoá giúp."
+  },
+  "filters": {
+    "area": "Khu vực",
+    "allAreas": "Tất cả khu vực",
+    "layout": "Loại phòng",
+    "allLayouts": "Tất cả loại",
+    "priceRange": "Khoảng giá",
+    "minPrice": "Giá thấp nhất",
+    "maxPrice": "Giá cao nhất",
+    "sort": "Sắp xếp",
+    "reset": "Xoá bộ lọc"
+  },
+  "sort": {
+    "newest": "Mới nhất",
+    "price_asc": "Giá tăng dần",
+    "price_desc": "Giá giảm dần"
+  },
+  "pagination": {
+    "prev": "Trước",
+    "next": "Tiếp",
+    "page": "Trang {{page}} / {{total}}"
+  },
+  "layout": {
+    "studio": "Studio",
+    "duplex": "Duplex",
+    "1br": "1 phòng ngủ",
+    "2br": "2 phòng ngủ",
+    "3br": "3 phòng ngủ"
+  },
+  "room": {
+    "perMonth": "/tháng",
+    "balcony": "Ban công",
+    "washer": "Máy giặt riêng",
+    "pet": "Cho nuôi pet",
+    "elevator": "Thang máy",
+    "availableFrom": "Trống từ {{date}}",
+    "available": "Còn trống",
+    "upcoming": "Sắp trống",
+    "moveInNow": "Vào ở ngay",
+    "hot": "Hot",
+    "newOpening": "New 100%",
+    "electricity": "Điện",
+    "water": "Nước",
+    "statePrice": "giá nhà nước",
+    "fireSafety": "PCCC",
+    "longTerm": "Dài hạn",
+    "shortTerm": "Ngắn hạn"
+  },
+  "detail": {
+    "back": "Quay lại danh sách",
+    "roomCode": "Mã phòng",
+    "description": "Mô tả",
+    "noDescription": "Chưa có mô tả.",
+    "roomInfo": "Thông tin phòng",
+    "buildingInfo": "Tiện ích tòa nhà",
+    "fees": "Chi phí dịch vụ",
+    "noFees": "Chưa có thông tin chi phí.",
+    "size": "Diện tích",
+    "floor": "Tầng",
+    "groundFloor": "Tầng trệt",
+    "maxOccupants": "Số người tối đa",
+    "people": "{{count}} người",
+    "window": "Cửa sổ",
+    "furniture": "Nội thất",
+    "separateKitchen": "Bếp tách riêng",
+    "privateWasher": "Máy giặt riêng",
+    "deposit": "Tiền cọc",
+    "minLease": "Hợp đồng tối thiểu",
+    "months": "{{count}} tháng",
+    "road": "Đường vào",
+    "parking": "Chỗ để xe",
+    "yes": "Có",
+    "no": "Không",
+    "favoriteAdd": "Quan tâm",
+    "favoriteRemove": "Đã quan tâm",
+    "contactNow": "Yêu cầu tư vấn",
+    "otherRooms": "Phòng khác trong tòa nhà",
+    "notFound": "Phòng này không tồn tại hoặc đã được cho thuê.",
+    "updating": "Đang cập nhật"
+  },
+  "amenity": {
+    "elevator": "Thang máy",
+    "security": "Bảo vệ 24/7",
+    "fireSafety": "Đạt chuẩn PCCC",
+    "pet": "Cho nuôi thú cưng",
+    "freeHours": "Giờ giấc tự do",
+    "deadEnd": "Hẻm cụt",
+    "cleaning": "Dọn phòng {{count}} lần/tuần",
+    "noCleaning": "Dọn phòng"
+  },
+  "parking": {
+    "basement": "Hầm xe",
+    "garage": "Nhà xe",
+    "none": "Không có chỗ để xe"
+  },
+  "window": {
+    "balcony": "Ban công",
+    "outside": "Cửa sổ thoáng",
+    "hallway": "Cửa sổ hành lang",
+    "none": "Không có cửa sổ"
+  },
+  "fee": {
+    "electricity": "Điện",
+    "water": "Nước",
+    "wifi": "Internet",
+    "trash": "Rác",
+    "parking": "Gửi xe",
+    "management": "Phí quản lý"
+  },
+  "estimator": {
+    "title": "Ước tính chi phí mỗi tháng",
+    "people": "Số người ở",
+    "vehicles": "Số xe máy",
+    "electricityUsage": "Điện (kWh/tháng)",
+    "waterUsage": "Nước (m³/người)",
+    "rent": "Tiền phòng",
+    "total": "Tổng ước tính",
+    "statePriceNote": "{{items}} tính theo giá nhà nước, chưa cộng vào tổng.",
+    "disclaimer": "Con số chỉ mang tính tham khảo."
+  },
+  "inquiry": {
+    "title": "Yêu cầu tư vấn về căn hộ này",
+    "subtitle": "Để lại thông tin, đội ngũ tư vấn sẽ liên hệ bạn sớm nhất.",
+    "name": "Họ tên",
+    "namePlaceholder": "Tên của bạn",
+    "phone": "Số điện thoại",
+    "phonePlaceholder": "09xxxxxxxx",
+    "note": "Ghi chú",
+    "notePlaceholder": "Thời gian muốn xem phòng, câu hỏi thêm...",
+    "staffCode": "Mã nhân viên tư vấn (nếu có)",
+    "staffCodePlaceholder": "VD: NV001",
+    "submit": "Gửi yêu cầu tư vấn",
+    "sending": "Đang gửi...",
+    "success": "Đã gửi yêu cầu! Chúng tôi sẽ liên hệ bạn sớm.",
+    "sendAnother": "Gửi yêu cầu khác"
+  },
+  "share": {
+    "title": "Chia sẻ tin đăng",
+    "sendPhotos": "Gửi tất cả ảnh",
+    "downloadPhotos": "Tải tất cả ảnh",
+    "downloading": "Đang tải {{done}}/{{total}}",
+    "preparing": "Đang chuẩn bị ảnh...",
+    "readyTapAgain": "Ảnh đã sẵn sàng, bấm lần nữa để gửi",
+    "copyLink": "Sao chép link",
+    "copyContent": "Sao chép nội dung",
+    "linkCopied": "Đã sao chép link",
+    "contentCopied": "Đã sao chép nội dung",
+    "pasteHint": "Đã sao chép link, dán vào {{app}} để gửi",
+    "priceLine": "Giá: {{price}}/tháng"
+  },
+  "favorites": {
+    "title": "Căn hộ bạn quan tâm",
+    "empty": "Bạn chưa quan tâm căn hộ nào.",
+    "browse": "Xem căn hộ cho thuê",
+    "clear": "Xoá tất cả",
+    "confirmClear": "Tất cả căn hộ bạn đã lưu sẽ bị bỏ khỏi danh sách. Không thể hoàn tác.",
+    "add": "Thêm vào quan tâm",
+    "remove": "Bỏ quan tâm",
+    "clearTitle": "Xoá danh sách quan tâm?"
+  },
+  "jobs": {
+    "title": "Tuyển dụng",
+    "comingSoon": "Các vị trí tuyển dụng sẽ được cập nhật sớm."
+  },
+  "rooms": {
+    "count": "{{count}} phòng",
+    "empty": "Không có phòng phù hợp"
+  },
+  "furniture": {
+    "full": "Nội thất đầy đủ",
+    "basic": "Nội thất cơ bản",
+    "empty": "Nhà trống"
+  },
+  "road": {
+    "street_front": "Mặt tiền",
+    "car_alley": "Hẻm ô tô",
+    "motorbike_alley": "Hẻm xe máy"
+  },
+  "unit": {
+    "kwh": "kWh",
+    "m3": "m³",
+    "person": "người",
+    "room": "phòng",
+    "vehicle": "xe",
+    "month": "tháng"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "back": "Về trang chủ"
+  },
+  "auth": {
+    "loginTitle": "Đăng nhập",
+    "loginSubtitle": "Chào mừng bạn quay lại SaiGon Stay.",
+    "registerTitle": "Tạo tài khoản",
+    "registerSubtitle": "Đăng ký để lưu và theo dõi căn hộ bạn quan tâm.",
+    "name": "Họ tên",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "passwordHint": "Tối thiểu {{count}} ký tự.",
+    "confirmPassword": "Nhập lại mật khẩu",
+    "submitLogin": "Đăng nhập",
+    "submitRegister": "Đăng ký",
+    "submitting": "Đang xử lý...",
+    "noAccount": "Chưa có tài khoản?",
+    "haveAccount": "Đã có tài khoản?",
+    "logout": "Đăng xuất",
+    "admin": "Quản trị",
+    "continueWithGoogle": "Tiếp tục với Google",
+    "continueWithZalo": "Tiếp tục với Zalo",
+    "or": "hoặc",
+    "logoutTitle": "Đăng xuất?",
+    "logoutMessage": "Bạn sẽ cần đăng nhập lại để tiếp tục sử dụng tài khoản.",
+    "forgotPassword": "Quên mật khẩu?"
+  },
+  "userRole": {
+    "guest": "Khách",
+    "sale": "Sale",
+    "admin": "Admin",
+    "editor": "Cập nhật (editor)"
+  },
+  "profile": {
+    "title": "Trang cá nhân",
+    "changeAvatar": "Đổi ảnh",
+    "removeAvatar": "Xoá ảnh",
+    "uploading": "Đang tải ảnh...",
+    "noEmail": "Chưa có email",
+    "infoTitle": "Thông tin cá nhân",
+    "phone": "Số điện thoại",
+    "emailHint": "Email dùng để đăng nhập, không đổi được.",
+    "save": "Lưu thay đổi",
+    "saving": "Đang lưu...",
+    "saved": "Đã lưu thông tin.",
+    "passwordTitle": "Đổi mật khẩu",
+    "passwordHint": "Đổi xong, các thiết bị khác sẽ bị đăng xuất.",
+    "setPasswordTitle": "Đặt mật khẩu",
+    "setPasswordHint": "Đặt mật khẩu để có thể đăng nhập bằng email, không cần Google/Zalo.",
+    "passwordNeedsEmail": "Tài khoản đăng nhập bằng Zalo chưa có email nên chưa đặt được mật khẩu.",
+    "currentPassword": "Mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "savePassword": "Lưu mật khẩu",
+    "passwordSaved": "Đã cập nhật mật khẩu.",
+    "connectionsTitle": "Liên kết đăng nhập",
+    "connectionsHint": "Liên kết thêm để đăng nhập nhanh bằng Google hoặc Zalo.",
+    "linked": "Đã liên kết",
+    "notLinked": "Chưa liên kết",
+    "link": "Liên kết",
+    "unlink": "Gỡ liên kết",
+    "confirmUnlink": "Bạn sẽ không đăng nhập bằng {{provider}} được nữa cho tới khi liên kết lại.",
+    "linkedSuccess": "Đã liên kết {{provider}}.",
+    "provider": {
+      "google": "Google",
+      "zalo": "Zalo"
+    },
+    "unlinkTitle": "Gỡ liên kết {{provider}}?",
+    "removeAvatarTitle": "Xoá ảnh đại diện?",
+    "confirmRemoveAvatar": "Ảnh đại diện hiện tại sẽ bị xoá. Bạn có thể tải ảnh mới bất cứ lúc nào.",
+    "deleteTitle": "Xoá tài khoản",
+    "deleteHint": "Xoá vĩnh viễn tài khoản và thông tin cá nhân của bạn. Không thể hoàn tác.",
+    "deleteStaffNote": "Đây là tài khoản nhân viên. Muốn xoá, hãy nhờ quản trị viên xoá giúp ở trang quản trị.",
+    "deletePassword": "Nhập mật khẩu hiện tại để xác nhận",
+    "deleteButton": "Xoá tài khoản",
+    "deleteConfirmTitle": "Xoá vĩnh viễn tài khoản?",
+    "deleteConfirmMessage": "Tài khoản, tên, email, số điện thoại và ảnh đại diện của bạn sẽ bị xoá vĩnh viễn, không thể khôi phục. Bạn chắc chắn chứ?"
+  },
+  "comingSoon": {
+    "title": "Tính năng đang được cập nhật",
+    "zalo": "Đăng nhập bằng Zalo sẽ sớm có mặt. Trong lúc chờ, bạn có thể đăng nhập bằng Google hoặc email.",
+    "ok": "Đã hiểu"
+  },
+  "userMenu": {
+    "label": "Menu tài khoản"
+  },
+  "confirm": {
+    "ok": "Xác nhận",
+    "cancel": "Huỷ",
+    "processing": "Đang xử lý..."
+  },
+  "forgot": {
+    "title": "Quên mật khẩu",
+    "subtitle": "Nhập email tài khoản, chúng tôi sẽ gửi link để bạn đặt mật khẩu mới.",
+    "submit": "Gửi link đặt lại mật khẩu",
+    "sent": "Nếu {{email}} có tài khoản, chúng tôi đã gửi link đặt lại mật khẩu. Link có hiệu lực trong 1 giờ.",
+    "checkSpam": "Không thấy email? Hãy kiểm tra mục Spam / Quảng cáo, hoặc thử lại sau 1 phút.",
+    "backToLogin": "Quay lại đăng nhập"
+  },
+  "reset": {
+    "title": "Đặt mật khẩu mới",
+    "subtitle": "Nhập mật khẩu mới cho tài khoản của bạn.",
+    "inviteTitle": "Chào {{name}}!",
+    "inviteSubtitle": "Đặt mật khẩu để kích hoạt tài khoản nhân viên SaiGon Stay.",
+    "submit": "Lưu mật khẩu",
+    "invalidTitle": "Link không còn hiệu lực",
+    "invalidMessage": "Link đặt mật khẩu đã hết hạn hoặc đã được dùng. Bạn có thể yêu cầu link mới.",
+    "requestNew": "Gửi lại link mới",
+    "doneTitle": "Đã đặt mật khẩu",
+    "doneMessage": "Mật khẩu đã được lưu và bạn đã được đăng nhập.",
+    "goAdmin": "Vào trang quản trị",
+    "goHome": "Về trang chủ"
+  },
+  "privacy": {
+    "title": "Chính sách bảo mật",
+    "updated": "Cập nhật lần cuối: 30/11/2026",
+    "intro": "SaiGon Stay là website cho thuê căn hộ dịch vụ tại TP. Hồ Chí Minh. Trang này giải thích chúng tôi thu thập những thông tin nào, dùng vào việc gì và bạn có những quyền gì với thông tin của mình.",
+    "sections": {
+      "collect": {
+        "title": "1. Thông tin chúng tôi thu thập",
+        "items": [
+          "Khi đăng ký hoặc cập nhật tài khoản: họ tên, email, số điện thoại, ảnh đại diện và mật khẩu (mật khẩu chỉ được lưu dưới dạng mã hoá, không ai đọc được).",
+          "Khi đăng nhập bằng Google hoặc Zalo: tên, địa chỉ email (Google) và ảnh đại diện do Google / Zalo cung cấp. Chúng tôi không bao giờ nhận được mật khẩu Google hay Zalo của bạn.",
+          "Khi gửi yêu cầu tư vấn: tên, số điện thoại, ghi chú và mã nhân viên (nếu bạn điền), kèm căn hộ bạn quan tâm.",
+          "Cookie đăng nhập để giữ phiên đăng nhập của bạn, và dữ liệu lưu trên trình duyệt (ngôn ngữ, giao diện sáng / tối, danh sách căn hộ đang quan tâm). Chúng tôi không dùng cookie quảng cáo."
+        ]
+      },
+      "use": {
+        "title": "2. Chúng tôi dùng thông tin để làm gì",
+        "items": [
+          "Đăng nhập và quản lý tài khoản của bạn.",
+          "Liên hệ tư vấn căn hộ theo yêu cầu bạn gửi.",
+          "Gửi email liên quan đến tài khoản, ví dụ link đặt lại mật khẩu hoặc lời mời kích hoạt tài khoản nhân viên. Chúng tôi không gửi email quảng cáo."
+        ]
+      },
+      "share": {
+        "title": "3. Chia sẻ thông tin",
+        "items": [
+          "Chúng tôi không bán hay cho thuê thông tin cá nhân của bạn.",
+          "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail (gửi email).",
+          "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn."
+        ]
+      },
+      "storage": {
+        "title": "4. Lưu trữ và bảo vệ",
+        "items": [
+          "Kết nối tới website được mã hoá bằng HTTPS. Cookie đăng nhập không đọc được bằng JavaScript (httpOnly).",
+          "Thông tin được giữ trong thời gian tài khoản còn hoạt động hoặc cho tới khi bạn yêu cầu xoá."
+        ]
+      },
+      "rights": {
+        "title": "5. Quyền của bạn",
+        "items": [
+          "Xem và sửa tên, số điện thoại, ảnh đại diện trong trang Tài khoản.",
+          "Gỡ liên kết Google / Zalo bất cứ lúc nào trong trang Tài khoản.",
+          "Tự xoá tài khoản bất cứ lúc nào trong trang Tài khoản (hướng dẫn ở trang /delete-account)."
+        ]
+      },
+      "contact": {
+        "title": "6. Liên hệ",
+        "items": [
+          "Nếu có câu hỏi về chính sách này hoặc muốn xoá dữ liệu, hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn, hoặc gửi yêu cầu qua form tư vấn trên website."
+        ]
+      }
+    },
+    "link": "Chính sách bảo mật",
+    "agree": "Khi tiếp tục, bạn đồng ý với"
+  },
+  "deleteAccount": {
+    "title": "Xoá tài khoản SaiGon Stay",
+    "intro": "Bạn có thể tự xoá tài khoản SaiGon Stay bất cứ lúc nào, trên website hoặc trong ứng dụng.",
+    "stepsTitle": "Cách xoá",
+    "steps": [
+      "Đăng nhập SaiGon Stay (website hoặc ứng dụng).",
+      "Mở trang Tài khoản.",
+      "Kéo xuống mục \"Xoá tài khoản\", nhập mật khẩu nếu có, rồi bấm \"Xoá tài khoản\" và xác nhận."
+    ],
+    "goProfile": "Mở trang Tài khoản",
+    "removedTitle": "Những gì bị xoá",
+    "removed": [
+      "Tài khoản đăng nhập, họ tên, email, số điện thoại.",
+      "Ảnh đại diện đã tải lên.",
+      "Liên kết đăng nhập Google / Zalo.",
+      "Việc xoá diễn ra ngay lập tức và không thể khôi phục."
+    ],
+    "helpTitle": "Không đăng nhập được?",
+    "help": "Nếu không còn đăng nhập được, hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn, hoặc gửi yêu cầu qua form tư vấn trên website kèm email tài khoản, chúng tôi sẽ xoá giúp."
+  },
+  "mobile": {
+    "tabs": {
+      "home": "Trang chủ",
+      "favorites": "Quan tâm",
+      "account": "Tài khoản"
+    },
+    "hello": "Xin chào",
+    "helloName": "Xin chào, {{name}}",
+    "findHome": "Tìm căn hộ ưng ý tại TP.HCM",
+    "filters": "Bộ lọc",
+    "applyFilters": "Xem kết quả",
+    "anyPrice": "Mọi mức giá",
+    "priceUpTo": "Đến {{price}}",
+    "priceFrom": "Từ {{price}}",
+    "seeAll": "Xem tất cả",
+    "resultCount_one": "{{count}} căn hộ",
+    "resultCount_other": "{{count}} căn hộ",
+    "loadingSlow": "Máy chủ đang khởi động, có thể mất đến 1 phút...",
+    "settings": "Cài đặt",
+    "appearance": "Giao diện",
+    "themeSystem": "Theo máy",
+    "themeLight": "Sáng",
+    "themeDark": "Tối",
+    "languageVi": "Tiếng Việt",
+    "languageEn": "English",
+    "privacy": "Chính sách bảo mật",
+    "deleteGuide": "Hướng dẫn xoá tài khoản",
+    "version": "Phiên bản {{version}}",
+    "guestTitle": "Bạn chưa đăng nhập",
+    "guestHint": "Đăng nhập để quản lý tài khoản và nhận tư vấn nhanh hơn.",
+    "editProfile": "Sửa thông tin",
+    "share": "Chia sẻ",
+    "photos": "{{index}} / {{total}}",
+    "viewDetail": "Xem chi tiết",
+    "favoritesHint": "Bấm biểu tượng trái tim trên căn hộ để lưu lại xem sau.",
+    "roomsInBuilding": "căn hộ khác trong tòa",
+    "address": "Địa chỉ",
+    "addressHidden": "Số nhà chính xác sẽ được gửi khi bạn liên hệ tư vấn.",
+    "estimator": "Ước tính chi phí",
+    "staffAccount": "Tài khoản nhân viên",
+    "logoutDone": "Đã đăng xuất",
+    "deleted": "Tài khoản đã được xoá",
+    "chooseAvatar": "Chọn ảnh đại diện",
+    "gallery": "Thư viện ảnh",
+    "camera": "Chụp ảnh mới",
+    "close": "Đóng"
+  }
+}
