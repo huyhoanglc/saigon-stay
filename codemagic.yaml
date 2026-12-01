@@ -16,8 +16,7 @@ workflows:
     scripts:
       - name: Cài thư viện
         script: flutter pub get
-      - name: Cài CocoaPods
-        script: cd ios && pod install
+      # Không cần chạy "pod install" riêng: flutter build ios tự cài thư viện iOS của các plugin
       - name: Build iOS không ký
         script: flutter build ios --release --no-codesign
       - name: Đóng gói thành .ipa
