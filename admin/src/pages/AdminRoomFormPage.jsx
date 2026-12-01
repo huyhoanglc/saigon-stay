@@ -27,6 +27,14 @@ import {
 } from "../utils/constants";
 import { formatBuildingLabel } from "../utils/format";
 
+// Ngày hôm nay theo giờ máy, dạng "YYYY-MM-DD" giống giá trị của ô <input type="date">
+function getTodayText() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
 function numberToText(value) {
   if (value === undefined || value === null) {
     return "";
@@ -115,6 +123,37 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
     isInGroup = true;
   }
 
+  // Chọn ngày trống thì trạng thái tự khớp theo:
+  //   ngày trong tương lai → "Sắp trống" (phòng đang ẩn thì giữ nguyên, vì admin chủ động ẩn)
+  //   ngày hôm nay / đã qua, hoặc xoá ngày → đang "Sắp trống" thì về "Còn trống"
+  // Ngày dạng "YYYY-MM-DD" nên so sánh chuỗi là so đúng thứ tự ngày.
+  function handleAvailableFromChange(event) {
+    const date = event.target.value;
+    setForm((prev) => {
+      let status = prev.status;
+      if (date !== "" && date > getTodayText()) {
+        if (status === "available" || status === "rented") {
+          status = "upcoming";
+        }
+      } else if (status === "upcoming") {
+        status = "available";
+      }
+      return { ...prev, availableFrom: date, status: status };
+    });
+  }
+
+  // Chọn "Còn trống" thì bỏ ngày trống, vì phòng ở được ngay
+  function handleStatusChange(event) {
+    const status = event.target.value;
+    setForm((prev) => {
+      let availableFrom = prev.availableFrom;
+      if (status === "available") {
+        availableFrom = "";
+      }
+      return { ...prev, status: status, availableFrom: availableFrom };
+    });
+  }
+
   function handleApplyToGroupChange(event) {
     setApplyImagesToGroup(event.target.checked);
   }
@@ -159,6 +198,12 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
       setSaving(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+  }
+
+  // Gợi ý dưới ô ngày: "Sắp trống" mà chưa có ngày thì nhắc nhập, còn lại giải thích cách tự đổi trạng thái
+  let availableFromHint = t("admin.rooms.availableFromHint");
+  if (form.status === "upcoming" && form.availableFrom === "") {
+    availableFromHint = t("admin.rooms.upcomingNeedsDate");
   }
 
   let errorMessage = "";
@@ -341,7 +386,7 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
           label={t("admin.rooms.status")}
           name="status"
           value={form.status}
-          onChange={handleChange}
+          onChange={handleStatusChange}
           options={statusOptions}
         />
         <TextField
@@ -349,7 +394,8 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
           name="availableFrom"
           type="date"
           value={form.availableFrom}
-          onChange={handleChange}
+          onChange={handleAvailableFromChange}
+          hint={availableFromHint}
         />
         <div className="flex items-end">
           <CheckboxField

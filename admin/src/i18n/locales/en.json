@@ -488,7 +488,9 @@
       },
       "noImages": "No photos",
       "someNoImages": "{{count}}/{{total}} rooms have no photos",
-      "noImagesHint": "This room has no photos yet. Customers will see no photos: use \"Import from Google Drive\" or upload below."
+      "noImagesHint": "This room has no photos yet. Customers will see no photos: use \"Import from Google Drive\" or upload below.",
+      "availableFromHint": "Pick a future date and the status switches to \"Upcoming\" automatically.",
+      "upcomingNeedsDate": "Upcoming room: add the date it becomes free so guests know when they can move in."
     },
     "inquiries": {
       "count_one": "{{count}} inquiry",

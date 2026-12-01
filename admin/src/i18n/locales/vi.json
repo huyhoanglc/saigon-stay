@@ -479,7 +479,9 @@
       },
       "noImages": "Chưa có ảnh",
       "someNoImages": "{{count}}/{{total}} phòng chưa có ảnh",
-      "noImagesHint": "Phòng này chưa có ảnh. Trang khách sẽ không có ảnh để hiện: bấm \"Lấy ảnh từ Google Drive\" hoặc tải ảnh lên bên dưới."
+      "noImagesHint": "Phòng này chưa có ảnh. Trang khách sẽ không có ảnh để hiện: bấm \"Lấy ảnh từ Google Drive\" hoặc tải ảnh lên bên dưới.",
+      "availableFromHint": "Chọn ngày trong tương lai thì trạng thái tự chuyển sang \"Sắp trống\".",
+      "upcomingNeedsDate": "Phòng sắp trống: nên nhập ngày trống để khách biết khi nào vào ở được."
     },
     "inquiries": {
       "count": "{{count}} yêu cầu",
