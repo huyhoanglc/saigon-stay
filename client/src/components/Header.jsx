@@ -20,6 +20,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
 import { ADMIN_SITE_URL } from "../utils/sites";
 import { canUseAdminSite } from "../utils/roles";
+import BrandLogo from "./BrandLogo";
 
 export default function Header() {
   const { t } = useTranslation();
@@ -241,13 +242,16 @@ export default function Header() {
         <Link
           to="/"
           onClick={handleCloseMenu}
-          className="shrink-0 leading-tight lg:justify-self-start"
+          className="flex shrink-0 items-center gap-2 leading-tight lg:justify-self-start"
         >
-          <span className="block text-lg font-bold text-emerald-700 dark:text-emerald-400">
-            SaiGon Stay
-          </span>
-          <span className="hidden text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 sm:block">
-            {t("app.slogan")}
+          <BrandLogo className="h-9 w-9 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>
+            <span className="block text-lg font-bold text-emerald-700 dark:text-emerald-400">
+              SaiGon Stay
+            </span>
+            <span className="hidden text-[10px] uppercase tracking-widest text-slate-500 dark:text-slate-400 sm:block">
+              {t("app.slogan")}
+            </span>
           </span>
         </Link>
 

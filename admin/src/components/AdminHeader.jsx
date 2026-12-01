@@ -8,6 +8,7 @@ import { SunIcon, MoonIcon, ExternalLinkIcon } from "./Icons";
 import { PUBLIC_SITE_URL } from "../utils/sites";
 import ConfirmDialog from "./ConfirmDialog";
 import { useConfirm } from "../hooks/useConfirm";
+import BrandLogo from "./BrandLogo";
 
 export default function AdminHeader() {
   const { t } = useTranslation();
@@ -50,12 +51,15 @@ export default function AdminHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
       <div className="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-10">
-        <Link to="/" className="shrink-0 leading-tight">
-          <span className="block text-lg font-bold text-emerald-700 dark:text-emerald-400">
-            SaiGon Stay
-          </span>
-          <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            {t("admin.title")}
+        <Link to="/" className="flex shrink-0 items-center gap-2 leading-tight">
+          <BrandLogo className="h-9 w-9 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>
+            <span className="block text-lg font-bold text-emerald-700 dark:text-emerald-400">
+              SaiGon Stay
+            </span>
+            <span className="block text-[10px] font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+              {t("admin.title")}
+            </span>
           </span>
         </Link>
 
