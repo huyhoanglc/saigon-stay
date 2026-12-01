@@ -11,6 +11,13 @@ const SORTS = {
 const BUILDING_FIELDS =
   "name address.street address.ward address.area roadType hasElevator hasFireSafety petAllowed isNewOpening fees";
 
+// Trang chi tiết phòng cần nhiều thông tin tòa hơn danh sách, nhưng vẫn chỉ là thông tin công khai.
+// Ghi từng trường con của address (không ghi "address" để không lộ houseNumber).
+const DETAIL_BUILDING_FIELDS =
+  "name address.street address.ward address.area location roadType isDeadEnd floors hasElevator parking " +
+  "hasSecurity hasFireSafety petAllowed cleaningPerWeek freeHours isNewOpening shortTermRental " +
+  "foreignersAllowed fees description images";
+
 export async function listRooms(req, res) {
   const { area, layout, minPrice, maxPrice, hot, newOpening, sort } = req.query;
   const page = Math.max(Number(req.query.page) || 1, 1);
@@ -55,7 +62,9 @@ export async function getRoom(req, res) {
       .json({ code: "INVALID_ID", message: "ID không hợp lệ" });
   }
 
-  const room = await Room.findById(id).populate("building");
+  // Liệt kê rõ từng trường của tòa được trả cho khách. KHÔNG populate cả tòa:
+  // projectCode (vd "4.NĐK.QTB") chứa số nhà, sourcing là thông tin nội bộ.
+  const room = await Room.findById(id).populate("building", DETAIL_BUILDING_FIELDS);
   if (!room || room.status === "hidden") {
     return res
       .status(404)
