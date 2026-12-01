@@ -476,7 +476,23 @@
         "progress": "Đã xong {{done}} / {{total}} nhóm",
         "current": "Đang lấy: {{label}}",
         "doneSummary": "Hoàn tất: đã gắn ảnh cho {{ok}} / {{total}} nhóm.",
-        "failedTitle": "{{count}} nhóm chưa lấy được ảnh:"
+        "failedTitle": "{{count}} nhóm chưa lấy được ảnh:",
+        "openFolder": "Mở thư mục trên Drive",
+        "reasons": {
+          "linkFailed": "Có link ảnh trong Excel nhưng không mở được.",
+          "noLinkNoProject": "Không có link ảnh trong Excel (phòng không nằm trong sheet MÃ PHÒNG), tòa nhà cũng chưa có mã dự án nên không tự tìm được thư mục. Mở phòng và dán link thư mục ảnh bằng tay.",
+          "noLinkTreeFailed": "Không có link ảnh trong Excel. Đã thử tìm thư mục theo mã dự án {{project}} trong thư mục gốc HÌNH ẢNH DỰ ÁN nhưng không mở được thư mục gốc.",
+          "noLinkProjectNotFound": "Không có link ảnh trong Excel, và thư mục gốc HÌNH ẢNH DỰ ÁN không có thư mục nào tên {{project}}. Thêm link vào cột LINK HÌNH ẢNH rồi nhập lại, hoặc đặt đúng tên thư mục trên Drive.",
+          "noLinkRoomNotFound": "Không có link ảnh trong Excel. Tìm thấy thư mục dự án ({{path}}) nhưng không có thư mục con nào cho phòng {{room}}.",
+          "folderEmpty": "Mở được thư mục nhưng thư mục chưa có ảnh nào (hoặc chỉ có file không phải ảnh).",
+          "uploadAllFailed": "Mở được thư mục nhưng không tải được ảnh nào lên Cloudinary. Thử lại sau, nếu vẫn lỗi thì kiểm tra cấu hình Cloudinary trên server.",
+          "saveFailed": "Đã tải ảnh lên nhưng lưu vào phòng bị lỗi (ảnh đã được xoá lại):"
+        },
+        "causes": {
+          "notAccessible": "Thư mục chưa được chia sẻ \"Bất kỳ ai có đường liên kết\", hoặc đã bị xoá / chuyển chỗ.",
+          "linkInvalid": "Đây không phải link thư mục Google Drive hợp lệ.",
+          "notConfigured": "Server chưa cấu hình GOOGLE_API_KEY nên không đọc được Google Drive."
+        }
       },
       "noImages": "Chưa có ảnh",
       "someNoImages": "{{count}}/{{total}} phòng chưa có ảnh",

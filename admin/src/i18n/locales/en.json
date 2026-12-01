@@ -485,7 +485,23 @@
         "progress": "Done {{done}} / {{total}} groups",
         "current": "Working on: {{label}}",
         "doneSummary": "Finished: photos added for {{ok}} / {{total}} groups.",
-        "failedTitle": "{{count}} groups could not get photos:"
+        "failedTitle": "{{count}} groups could not get photos:",
+        "openFolder": "Open folder on Drive",
+        "reasons": {
+          "linkFailed": "The Excel row has a photo link, but it cannot be opened.",
+          "noLinkNoProject": "No photo link in Excel (the room is not in the MÃ PHÒNG sheet), and the building has no project code, so its folder cannot be found automatically. Open the room and paste the photo folder link manually.",
+          "noLinkTreeFailed": "No photo link in Excel. Tried to find the folder for project {{project}} in the HÌNH ẢNH DỰ ÁN root folder, but the root folder cannot be opened.",
+          "noLinkProjectNotFound": "No photo link in Excel, and the HÌNH ẢNH DỰ ÁN root folder has no folder named {{project}}. Add the link to the LINK HÌNH ẢNH column and import again, or rename the folder on Drive.",
+          "noLinkRoomNotFound": "No photo link in Excel. Found the project folder ({{path}}) but it has no subfolder for room {{room}}.",
+          "folderEmpty": "The folder opened but has no photos (or only non-image files).",
+          "uploadAllFailed": "The folder opened but no photo could be uploaded to Cloudinary. Try again later; if it keeps failing, check the Cloudinary settings on the server.",
+          "saveFailed": "Photos were uploaded but saving them to the room failed (the photos were removed again):"
+        },
+        "causes": {
+          "notAccessible": "The folder is not shared as \"Anyone with the link\", or it was deleted / moved.",
+          "linkInvalid": "This is not a valid Google Drive folder link.",
+          "notConfigured": "The server has no GOOGLE_API_KEY, so it cannot read Google Drive."
+        }
       },
       "noImages": "No photos",
       "someNoImages": "{{count}}/{{total}} rooms have no photos",

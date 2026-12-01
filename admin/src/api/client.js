@@ -43,7 +43,8 @@ function toAppError(err) {
   if (response.data && response.data.code) {
     code = response.data.code;
   }
-  return { code: code, status: response.status };
+  // data: toàn bộ nội dung lỗi server gửi về (vd reason, link khi lấy ảnh Drive lỗi), để hiện chi tiết
+  return { code: code, status: response.status, data: response.data };
 }
 
 api.interceptors.response.use(

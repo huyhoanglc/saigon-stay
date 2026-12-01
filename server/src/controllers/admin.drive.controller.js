@@ -8,7 +8,7 @@ import {
   downloadDriveImage,
   folderUrl,
 } from "../utils/googleDrive.js";
-import { getProjectMap, projectKey, findRoomFolder } from "../utils/driveIndex.js";
+import { getProjectMap, projectKey, findRoomFolder, getDriveRootId } from "../utils/driveIndex.js";
 import { uploadImageBuffer } from "../utils/cloudinary.js";
 
 function sendDriveError(res, err) {
@@ -36,9 +36,24 @@ export async function listImages(req, res) {
   }
 }
 
+// Trả lỗi lấy ảnh của 1 phòng, kèm "reason" (lý do cụ thể) và thông tin để admin tự kiểm tra
+// (link trong Excel, thư mục đang dò...). Giao diện dựa vào reason để viết câu dễ hiểu.
+//   LINK_FAILED               có link ảnh trong Excel nhưng không mở được (driveCode cho biết vì sao)
+//   NO_LINK_NO_PROJECT        không có link, tòa cũng không có mã dự án để tự dò
+//   NO_LINK_TREE_FAILED       không có link, dò thư mục gốc HÌNH ẢNH DỰ ÁN thì bị lỗi
+//   NO_LINK_PROJECT_NOT_FOUND không có link, không thấy thư mục mã dự án trên Drive
+//   NO_LINK_ROOM_NOT_FOUND    không có link, thấy thư mục dự án nhưng không có thư mục con cho phòng
+function sendRoomImageError(res, status, code, reason, details) {
+  const body = { code: code, reason: reason, message: reason };
+  for (const key of Object.keys(details)) {
+    body[key] = details[key];
+  }
+  return res.status(status).json(body);
+}
+
 // GET /api/admin/drive/rooms/:id/images
-// Tự tìm thư mục ảnh của phòng trên Drive theo cây Quận / Phường / Mã dự án / Phòng.
-// Cột LINK HÌNH ẢNH là link Drive thì dùng thẳng link đó.
+// Tìm thư mục ảnh của phòng: ưu tiên link gắn trong ô "LINK HÌNH ẢNH" của Excel,
+// không có link thì dò theo cây Quận / Phường / Mã dự án / Phòng trong thư mục gốc.
 export async function listRoomImages(req, res) {
   const id = req.params.id;
   if (!mongoose.isValidObjectId(id)) {
@@ -50,49 +65,77 @@ export async function listRoomImages(req, res) {
     return res.status(404).json({ code: "ROOM_NOT_FOUND", message: "Không tìm thấy phòng" });
   }
 
+  // 1. Có link thư mục (từ Excel, hoặc file cũ ghi thẳng link vào ô) → mở thẳng link đó
+  let link = null;
+  if (room.imageLink) {
+    link = room.imageLink;
+  } else if (room.imageRef && /^https?:\/\//i.test(room.imageRef)) {
+    link = room.imageRef;
+  }
+
+  if (link) {
+    try {
+      const images = await listDriveImages(link);
+      return res.json({ images: images, folder: { path: null, url: link }, source: "link" });
+    } catch (err) {
+      if (!(err instanceof DriveError)) {
+        throw err;
+      }
+      return sendRoomImageError(res, err.status, err.code, "LINK_FAILED", {
+        driveCode: err.code,
+        link: link,
+      });
+    }
+  }
+
+  // 2. Không có link → dò theo mã dự án của tòa
+  const building = await Building.findById(room.building).select("projectCode");
+  if (!building || !building.projectCode) {
+    return sendRoomImageError(res, 404, "DRIVE_FOLDER_NOT_FOUND", "NO_LINK_NO_PROJECT", {});
+  }
+
+  let projects;
   try {
-    // Ưu tiên link thư mục lấy từ Excel (link gắn trong ô "LINK HÌNH ẢNH"): mở thẳng đúng thư mục,
-    // không phải dò theo tên thư mục trong cây Drive
-    if (room.imageLink) {
-      const images = await listDriveImages(room.imageLink);
-      return res.json({ images: images, folder: { path: null, url: room.imageLink } });
+    projects = await getProjectMap([building.projectCode], false);
+  } catch (err) {
+    if (!(err instanceof DriveError)) {
+      throw err;
     }
-
-    if (room.imageRef && /^https?:\/\//i.test(room.imageRef)) {
-      const images = await listDriveImages(room.imageRef);
-      return res.json({ images: images, folder: { path: null, url: room.imageRef } });
+    let rootUrl = null;
+    const rootId = getDriveRootId();
+    if (rootId) {
+      rootUrl = folderUrl(rootId);
     }
+    return sendRoomImageError(res, err.status, err.code, "NO_LINK_TREE_FAILED", {
+      driveCode: err.code,
+      link: rootUrl,
+      projectCode: building.projectCode,
+    });
+  }
 
-    const building = await Building.findById(room.building).select("projectCode");
-    if (!building || !building.projectCode) {
-      return res.status(404).json({
-        code: "DRIVE_FOLDER_NOT_FOUND",
-        message: "Tòa nhà này không có mã dự án nên không tự tìm được thư mục ảnh",
-      });
-    }
+  const project = projects.get(projectKey(building.projectCode));
+  if (!project) {
+    return sendRoomImageError(res, 404, "DRIVE_FOLDER_NOT_FOUND", "NO_LINK_PROJECT_NOT_FOUND", {
+      projectCode: building.projectCode,
+    });
+  }
 
-    const projects = await getProjectMap([building.projectCode], false);
-    const project = projects.get(projectKey(building.projectCode));
-    if (!project) {
-      return res.status(404).json({
-        code: "DRIVE_FOLDER_NOT_FOUND",
-        message: "Không thấy thư mục dự án " + building.projectCode + " trên Drive",
-      });
-    }
+  const roomFolder = findRoomFolder(project.rooms, room.code, room.imageRef);
+  if (!roomFolder) {
+    return sendRoomImageError(res, 404, "DRIVE_FOLDER_NOT_FOUND", "NO_LINK_ROOM_NOT_FOUND", {
+      projectCode: building.projectCode,
+      roomCode: room.code,
+      folderPath: project.path.join(" / "),
+      link: folderUrl(project.id),
+    });
+  }
 
-    const roomFolder = findRoomFolder(project.rooms, room.code, room.imageRef);
-    if (!roomFolder) {
-      return res.status(404).json({
-        code: "DRIVE_FOLDER_NOT_FOUND",
-        message: "Thư mục dự án " + project.name + " không có thư mục cho phòng " + room.code,
-        folder: { path: project.path.join(" / "), url: folderUrl(project.id) },
-      });
-    }
-
+  try {
     const images = await listFolderImages(roomFolder.id);
-    res.json({
+    return res.json({
       images: images,
       folder: { path: project.path.concat([roomFolder.name]).join(" / "), url: folderUrl(roomFolder.id) },
+      source: "tree",
     });
   } catch (err) {
     return sendDriveError(res, err);

@@ -88,21 +88,31 @@ export default function BulkDriveImageDialog({ filters, onClose, autoStart }) {
   }
 
   // Xử lý 1 nhóm. Trả về { ok: true, count } hoặc { ok: false, code }.
+  // Xử lý 1 nhóm. Trả về { ok: true, count } hoặc { ok: false, code, details }.
+  // details: { reason, link, projectCode, ... } để hiện lý do cụ thể (xem describeFailure).
   async function processGroup(group) {
     const firstRoomId = group.rooms[0]._id;
     let uploaded = [];
+    let folderLink = null;
+    // Đang ở bước nào: tìm thư mục → tải ảnh lên → lưu vào phòng (lỗi ở bước nào thì báo bước đó)
+    let stage = "find";
     try {
       const folder = await listRoomDriveImages(firstRoomId);
+      if (folder.folder) {
+        folderLink = folder.folder.url;
+      }
       const driveImages = folder.images.slice(0, MAX_IMAGES_PER_GROUP);
       if (driveImages.length === 0) {
-        return { ok: false, code: "BULK_FOLDER_EMPTY" };
+        return { ok: false, code: "BULK_FOLDER_EMPTY", details: { reason: "FOLDER_EMPTY", link: folderLink } };
       }
 
+      stage = "upload";
       uploaded = await importImages(driveImages);
       if (uploaded.length === 0) {
-        return { ok: false, code: "DRIVE_FAILED" };
+        return { ok: false, code: "DRIVE_FAILED", details: { reason: "UPLOAD_ALL_FAILED", link: folderLink } };
       }
 
+      stage = "save";
       await setRoomGroupImages(firstRoomId, uploaded);
       return { ok: true, count: uploaded.length };
     } catch (err) {
@@ -114,8 +124,63 @@ export default function BulkDriveImageDialog({ filters, onClose, autoStart }) {
           // Dọn không được thì thôi, không chặn các nhóm sau
         }
       }
-      return { ok: false, code: err.code };
+      // Lỗi lúc tìm thư mục: server đã gửi kèm reason + link. Lỗi bước khác thì tự ghi bước.
+      let details = { reason: "SAVE_FAILED", link: folderLink };
+      if (stage === "find" && err.data && err.data.reason) {
+        details = err.data;
+      }
+      return { ok: false, code: err.code, details: details };
     }
+  }
+
+  // Lý do Google Drive từ chối, viết thành câu dễ hiểu
+  function describeDriveCause(driveCode) {
+    if (driveCode === "DRIVE_NOT_ACCESSIBLE") {
+      return t("admin.rooms.bulkImages.causes.notAccessible");
+    }
+    if (driveCode === "DRIVE_LINK_INVALID") {
+      return t("admin.rooms.bulkImages.causes.linkInvalid");
+    }
+    if (driveCode === "DRIVE_NOT_CONFIGURED") {
+      return t("admin.rooms.bulkImages.causes.notConfigured");
+    }
+    return t("errors." + driveCode);
+  }
+
+  // Câu giải thích cho 1 nhóm bị lỗi: có link không, lỗi ở đâu, cần làm gì
+  function describeFailure(item) {
+    let details = {};
+    if (item.details) {
+      details = item.details;
+    }
+    const reason = details.reason;
+    const r = "admin.rooms.bulkImages.reasons.";
+
+    if (reason === "LINK_FAILED") {
+      return t(r + "linkFailed") + " " + describeDriveCause(details.driveCode);
+    }
+    if (reason === "NO_LINK_NO_PROJECT") {
+      return t(r + "noLinkNoProject");
+    }
+    if (reason === "NO_LINK_TREE_FAILED") {
+      return t(r + "noLinkTreeFailed", { project: details.projectCode }) + " " + describeDriveCause(details.driveCode);
+    }
+    if (reason === "NO_LINK_PROJECT_NOT_FOUND") {
+      return t(r + "noLinkProjectNotFound", { project: details.projectCode });
+    }
+    if (reason === "NO_LINK_ROOM_NOT_FOUND") {
+      return t(r + "noLinkRoomNotFound", { path: details.folderPath, room: details.roomCode });
+    }
+    if (reason === "FOLDER_EMPTY") {
+      return t(r + "folderEmpty");
+    }
+    if (reason === "UPLOAD_ALL_FAILED") {
+      return t(r + "uploadAllFailed");
+    }
+    if (reason === "SAVE_FAILED") {
+      return t(r + "saveFailed") + " " + t("errors." + item.code);
+    }
+    return t("errors." + item.code);
   }
 
   function handleStart() {
@@ -144,7 +209,7 @@ export default function BulkDriveImageDialog({ filters, onClose, autoStart }) {
       if (result.ok) {
         okList.push({ key: group.key, label: label, count: result.count });
       } else {
-        failList.push({ key: group.key, label: label, code: result.code });
+        failList.push({ key: group.key, label: label, code: result.code, details: result.details });
       }
       done = done + 1;
       setDoneCount(done);
@@ -293,12 +358,29 @@ export default function BulkDriveImageDialog({ filters, onClose, autoStart }) {
             {t("admin.rooms.bulkImages.failedTitle", { count: failures.length })}
           </p>
           <ul className="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-rose-200 p-2 text-xs dark:border-rose-900">
-            {failures.map((item) => (
-              <li key={item.key} className="text-slate-700 dark:text-slate-200">
-                <span className="font-medium">{item.label}</span>
-                <span className="block text-rose-600 dark:text-rose-400">{t("errors." + item.code)}</span>
-              </li>
-            ))}
+            {failures.map((item) => {
+              // Có link thư mục (trong Excel hoặc thư mục đang dò) thì cho bấm mở để tự kiểm tra
+              let folderLink = null;
+              if (item.details && item.details.link) {
+                folderLink = (
+                  <a
+                    href={item.details.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-0.5 inline-block font-medium text-emerald-700 underline dark:text-emerald-400"
+                  >
+                    {t("admin.rooms.bulkImages.openFolder")}
+                  </a>
+                );
+              }
+              return (
+                <li key={item.key} className="text-slate-700 dark:text-slate-200">
+                  <span className="font-medium">{item.label}</span>
+                  <span className="block text-rose-600 dark:text-rose-400">{describeFailure(item)}</span>
+                  {folderLink}
+                </li>
+              );
+            })}
           </ul>
         </div>
       );
