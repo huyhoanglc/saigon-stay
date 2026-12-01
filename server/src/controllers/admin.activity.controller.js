@@ -9,7 +9,7 @@ const TARGETS = ["building", "room", "user", "inquiry", "import"];
 // Nhật ký thao tác, mới nhất trước. Kèm danh sách người đã từng thao tác để làm ô lọc.
 export async function listActivity(req, res) {
   const query = req.query;
-  const paging = readPaging(query, 20, 100);
+  const paging = readPaging(query, 10, 100);
   // Các điều kiện chung (người làm, đối tượng cụ thể, tìm kiếm). Điều kiện theo tab (target) để riêng,
   // vì số đếm trên từng tab phải tính theo các điều kiện chung, không tính tab đang chọn.
   const conditions = [];

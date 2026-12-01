@@ -634,7 +634,8 @@
         "noRooms": "Dự án này chưa có dòng nào trong sheet MÃ PHÒNG.",
         "price": "Giá thuê",
         "window": "Cửa sổ",
-        "imageFolder": "Thư mục ảnh"
+        "imageFolder": "Thư mục ảnh",
+        "range": "Hiển thị {{from}}–{{to}} / {{total}} dự án"
       },
       "getImages": "Lấy ảnh cho các phòng chưa có ảnh"
     },

@@ -3,6 +3,10 @@ import { useTranslation } from "react-i18next";
 import { formatPrice, formatShort } from "../utils/format";
 import { thClass, tdClass, rowClass } from "./adminStyles";
 import { SearchIcon } from "./Icons";
+import Pagination from "./Pagination";
+
+// Số dự án mỗi trang trong phần xem trước
+const PAGE_SIZE = 10;
 
 const badgeBase = "inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium";
 const newBadgeClass = badgeBase + " bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300";
@@ -248,9 +252,26 @@ function ProjectCard({ project }) {
 export default function ImportPreview({ projects }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
 
   const keyword = searchKey(query.trim());
   const visible = projects.filter((project) => matches(project, keyword));
+
+  // Phân trang ngay trên trình duyệt: file có hàng trăm dự án, mỗi dự án lại có bảng phòng bên trong,
+  // dựng hết 1 lần làm trang rất chậm. Mỗi lần chỉ dựng 10 dự án.
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  let currentPage = page;
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+  const from = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = visible.slice(from, from + PAGE_SIZE);
+
+  // Gõ tìm thì quay về trang 1
+  function handleQueryChange(event) {
+    setQuery(event.target.value);
+    setPage(1);
+  }
 
   let list;
   if (visible.length === 0) {
@@ -262,9 +283,13 @@ export default function ImportPreview({ projects }) {
   } else {
     list = (
       <div className="space-y-2">
-        {visible.map((project) => (
+        {pageItems.map((project) => (
           <ProjectCard key={project.projectCode} project={project} />
         ))}
+        <p className="pt-1 text-center text-xs text-slate-500 dark:text-slate-400">
+          {t("admin.import.preview.range", { from: from + 1, to: from + pageItems.length, total: visible.length })}
+        </p>
+        <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
       </div>
     );
   }
@@ -283,7 +308,7 @@ export default function ImportPreview({ projects }) {
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={handleQueryChange}
             placeholder={t("admin.import.preview.search")}
             aria-label={t("admin.import.preview.search")}
             className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-800 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"

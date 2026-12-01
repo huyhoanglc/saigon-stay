@@ -645,7 +645,8 @@
         "noRooms": "This project has no rows in sheet MÃ PHÒNG.",
         "price": "Rent",
         "window": "Window",
-        "imageFolder": "Photo folder"
+        "imageFolder": "Photo folder",
+        "range": "Showing {{from}}–{{to}} of {{total}} projects"
       },
       "getImages": "Get photos for rooms without photos"
     },

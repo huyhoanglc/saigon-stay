@@ -8,6 +8,7 @@ import ImportPreview from "../components/ImportPreview";
 import { thClass, tdClass, rowClass } from "../components/adminStyles";
 import { UploadIcon, CheckIcon, AlertIcon, ImagesIcon } from "../components/Icons";
 import BulkDriveImageDialog from "../components/BulkDriveImageDialog";
+import Pagination from "../components/Pagination";
 
 const cardClass =
   "rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6";
@@ -33,8 +34,12 @@ function SummaryCard({ title, created, updated }) {
   );
 }
 
+// Số dòng lỗi / cảnh báo mỗi trang
+const ISSUES_PAGE_SIZE = 10;
+
 function IssuesTable({ issues }) {
   const { t } = useTranslation();
+  const [page, setPage] = useState(1);
 
   if (issues.length === 0) {
     return (
@@ -56,48 +61,60 @@ function IssuesTable({ issues }) {
     return (a.row || 0) - (b.row || 0);
   });
 
-  return (
-    <div className="max-h-[480px] overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="sticky top-0">
-          <tr>
-            <th className={thClass}>{t("admin.import.sheet")}</th>
-            <th className={thClass}>{t("admin.import.row")}</th>
-            <th className={thClass}>{t("admin.import.column")}</th>
-            <th className={thClass}>{t("admin.import.message")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.map((issue, index) => {
-            let levelBadge;
-            if (issue.level === "error") {
-              levelBadge = (
-                <span className="mr-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
-                  {t("admin.import.levelError")}
-                </span>
-              );
-            } else {
-              levelBadge = (
-                <span className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                  {t("admin.import.levelWarning")}
-                </span>
-              );
-            }
+  // Phân trang trên trình duyệt (danh sách đã có sẵn), mỗi trang ISSUES_PAGE_SIZE dòng
+  const totalPages = Math.max(1, Math.ceil(sorted.length / ISSUES_PAGE_SIZE));
+  let currentPage = page;
+  if (currentPage > totalPages) {
+    currentPage = totalPages;
+  }
+  const from = (currentPage - 1) * ISSUES_PAGE_SIZE;
+  const pageIssues = sorted.slice(from, from + ISSUES_PAGE_SIZE);
 
-            return (
-              <tr key={index} className={rowClass}>
-                <td className={tdClass + " whitespace-nowrap"}>{issue.sheet}</td>
-                <td className={tdClass}>{issue.row || "-"}</td>
-                <td className={tdClass + " whitespace-nowrap"}>{issue.column || "-"}</td>
-                <td className={tdClass}>
-                  {levelBadge}
-                  <span className="text-slate-700 dark:text-slate-200">{issue.message}</span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+  return (
+    <div>
+      <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="sticky top-0">
+            <tr>
+              <th className={thClass}>{t("admin.import.sheet")}</th>
+              <th className={thClass}>{t("admin.import.row")}</th>
+              <th className={thClass}>{t("admin.import.column")}</th>
+              <th className={thClass}>{t("admin.import.message")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pageIssues.map((issue, index) => {
+              let levelBadge;
+              if (issue.level === "error") {
+                levelBadge = (
+                  <span className="mr-2 rounded-full bg-rose-100 px-2 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                    {t("admin.import.levelError")}
+                  </span>
+                );
+              } else {
+                levelBadge = (
+                  <span className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    {t("admin.import.levelWarning")}
+                  </span>
+                );
+              }
+
+              return (
+                <tr key={from + index} className={rowClass}>
+                  <td className={tdClass + " whitespace-nowrap"}>{issue.sheet}</td>
+                  <td className={tdClass}>{issue.row || "-"}</td>
+                  <td className={tdClass + " whitespace-nowrap"}>{issue.column || "-"}</td>
+                  <td className={tdClass}>
+                    {levelBadge}
+                    <span className="text-slate-700 dark:text-slate-200">{issue.message}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
     </div>
   );
 }
