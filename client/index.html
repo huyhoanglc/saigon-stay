@@ -3,8 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Icon khi "Thêm vào màn hình chính" trên iPhone, và khi cài web trên Android (manifest) -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- Màu thanh trình duyệt trên điện thoại -->
+    <meta name="theme-color" content="#059669" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SaiGon Stay</title>
+    <title>SaiGon Stay - Căn hộ dịch vụ tại TP. Hồ Chí Minh</title>
+    <meta
+      name="description"
+      content="Căn hộ dịch vụ đầy đủ nội thất tại TP. Hồ Chí Minh: studio, duplex, 1-2 phòng ngủ. Ở đâu cũng như nhà."
+    />
+    <!-- Ảnh và chữ xem trước khi gửi link qua Zalo, Facebook, Messenger (Open Graph).
+         Web là React 1 trang nên mọi link đều dùng chung phần này. Ảnh phải là đường dẫn đầy đủ. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SaiGon Stay" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:url" content="https://saigonstay.huyhoanggia.id.vn/" />
+    <meta property="og:title" content="SaiGon Stay - Căn hộ dịch vụ tại TP. Hồ Chí Minh" />
+    <meta
+      property="og:description"
+      content="Căn hộ dịch vụ đầy đủ nội thất: studio, duplex, 1-2 phòng ngủ. Xem phòng và tư vấn miễn phí."
+    />
+    <meta property="og:image" content="https://saigonstay.huyhoanggia.id.vn/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo SaiGon Stay - Ở đâu cũng như nhà" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script>
       // Đặt theme trước khi React chạy để không bị chớp trắng
       (function () {
