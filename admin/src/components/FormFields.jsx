@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+
 // Các ô nhập dùng chung cho form admin, để class Tailwind không bị lặp lại khắp nơi
 
 const inputClass =
@@ -22,6 +24,128 @@ export function FormSection({ title, children }) {
         {children}
       </div>
     </section>
+  );
+}
+
+// ===== Ô nhập tiền =====
+// Gõ tới đâu tự tách nhóm 3 số tới đó: 1000 → 1.000, 10500000 → 10.500.000 (dễ đọc, khỏi đếm số 0).
+// Giá trị lưu trong form vẫn chỉ là dãy chữ số ("10500000"), nên server không cần sửa gì.
+
+// Tối đa 12 chữ số (nghìn tỷ) để không gõ nhầm ra số khổng lồ
+const MAX_MONEY_DIGITS = 12;
+
+// "10500000" → "10.500.000"
+function formatMoneyInput(digits) {
+  if (!digits) {
+    return "";
+  }
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// Bỏ mọi ký tự không phải chữ số: "10.500.000" → "10500000"
+function onlyDigits(text) {
+  return text.replace(/\D/g, "");
+}
+
+// Ô nhập tiền trơn (không nhãn). onValueChange(chuỗi chữ số) được gọi mỗi lần gõ.
+export function MoneyInput({ value, onValueChange, name, required, placeholder, ariaLabel, className }) {
+  const inputRef = useRef(null);
+  // Vị trí con trỏ tính theo "đứng sau bao nhiêu chữ số", để chèn dấu chấm xong con trỏ không bị nhảy
+  const caretDigitsRef = useRef(null);
+
+  let digits = "";
+  if (value !== undefined && value !== null) {
+    digits = onlyDigits(String(value));
+  }
+
+  function handleChange(event) {
+    const input = event.target;
+    const textBeforeCaret = input.value.slice(0, input.selectionStart);
+    caretDigitsRef.current = onlyDigits(textBeforeCaret).length;
+
+    // Chỉ giữ chữ số, bỏ số 0 thừa ở đầu ("0050" → "50")
+    let newDigits = onlyDigits(input.value).replace(/^0+(?=\d)/, "");
+    if (newDigits.length > MAX_MONEY_DIGITS) {
+      newDigits = newDigits.slice(0, MAX_MONEY_DIGITS);
+    }
+    onValueChange(newDigits);
+  }
+
+  // Sau khi hiện số mới (đã có dấu chấm), đặt lại con trỏ đúng sau chữ số vừa gõ
+  useLayoutEffect(() => {
+    const wanted = caretDigitsRef.current;
+    const input = inputRef.current;
+    if (wanted === null || !input || document.activeElement !== input) {
+      return;
+    }
+    const text = input.value;
+    let digitCount = 0;
+    let position = 0;
+    while (position < text.length && digitCount < wanted) {
+      if (text[position] >= "0" && text[position] <= "9") {
+        digitCount = digitCount + 1;
+      }
+      position = position + 1;
+    }
+    input.setSelectionRange(position, position);
+    caretDigitsRef.current = null;
+  });
+
+  return (
+    <span className="relative block">
+      <input
+        ref={inputRef}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        name={name}
+        value={formatMoneyInput(digits)}
+        onChange={handleChange}
+        required={required}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        className={className + " pr-8"}
+      />
+      {/* Đơn vị nằm trong ô, bên phải */}
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 dark:text-slate-500">
+        ₫
+      </span>
+    </span>
+  );
+}
+
+// Ô nhập tiền có nhãn, dùng như TextField. onChange nhận { target: { name, value } } giống ô thường,
+// nên các form dùng chung được hàm handleChange sẵn có.
+export function MoneyField({ label, name, value, onChange, required, placeholder, hint }) {
+  function handleValueChange(digits) {
+    onChange({ target: { name: name, value: digits, type: "text" } });
+  }
+
+  let hintText = null;
+  if (hint) {
+    hintText = (
+      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+        {hint}
+      </span>
+    );
+  }
+
+  return (
+    <label className={labelClass}>
+      {label}
+      <RequiredMark required={required} />
+      <span className="mt-1 block">
+        <MoneyInput
+          name={name}
+          value={value}
+          onValueChange={handleValueChange}
+          required={required}
+          placeholder={placeholder}
+          className={inputClass.replace("mt-1 ", "")}
+        />
+      </span>
+      {hintText}
+    </label>
   );
 }
 

@@ -13,6 +13,7 @@ import {
   CheckboxField,
   FormActions,
   ErrorMessage,
+  MoneyInput,
 } from "../components/FormFields";
 import ImageUploader from "../components/ImageUploader";
 import BuildingRoomsSection from "../components/BuildingRoomsSection";
@@ -497,14 +498,12 @@ function BuildingForm({ id, initialForm, sourceBuilding }) {
             if (fee.pricing === "fixed") {
               fixedInputs = (
                 <>
-                  <input
-                    type="number"
-                    min="0"
+                  <MoneyInput
                     value={fee.amount}
-                    onChange={(e) => handleFeeChange(key, "amount", e.target.value)}
+                    onValueChange={(digits) => handleFeeChange(key, "amount", digits)}
                     required
                     placeholder={t("admin.buildings.amount")}
-                    aria-label={t("fee." + key) + " - " + t("admin.buildings.amount")}
+                    ariaLabel={t("fee." + key) + " - " + t("admin.buildings.amount")}
                     className={smallInputClass}
                   />
                   <select

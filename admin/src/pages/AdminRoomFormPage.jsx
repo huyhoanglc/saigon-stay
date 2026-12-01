@@ -13,6 +13,7 @@ import {
   TextAreaField,
   SelectField,
   CheckboxField,
+  MoneyField,
   FormActions,
   ErrorMessage,
 } from "../components/FormFields";
@@ -295,32 +296,23 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
       </FormSection>
 
       <FormSection title={t("admin.rooms.sectionPricing")}>
-        <TextField
+        <MoneyField
           label={t("admin.rooms.price")}
           name="price"
-          type="number"
-          min="0"
-          step="1000"
           value={form.price}
           onChange={handleChange}
           required
         />
-        <TextField
+        <MoneyField
           label={t("admin.rooms.originalPrice")}
           name="originalPrice"
-          type="number"
-          min="0"
-          step="1000"
           value={form.originalPrice}
           onChange={handleChange}
           hint={t("admin.rooms.originalPriceHint")}
         />
-        <TextField
+        <MoneyField
           label={t("admin.rooms.commission")}
           name="commission"
-          type="number"
-          min="0"
-          step="1000"
           value={form.commission}
           onChange={handleChange}
           hint={t("admin.rooms.commissionHint")}
