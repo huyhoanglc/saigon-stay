@@ -6,7 +6,7 @@ import { StateMessage } from "./AdminUI";
 import { thClass, tdClass, rowClass, iconButtonClass } from "./adminStyles";
 import Pagination from "./Pagination";
 import { PencilIcon, PlusIcon } from "./Icons";
-import { formatPrice } from "../utils/format";
+import { formatPrice, layoutLabel } from "../utils/format";
 
 // Màu chữ cho từng trạng thái phòng, để nhìn lướt là biết phòng nào còn trống
 const STATUS_CLASSES = {
@@ -85,7 +85,7 @@ export default function BuildingRoomsSection({ buildingId }) {
                       {hotBadge}
                     </td>
                     <td className={tdClass + " whitespace-nowrap text-slate-600 dark:text-slate-300"}>
-                      {t("layout." + room.layout)} · {sizeText}
+                      {layoutLabel(t, room.layout)} · {sizeText}
                     </td>
                     <td className={tdClass + " whitespace-nowrap font-medium text-slate-800 dark:text-slate-100"}>
                       {formatPrice(room.price, i18n.language)}

@@ -35,3 +35,11 @@ export function formatBuildingLabel(building) {
   }
   return label;
 }
+
+// Chữ hiển thị của dạng phòng. Phòng nhập từ Excel có thể chưa có dạng phòng → "Chưa có dạng phòng"
+export function layoutLabel(t, layout) {
+  if (!layout) {
+    return t("admin.rooms.noLayout");
+  }
+  return t("layout." + layout);
+}

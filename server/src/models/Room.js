@@ -23,10 +23,11 @@ const roomSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     floor: { type: Number, min: 0 },
 
+    // Không bắt buộc: phòng nhập từ Excel có thể chưa có dạng phòng, admin bổ sung sau.
+    // Thiếu dạng phòng thì không cho hiện lên web (xem admin.room.controller.js).
     layout: {
       type: String,
       enum: ["studio", "duplex", "1br", "2br", "3br"],
-      required: true,
     },
     separateKitchen: { type: Boolean, default: false },
     // Phòng nhập từ Excel chưa có diện tích, admin bổ sung trước khi cho hiện lên web

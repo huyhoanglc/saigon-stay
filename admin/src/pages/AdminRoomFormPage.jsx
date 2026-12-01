@@ -107,7 +107,8 @@ function roomToForm(room, defaultBuilding) {
     title: room.title || "",
     description: room.description || "",
     floor: numberToText(room.floor),
-    layout: room.layout,
+    // Phòng nhập từ Excel có thể chưa có dạng phòng → ô chọn để trống
+    layout: room.layout || "",
     separateKitchen: room.separateKitchen,
     size: numberToText(room.size),
     maxOccupants: numberToText(room.maxOccupants),
@@ -324,7 +325,8 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
     });
   }
 
-  const layoutOptions = [];
+  // Lựa chọn trống đầu tiên: phòng chưa có dạng phòng vẫn lưu được (khi chưa cho hiện lên web)
+  const layoutOptions = [{ value: "", label: t("admin.rooms.chooseLayout") }];
   for (const layout of LAYOUTS) {
     layoutOptions.push({ value: layout, label: t("layout." + layout) });
   }

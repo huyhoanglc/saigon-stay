@@ -40,7 +40,7 @@ import {
   fieldLabelClass,
 } from "../components/FilterControls";
 import { ROOM_STATUSES, LAYOUTS } from "../utils/constants";
-import { formatPrice, formatBuildingLabel } from "../utils/format";
+import { formatPrice, formatBuildingLabel, layoutLabel } from "../utils/format";
 
 // Số phòng mỗi trang, khớp với mặc định ở server (readPaging(query, 10, 100))
 const PAGE_SIZE = 10;
@@ -525,7 +525,7 @@ export default function AdminRoomsPage() {
         </td>
         <td className={tdClass + " text-slate-700 dark:text-slate-200"}>{buildingCell}</td>
         <td className={tdClass + " whitespace-nowrap text-slate-600 dark:text-slate-300"}>
-          {t("layout." + room.layout)} · {sizeText}
+          {layoutLabel(t, room.layout)} · {sizeText}
         </td>
         <td className={tdClass + " whitespace-nowrap font-medium text-slate-800 dark:text-slate-100"}>
           {formatPrice(room.price, i18n.language)}
@@ -693,7 +693,7 @@ export default function AdminRoomsPage() {
           {formatBuildingLabel(first.building)}
         </td>
         <td className={tdClass + " whitespace-nowrap text-slate-600 dark:text-slate-300"}>
-          {t("layout." + first.layout)} · {sizeText}
+          {layoutLabel(t, first.layout)} · {sizeText}
         </td>
         <td className={tdClass + " whitespace-nowrap font-medium text-slate-800 dark:text-slate-100"}>
           {priceText}

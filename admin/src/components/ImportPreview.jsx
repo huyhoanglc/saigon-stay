@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { formatPrice, formatShort } from "../utils/format";
+import { formatPrice, formatShort, layoutLabel } from "../utils/format";
 import { thClass, tdClass, rowClass } from "./adminStyles";
 import { SearchIcon } from "./Icons";
 import Pagination from "./Pagination";
@@ -166,7 +166,7 @@ function RoomsTable({ project }) {
                     })}
                   </div>
                 </td>
-                <td className={tdClass + " whitespace-nowrap"}>{t("layout." + group.layout)}</td>
+                <td className={tdClass + " whitespace-nowrap"}>{layoutLabel(t, group.layout)}</td>
                 <td className={tdClass + " whitespace-nowrap font-medium"}>
                   {formatPrice(group.price, i18n.language)}
                 </td>

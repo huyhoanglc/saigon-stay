@@ -120,7 +120,8 @@
     "BULK_FOLDER_EMPTY": "The Drive photo folder is empty.",
     "CANNOT_DELETE_SELF": "You cannot delete your own account.",
     "LAST_ADMIN": "You cannot delete the last admin.",
-    "AVAILABLE_FROM_PAST": "The available-from date cannot be in the past. Pick today or later."
+    "AVAILABLE_FROM_PAST": "The available-from date cannot be in the past. Pick today or later.",
+    "LAYOUT_REQUIRED_TO_PUBLISH": "Choose a layout (Studio, 1BR...) before setting the room to Available or Upcoming so it shows on the website."
   },
   "pagination": {
     "prev": "Previous",
@@ -442,7 +443,7 @@
         "all": "All",
         "keyword": "Keyword",
         "price": "Rent",
-        "needsInfo": "Missing size / photos",
+        "needsInfo": "Missing layout / size / photos",
         "remove": "Remove filter {{name}}",
         "none": "No filters, showing all rooms.",
         "range": "Showing {{from}}–{{to}} of {{total}} groups ({{rooms}} rooms)"
@@ -510,7 +511,9 @@
       "upcomingNeedsDate": "Upcoming room: add the date it becomes free so guests know when they can move in.",
       "commission6": "6-month lease",
       "commission12": "12-month lease",
-      "commissionAmount": "≈ {{six}} (6 months) · {{twelve}} (12 months)"
+      "commissionAmount": "≈ {{six}} (6 months) · {{twelve}} (12 months)",
+      "noLayout": "No layout yet",
+      "chooseLayout": "-- Not set --"
     },
     "inquiries": {
       "count_one": "{{count}} inquiry",

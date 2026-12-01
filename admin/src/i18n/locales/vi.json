@@ -120,7 +120,8 @@
     "BULK_FOLDER_EMPTY": "Thư mục ảnh trên Drive đang trống.",
     "CANNOT_DELETE_SELF": "Không thể tự xoá tài khoản của mình.",
     "LAST_ADMIN": "Không thể xoá admin cuối cùng của hệ thống.",
-    "AVAILABLE_FROM_PAST": "Ngày trống không được ở quá khứ, hãy chọn từ hôm nay trở đi."
+    "AVAILABLE_FROM_PAST": "Ngày trống không được ở quá khứ, hãy chọn từ hôm nay trở đi.",
+    "LAYOUT_REQUIRED_TO_PUBLISH": "Chọn dạng phòng (Studio, 1PN...) trước khi chuyển sang Còn trống hoặc Sắp trống để hiện lên web."
   },
   "pagination": {
     "prev": "Trước",
@@ -433,7 +434,7 @@
         "all": "Tất cả",
         "keyword": "Từ khoá",
         "price": "Giá thuê",
-        "needsInfo": "Thiếu diện tích / ảnh",
+        "needsInfo": "Thiếu dạng phòng / diện tích / ảnh",
         "remove": "Bỏ bộ lọc {{name}}",
         "none": "Chưa lọc gì, đang hiện tất cả phòng.",
         "range": "Hiển thị {{from}}–{{to}} / {{total}} nhóm ({{rooms}} phòng)"
@@ -501,7 +502,9 @@
       "upcomingNeedsDate": "Phòng sắp trống: nên nhập ngày trống để khách biết khi nào vào ở được.",
       "commission6": "HĐ 6 tháng",
       "commission12": "HĐ 12 tháng",
-      "commissionAmount": "≈ {{six}} (6 tháng) · {{twelve}} (12 tháng)"
+      "commissionAmount": "≈ {{six}} (6 tháng) · {{twelve}} (12 tháng)",
+      "noLayout": "Chưa có dạng phòng",
+      "chooseLayout": "-- Chưa chọn --"
     },
     "inquiries": {
       "count": "{{count}} yêu cầu",

@@ -565,14 +565,19 @@ function parseRooms(rows, linkRows, projects, addIssue) {
       continue;
     }
 
+    // Dạng phòng để trống vẫn nhập (có địa chỉ trước, chi tiết bổ sung sau), chỉ cảnh báo.
+    // Có ghi nhưng sai chữ thì vẫn báo lỗi, tránh nhập nhầm.
     const roomTypeText = cleanText(raw.roomType);
-    let layout = undefined;
-    if (roomTypeText !== null) {
-      layout = ROOM_TYPES[toKey(roomTypeText).replace(/\s/g, "")];
-    }
-    if (!layout) {
-      error("roomType", "Dạng phòng không hợp lệ: \"" + roomTypeText + "\" (chỉ nhận Studio, 1PN, 2PN, 3PN, Duplex)");
-      continue;
+    let layout = null;
+    if (roomTypeText === null) {
+      warn("roomType", "Chưa có dạng phòng, vẫn nhập, bổ sung sau trên web admin");
+    } else {
+      const found = ROOM_TYPES[toKey(roomTypeText).replace(/\s/g, "")];
+      if (!found) {
+        error("roomType", "Dạng phòng không hợp lệ: \"" + roomTypeText + "\" (chỉ nhận Studio, 1PN, 2PN, 3PN, Duplex)");
+        continue;
+      }
+      layout = found;
     }
 
     function readYesNo(field) {

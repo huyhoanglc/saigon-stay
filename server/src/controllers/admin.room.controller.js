@@ -32,6 +32,8 @@ const LAYOUTS = ["studio", "duplex", "1br", "2br", "3br"];
 const WINDOWS = ["balcony", "outside", "hallway", "none"];
 const FURNITURES = ["full", "basic", "empty"];
 const STATUSES = ["available", "upcoming", "rented", "hidden"];
+// Trạng thái làm phòng hiện lên web khách
+const PUBLIC_STATUSES = ["available", "upcoming"];
 const MAX_PRICE = 1000000000;
 // Hoa hồng tối đa 300% tiền 1 tháng, chặn gõ nhầm (vd gõ số tiền vào ô phần trăm)
 const MAX_COMMISSION_PERCENT = 300;
@@ -78,8 +80,13 @@ function parseRoomInput(body) {
     return fail("FLOOR_INVALID", "Tầng không hợp lệ");
   }
 
-  if (!LAYOUTS.includes(body.layout)) {
-    return fail("LAYOUT_INVALID", "Loại phòng không hợp lệ");
+  // Dạng phòng có thể để trống (phòng nhập từ Excel chưa có), nhưng có nhập thì phải đúng giá trị
+  let layout = undefined;
+  if (body.layout !== undefined && body.layout !== null && body.layout !== "") {
+    if (!LAYOUTS.includes(body.layout)) {
+      return fail("LAYOUT_INVALID", "Loại phòng không hợp lệ");
+    }
+    layout = body.layout;
   }
 
   // Diện tích không bắt buộc: phòng nhập từ Excel chưa có, admin bổ sung dần.
@@ -156,6 +163,10 @@ function parseRoomInput(body) {
   if (!STATUSES.includes(status)) {
     return fail("STATUS_INVALID", "Trạng thái không hợp lệ");
   }
+  // Chưa có dạng phòng thì chưa cho hiện lên web (khách thấy phòng mà không biết là studio hay 1PN)
+  if (layout === undefined && PUBLIC_STATUSES.includes(status)) {
+    return fail("LAYOUT_REQUIRED_TO_PUBLISH", "Chọn dạng phòng trước khi cho phòng hiện lên web");
+  }
 
   // Ngày trống phòng: để trống thì bỏ qua, có nhập thì phải là ngày hợp lệ và không được ở quá khứ
   let availableFrom = undefined;
@@ -209,7 +220,7 @@ function parseRoomInput(body) {
     title: title,
     description: description,
     floor: floorValue,
-    layout: body.layout,
+    layout: layout,
     separateKitchen: readBoolean(body.separateKitchen),
     size: sizeValue,
     maxOccupants: maxOccupants,
@@ -327,6 +338,8 @@ export async function listRooms(req, res) {
   if (query.needsInfo === "true") {
     conditions.push({
       $or: [
+        { layout: { $exists: false } },
+        { layout: null },
         { size: { $exists: false } },
         { size: null },
         { images: { $size: 0 } },
@@ -496,7 +509,12 @@ export async function findGroupRooms(room) {
     return [room];
   }
 
-  const candidates = await Room.find({ building: room.building, layout: room.layout }).select(
+  // Phòng chưa có dạng phòng thì tìm các phòng cũng chưa có (không để filter layout: undefined)
+  let layoutFilter = room.layout;
+  if (!room.layout) {
+    layoutFilter = { $exists: false };
+  }
+  const candidates = await Room.find({ building: room.building, layout: layoutFilter }).select(
     "code images building layout +imageRef"
   );
   const result = [];
@@ -689,6 +707,20 @@ export async function patchRoom(req, res) {
     return res
       .status(400)
       .json({ code: "NOTHING_TO_UPDATE", message: "Không có gì để cập nhật" });
+  }
+
+  // Đổi nhanh sang trạng thái hiện lên web: phòng phải có dạng phòng rồi
+  if (changes.status !== undefined && PUBLIC_STATUSES.includes(changes.status)) {
+    const current = await Room.findById(id).select("layout");
+    if (!current) {
+      return sendRoomNotFound(res);
+    }
+    if (!current.layout) {
+      return res.status(400).json({
+        code: "LAYOUT_REQUIRED_TO_PUBLISH",
+        message: "Chọn dạng phòng trước khi cho phòng hiện lên web",
+      });
+    }
   }
 
   // Lấy bản TRƯỚC khi sửa để ghi nhật ký "từ ... sang ..."

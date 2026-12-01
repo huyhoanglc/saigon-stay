@@ -134,8 +134,9 @@ export async function applyRoHang(projects, commit) {
     for (const group of project.rooms) {
       const set = {
         price: group.price,
-        layout: group.layout,
       };
+      // Ô dạng phòng trống thì không ghi đè, giữ dạng phòng admin đã điền trên web
+      setIfKnown(set, "layout", group.layout);
       setIfKnown(set, "window", toWindowType(group.balcony, group.window));
       setIfKnown(set, "privateWasher", group.privateWasher);
       setIfKnown(set, "imageRef", group.imageRef);
