@@ -115,7 +115,8 @@
     "EMAIL_REQUIRED_FOR_PASSWORD": "Your account has no email, so a password can't be set",
     "AVATAR_INVALID": "Invalid profile picture",
     "AVATAR_TOO_LARGE": "Profile picture is too large (max 5MB)",
-    "RESET_TOKEN_INVALID": "The link is invalid or has expired."
+    "RESET_TOKEN_INVALID": "The link is invalid or has expired.",
+    "STAFF_CANNOT_SELF_DELETE": "Staff accounts cannot delete themselves. Please ask an administrator."
   },
   "filters": {
     "area": "Area",
@@ -376,7 +377,14 @@
     },
     "unlinkTitle": "Unlink {{provider}}?",
     "removeAvatarTitle": "Remove profile picture?",
-    "confirmRemoveAvatar": "Your current profile picture will be removed. You can upload a new one any time."
+    "confirmRemoveAvatar": "Your current profile picture will be removed. You can upload a new one any time.",
+    "deleteTitle": "Delete account",
+    "deleteHint": "Permanently delete your account and personal information. This cannot be undone.",
+    "deleteStaffNote": "This is a staff account. To delete it, ask an administrator to remove it from the admin site.",
+    "deletePassword": "Enter your current password to confirm",
+    "deleteButton": "Delete account",
+    "deleteConfirmTitle": "Permanently delete your account?",
+    "deleteConfirmMessage": "Your account, name, email, phone number and profile photo will be permanently deleted and cannot be restored. Are you sure?"
   },
   "comingSoon": {
     "title": "Coming soon",
@@ -455,7 +463,7 @@
         "items": [
           "View and edit your name, phone number and profile photo on your Account page.",
           "Unlink Google / Zalo at any time on your Account page.",
-          "Ask us to delete your account and data by contacting us (see section 6)."
+          "Delete your account yourself at any time on the Account page (instructions at /delete-account)."
         ]
       },
       "contact": {
@@ -467,5 +475,25 @@
     },
     "link": "Privacy Policy",
     "agree": "By continuing, you agree to our"
+  },
+  "deleteAccount": {
+    "title": "Delete your SaiGon Stay account",
+    "intro": "You can delete your SaiGon Stay account yourself at any time, on the website or in the app.",
+    "stepsTitle": "How to delete",
+    "steps": [
+      "Sign in to SaiGon Stay (website or app).",
+      "Open the Account page.",
+      "Scroll to \"Delete account\", enter your password if you have one, then tap \"Delete account\" and confirm."
+    ],
+    "goProfile": "Open Account page",
+    "removedTitle": "What is deleted",
+    "removed": [
+      "Your login account, name, email and phone number.",
+      "Your uploaded profile photo.",
+      "Your Google / Zalo sign-in links.",
+      "Deletion happens immediately and cannot be undone."
+    ],
+    "helpTitle": "Cannot sign in?",
+    "help": "If you can no longer sign in, reply to any email SaiGon Stay has sent you, or send a request through the consultation form on the website with your account email, and we will delete it for you."
   }
 }

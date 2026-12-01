@@ -5,6 +5,7 @@ import {
   changePassword,
   unlinkProvider,
   createAvatarSignature,
+  deleteMyAccount,
 } from "../controllers/profile.controller.js";
 
 const router = Router();
@@ -16,5 +17,7 @@ router.patch("/", updateProfile);
 router.post("/password", changePassword);
 router.delete("/providers/:provider", unlinkProvider);
 router.post("/avatar-signature", createAvatarSignature);
+// Tự xoá tài khoản (chỉ khách, nhân viên phải nhờ admin)
+router.delete("/", deleteMyAccount);
 
 export default router;

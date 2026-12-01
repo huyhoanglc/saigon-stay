@@ -115,7 +115,8 @@
     "EMAIL_REQUIRED_FOR_PASSWORD": "Tài khoản chưa có email nên chưa đặt được mật khẩu",
     "AVATAR_INVALID": "Ảnh đại diện không hợp lệ",
     "AVATAR_TOO_LARGE": "Ảnh đại diện quá lớn (tối đa 5MB)",
-    "RESET_TOKEN_INVALID": "Link không hợp lệ hoặc đã hết hạn."
+    "RESET_TOKEN_INVALID": "Link không hợp lệ hoặc đã hết hạn.",
+    "STAFF_CANNOT_SELF_DELETE": "Tài khoản nhân viên không tự xoá được, hãy nhờ quản trị viên xoá giúp."
   },
   "filters": {
     "area": "Khu vực",
@@ -371,7 +372,14 @@
     },
     "unlinkTitle": "Gỡ liên kết {{provider}}?",
     "removeAvatarTitle": "Xoá ảnh đại diện?",
-    "confirmRemoveAvatar": "Ảnh đại diện hiện tại sẽ bị xoá. Bạn có thể tải ảnh mới bất cứ lúc nào."
+    "confirmRemoveAvatar": "Ảnh đại diện hiện tại sẽ bị xoá. Bạn có thể tải ảnh mới bất cứ lúc nào.",
+    "deleteTitle": "Xoá tài khoản",
+    "deleteHint": "Xoá vĩnh viễn tài khoản và thông tin cá nhân của bạn. Không thể hoàn tác.",
+    "deleteStaffNote": "Đây là tài khoản nhân viên. Muốn xoá, hãy nhờ quản trị viên xoá giúp ở trang quản trị.",
+    "deletePassword": "Nhập mật khẩu hiện tại để xác nhận",
+    "deleteButton": "Xoá tài khoản",
+    "deleteConfirmTitle": "Xoá vĩnh viễn tài khoản?",
+    "deleteConfirmMessage": "Tài khoản, tên, email, số điện thoại và ảnh đại diện của bạn sẽ bị xoá vĩnh viễn, không thể khôi phục. Bạn chắc chắn chứ?"
   },
   "comingSoon": {
     "title": "Tính năng đang được cập nhật",
@@ -450,7 +458,7 @@
         "items": [
           "Xem và sửa tên, số điện thoại, ảnh đại diện trong trang Tài khoản.",
           "Gỡ liên kết Google / Zalo bất cứ lúc nào trong trang Tài khoản.",
-          "Yêu cầu xoá tài khoản và thông tin của bạn bằng cách liên hệ với chúng tôi (xem mục 6)."
+          "Tự xoá tài khoản bất cứ lúc nào trong trang Tài khoản (hướng dẫn ở trang /delete-account)."
         ]
       },
       "contact": {
@@ -462,5 +470,25 @@
     },
     "link": "Chính sách bảo mật",
     "agree": "Khi tiếp tục, bạn đồng ý với"
+  },
+  "deleteAccount": {
+    "title": "Xoá tài khoản SaiGon Stay",
+    "intro": "Bạn có thể tự xoá tài khoản SaiGon Stay bất cứ lúc nào, trên website hoặc trong ứng dụng.",
+    "stepsTitle": "Cách xoá",
+    "steps": [
+      "Đăng nhập SaiGon Stay (website hoặc ứng dụng).",
+      "Mở trang Tài khoản.",
+      "Kéo xuống mục \"Xoá tài khoản\", nhập mật khẩu nếu có, rồi bấm \"Xoá tài khoản\" và xác nhận."
+    ],
+    "goProfile": "Mở trang Tài khoản",
+    "removedTitle": "Những gì bị xoá",
+    "removed": [
+      "Tài khoản đăng nhập, họ tên, email, số điện thoại.",
+      "Ảnh đại diện đã tải lên.",
+      "Liên kết đăng nhập Google / Zalo.",
+      "Việc xoá diễn ra ngay lập tức và không thể khôi phục."
+    ],
+    "helpTitle": "Không đăng nhập được?",
+    "help": "Nếu không còn đăng nhập được, hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn, hoặc gửi yêu cầu qua form tư vấn trên website kèm email tài khoản, chúng tôi sẽ xoá giúp."
   }
 }

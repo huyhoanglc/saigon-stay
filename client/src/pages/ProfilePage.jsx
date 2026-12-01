@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import Container from "../components/Container";
@@ -17,6 +17,7 @@ import {
   unlinkProvider,
   uploadAvatar,
   getOAuthStartUrl,
+  deleteMyAccount,
 } from "../api/client";
 
 const PASSWORD_MIN = 8;
@@ -517,6 +518,88 @@ function ConnectionsCard({ user, onUserChange, initialErrorCode, linkedProvider 
   );
 }
 
+// ===== Xoá tài khoản =====
+// App Store / Google Play bắt buộc người dùng tự xoá được tài khoản. Chỉ khách tự xoá,
+// tài khoản nhân viên gắn với mã NV và nhật ký nên phải nhờ admin.
+function DeleteAccountCard({ user, onUserChange }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { askConfirm, dialogProps } = useConfirm();
+  const [password, setPassword] = useState("");
+  const [errorCode, setErrorCode] = useState("");
+
+  // Nhân viên: chỉ hiện hướng dẫn, không có nút xoá
+  if (user.role !== "guest") {
+    return (
+      <Card title={t("profile.deleteTitle")} description={t("profile.deleteStaffNote")}>
+        {null}
+      </Card>
+    );
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setErrorCode("");
+    if (user.hasPassword && password === "") {
+      setErrorCode("CURRENT_PASSWORD_WRONG");
+      return;
+    }
+    askConfirm({
+      title: t("profile.deleteConfirmTitle"),
+      message: t("profile.deleteConfirmMessage"),
+      confirmLabel: t("profile.deleteButton"),
+      action: async () => {
+        try {
+          await deleteMyAccount(password);
+          // Tài khoản đã xoá: về trang chủ trước, rồi mới bỏ thông tin đăng nhập
+          // (bỏ trước thì trang này thấy "chưa đăng nhập" và tự chuyển sang trang Đăng nhập)
+          navigate("/", { replace: true });
+          onUserChange(null);
+        } catch (err) {
+          setErrorCode(err.code);
+        }
+      },
+    });
+  }
+
+  let errorMessage = "";
+  if (errorCode) {
+    errorMessage = t("errors." + errorCode);
+  }
+
+  let passwordField = null;
+  if (user.hasPassword) {
+    passwordField = (
+      <label className={labelClass}>
+        {t("profile.deletePassword")}
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          className={inputClass}
+        />
+      </label>
+    );
+  }
+
+  return (
+    <Card title={t("profile.deleteTitle")} description={t("profile.deleteHint")}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <ErrorMessage message={errorMessage} />
+        {passwordField}
+        <button
+          type="submit"
+          className="rounded-lg border border-rose-300 px-5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400 dark:hover:bg-rose-950/40"
+        >
+          {t("profile.deleteButton")}
+        </button>
+      </form>
+      <ConfirmDialog {...dialogProps} />
+    </Card>
+  );
+}
+
 export default function ProfilePage() {
   const { t } = useTranslation();
   const { user, loading, setUser } = useAuth();
@@ -550,6 +633,7 @@ export default function ProfilePage() {
           initialErrorCode={errorFromUrl}
           linkedProvider={linkedProvider}
         />
+        <DeleteAccountCard user={user} onUserChange={setUser} />
       </div>
     </Container>
   );

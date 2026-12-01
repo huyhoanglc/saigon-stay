@@ -172,6 +172,12 @@ export async function changePassword(currentPassword, newPassword) {
 }
 
 // Gỡ liên kết Google hoặc Zalo
+// Tự xoá tài khoản. Tài khoản có mật khẩu phải gửi kèm mật khẩu hiện tại.
+export async function deleteMyAccount(currentPassword) {
+  const response = await api.delete("/profile", { data: { currentPassword: currentPassword } });
+  return response.data;
+}
+
 export async function unlinkProvider(provider) {
   const response = await api.delete("/profile/providers/" + provider);
   return response.data.user;

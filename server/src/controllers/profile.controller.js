@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
+import LoginAttempt from "../models/LoginAttempt.js";
 import { toPublicUser } from "../utils/publicUser.js";
-import { issueSession } from "../utils/tokens.js";
+import { issueSession, clearAuthCookies } from "../utils/tokens.js";
+import { logActivity } from "../utils/activityLog.js";
 import { readString } from "../utils/validate.js";
 import {
   UPLOAD_FOLDER,
@@ -215,4 +217,71 @@ export async function createAvatarSignature(req, res) {
     timestamp: timestamp,
     signature: signature,
   });
+}
+
+// DELETE /api/profile  body: { currentPassword? }
+// Người dùng tự xoá tài khoản của mình (App Store và Google Play bắt buộc app phải có chức năng này).
+//   - Tài khoản có mật khẩu: phải nhập lại mật khẩu để chắc chắn đúng chủ tài khoản.
+//   - Tài khoản chỉ đăng nhập Google / Zalo: giao diện đã hỏi xác nhận, server không cần mật khẩu.
+//   - Tài khoản nhân viên (sale / editor / admin) không tự xoá được: gắn với mã NV và nhật ký,
+//     phải nhờ admin xoá ở trang Người dùng.
+export async function deleteMyAccount(req, res) {
+  let body = req.body;
+  if (!body) {
+    body = {};
+  }
+
+  const user = await loadCurrentUser(req);
+  if (!user) {
+    return res.status(404).json({ code: "USER_NOT_FOUND", message: "Không tìm thấy người dùng" });
+  }
+
+  if (user.role !== "guest") {
+    return res.status(403).json({
+      code: "STAFF_CANNOT_SELF_DELETE",
+      message: "Tài khoản nhân viên cần nhờ admin xoá",
+    });
+  }
+
+  if (user.password) {
+    let currentPassword = "";
+    if (typeof body.currentPassword === "string") {
+      currentPassword = body.currentPassword;
+    }
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return res.status(400).json({
+        code: "CURRENT_PASSWORD_WRONG",
+        message: "Mật khẩu hiện tại không đúng",
+      });
+    }
+  }
+
+  // Ghi nhật ký trước khi xoá (logActivity lấy tên / email từ req.user, lúc này vẫn còn)
+  let label = user.name;
+  if (user.email) {
+    label = user.name + " (" + user.email + ")";
+  }
+  await logActivity(req, {
+    action: "delete",
+    target: "user",
+    targetId: user._id,
+    label: label,
+    note: "Người dùng tự xoá tài khoản",
+  });
+
+  await User.deleteOne({ _id: user._id });
+
+  // Dọn thêm: khoá đăng nhập sai của email này, ảnh đại diện đã upload lên Cloudinary
+  // (ảnh Google / Zalo không thuộc Cloudinary của mình nên hàm xoá tự bỏ qua)
+  if (user.email) {
+    await LoginAttempt.deleteOne({ email: user.email });
+  }
+  if (user.avatar) {
+    await deleteUnusedImages([user.avatar]);
+  }
+
+  // Web: xoá cookie đăng nhập. App: tự xoá token đang lưu khi nhận kết quả này.
+  clearAuthCookies(res);
+  res.json({ code: "ACCOUNT_DELETED" });
 }
