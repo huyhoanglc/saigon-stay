@@ -111,7 +111,7 @@ await Room.insertMany([
       "Studio 25m² có cửa sổ lớn đón gió, đầy đủ giường, tủ, bàn làm việc, máy lạnh, tủ lạnh.\nCách chợ Bà Chiểu 5 phút đi bộ, đi Quận 1 khoảng 15 phút.",
     price: 5500000,
     window: "outside",
-    commission: 2750000,
+    commission: { sixMonths: 50, twelveMonths: 100 },
     images: gallery("dbp201", 5),
   },
   {

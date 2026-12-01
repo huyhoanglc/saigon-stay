@@ -1,5 +1,15 @@
 import mongoose from "mongoose";
 
+// Hoa hồng cho sale, tính bằng % tiền thuê 1 tháng, khác nhau theo thời hạn hợp đồng.
+// Vd ghi "40-80": HĐ 6 tháng được 40%, HĐ 12 tháng được 80% tiền 1 tháng.
+const commissionSchema = new mongoose.Schema(
+  {
+    sixMonths: { type: Number, min: 0 },
+    twelveMonths: { type: Number, min: 0 },
+  },
+  { _id: false },
+);
+
 const roomSchema = new mongoose.Schema(
   {
     building: {
@@ -40,7 +50,8 @@ const roomSchema = new mongoose.Schema(
     depositMonths: { type: Number, default: 1 },
     minLeaseMonths: { type: Number, default: 6 },
 
-    commission: { type: Number, select: false },
+    // Ẩn với khách (select: false), chỉ sale / admin lấy bằng .select("+commission")
+    commission: { type: commissionSchema, select: false },
 
     status: {
       type: String,

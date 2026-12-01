@@ -1,7 +1,7 @@
 import { formatPrice } from "./format";
 
 // Các trường là số tiền → hiện dạng "10.500.000 ₫"
-const MONEY_FIELDS = ["price", "originalPrice", "commission"];
+const MONEY_FIELDS = ["price", "originalPrice"];
 
 // Trường lưu mã (enum) → nhóm bản dịch để hiện chữ, vd layout "1br" → t("layout.1br")
 const ENUM_GROUPS = {
@@ -41,6 +41,11 @@ export function formatLogValue(t, language, target, field, value) {
   }
 
   const lastPart = field.split(".").pop();
+
+  // Hoa hồng lưu theo % tiền 1 tháng: "commission.sixMonths" → "40%"
+  if (field.startsWith("commission.")) {
+    return value + "%";
+  }
 
   if (MONEY_FIELDS.includes(field) || lastPart === "amount") {
     if (typeof value === "number") {

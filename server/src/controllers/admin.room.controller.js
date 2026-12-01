@@ -33,6 +33,8 @@ const WINDOWS = ["balcony", "outside", "hallway", "none"];
 const FURNITURES = ["full", "basic", "empty"];
 const STATUSES = ["available", "upcoming", "rented", "hidden"];
 const MAX_PRICE = 1000000000;
+// Hoa hồng tối đa 300% tiền 1 tháng, chặn gõ nhầm (vd gõ số tiền vào ô phần trăm)
+const MAX_COMMISSION_PERCENT = 300;
 
 // Admin xem danh sách thì chỉ cần vài trường của tòa nhà.
 // Có cả số nhà vì đây là API chỉ admin gọi được, cần số nhà để biết đúng tòa nào.
@@ -137,8 +139,13 @@ function parseRoomInput(body) {
     return fail("MIN_LEASE_INVALID", "Thời hạn hợp đồng không hợp lệ");
   }
 
-  const commission = readNumber(body.commission);
-  if (commission !== null && !isNumberInRange(commission, 0, MAX_PRICE)) {
+  // Hoa hồng: % tiền thuê 1 tháng cho HĐ 6 tháng và HĐ 12 tháng, mỗi ô đều không bắt buộc
+  const commission6 = readNumber(body.commission6);
+  if (commission6 !== null && !isNumberInRange(commission6, 0, MAX_COMMISSION_PERCENT)) {
+    return fail("COMMISSION_INVALID", "Hoa hồng không hợp lệ");
+  }
+  const commission12 = readNumber(body.commission12);
+  if (commission12 !== null && !isNumberInRange(commission12, 0, MAX_COMMISSION_PERCENT)) {
     return fail("COMMISSION_INVALID", "Hoa hồng không hợp lệ");
   }
 
@@ -184,9 +191,16 @@ function parseRoomInput(body) {
   if (originalPrice !== null) {
     originalPriceValue = originalPrice;
   }
+  // Không nhập ô nào thì bỏ hẳn hoa hồng
   let commissionValue = undefined;
-  if (commission !== null) {
-    commissionValue = commission;
+  if (commission6 !== null || commission12 !== null) {
+    commissionValue = {};
+    if (commission6 !== null) {
+      commissionValue.sixMonths = commission6;
+    }
+    if (commission12 !== null) {
+      commissionValue.twelveMonths = commission12;
+    }
   }
 
   const data = {

@@ -25,7 +25,7 @@ import {
   FURNITURES,
   ROOM_STATUSES,
 } from "../utils/constants";
-import { formatBuildingLabel } from "../utils/format";
+import { formatBuildingLabel, formatPrice } from "../utils/format";
 
 // Ngày hôm nay theo giờ máy, dạng "YYYY-MM-DD" giống giá trị của ô <input type="date">
 function getTodayText() {
@@ -63,7 +63,8 @@ function roomToForm(room, defaultBuilding) {
       originalPrice: "",
       depositMonths: "1",
       minLeaseMonths: "6",
-      commission: "",
+      commission6: "",
+      commission12: "",
       status: "available",
       availableFrom: "",
       isHot: false,
@@ -75,6 +76,14 @@ function roomToForm(room, defaultBuilding) {
   let availableFrom = "";
   if (room.availableFrom) {
     availableFrom = room.availableFrom.slice(0, 10);
+  }
+
+  // Hoa hồng lưu dạng { sixMonths, twelveMonths } (% tiền 1 tháng), form tách thành 2 ô
+  let commission6 = "";
+  let commission12 = "";
+  if (room.commission && typeof room.commission === "object") {
+    commission6 = numberToText(room.commission.sixMonths);
+    commission12 = numberToText(room.commission.twelveMonths);
   }
 
   // Ngày trống đã qua thì bỏ: ô ngày không cho chọn ngày quá khứ (min = hôm nay),
@@ -109,7 +118,8 @@ function roomToForm(room, defaultBuilding) {
     originalPrice: numberToText(room.originalPrice),
     depositMonths: numberToText(room.depositMonths),
     minLeaseMonths: numberToText(room.minLeaseMonths),
-    commission: numberToText(room.commission),
+    commission6: commission6,
+    commission12: commission12,
     status: status,
     availableFrom: availableFrom,
     isHot: room.isHot,
@@ -118,6 +128,91 @@ function roomToForm(room, defaultBuilding) {
 }
 
 // groupCodes: mã các phòng cùng nhóm (cùng bộ ảnh), vd ["101", "201", "301", "401"]
+// 1 ô % hoa hồng, chữ % nằm trong ô bên phải
+function PercentInput({ name, value, onChange, label }) {
+  return (
+    <label className="block min-w-0 text-xs font-medium text-slate-500 dark:text-slate-400">
+      {label}
+      <span className="relative mt-1 block">
+        <input
+          type="number"
+          name={name}
+          value={value}
+          onChange={onChange}
+          min="0"
+          max="300"
+          step="0.5"
+          inputMode="decimal"
+          className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm text-slate-800 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/30 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        />
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400 dark:text-slate-500">
+          %
+        </span>
+      </span>
+    </label>
+  );
+}
+
+// Hoa hồng = % tiền thuê 1 tháng, 2 mức cho HĐ 6 tháng và HĐ 12 tháng (hay ghi tắt "40-80").
+// Có giá thuê thì hiện luôn số tiền tương ứng để sale đỡ phải tự nhân.
+function CommissionField({ price, commission6, commission12, onChange }) {
+  const { t, i18n } = useTranslation();
+
+  // Số tiền hoa hồng của 1 mức, chưa đủ dữ liệu thì trả về null
+  function getAmount(percentText) {
+    const priceNumber = Number(price);
+    const percent = Number(percentText);
+    if (!price || percentText === "" || !Number.isFinite(priceNumber) || !Number.isFinite(percent)) {
+      return null;
+    }
+    return Math.round((priceNumber * percent) / 100);
+  }
+
+  const amount6 = getAmount(commission6);
+  const amount12 = getAmount(commission12);
+
+  let amountLine = null;
+  if (amount6 !== null || amount12 !== null) {
+    let text6 = "—";
+    if (amount6 !== null) {
+      text6 = formatPrice(amount6, i18n.language);
+    }
+    let text12 = "—";
+    if (amount12 !== null) {
+      text12 = formatPrice(amount12, i18n.language);
+    }
+    amountLine = (
+      <span className="mt-1 block text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        {t("admin.rooms.commissionAmount", { six: text6, twelve: text12 })}
+      </span>
+    );
+  }
+
+  return (
+    <div className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+      {t("admin.rooms.commission")}
+      <div className="mt-1 grid grid-cols-2 gap-2">
+        <PercentInput
+          name="commission6"
+          value={commission6}
+          onChange={onChange}
+          label={t("admin.rooms.commission6")}
+        />
+        <PercentInput
+          name="commission12"
+          value={commission12}
+          onChange={onChange}
+          label={t("admin.rooms.commission12")}
+        />
+      </div>
+      {amountLine}
+      <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400">
+        {t("admin.rooms.commissionHint")}
+      </span>
+    </div>
+  );
+}
+
 function RoomForm({ id, initialForm, buildings, groupCodes }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -365,12 +460,11 @@ function RoomForm({ id, initialForm, buildings, groupCodes }) {
           onChange={handleChange}
           hint={t("admin.rooms.originalPriceHint")}
         />
-        <MoneyField
-          label={t("admin.rooms.commission")}
-          name="commission"
-          value={form.commission}
+        <CommissionField
+          price={form.price}
+          commission6={form.commission6}
+          commission12={form.commission12}
           onChange={handleChange}
-          hint={t("admin.rooms.commissionHint")}
         />
         <TextField
           label={t("admin.rooms.depositMonths")}

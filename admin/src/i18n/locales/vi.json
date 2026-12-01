@@ -413,7 +413,7 @@
       "price": "Giá thuê (VNĐ/tháng)",
       "originalPrice": "Giá gốc (VNĐ)",
       "originalPriceHint": "Nhập nếu đang giảm giá, sẽ hiện gạch ngang.",
-      "commission": "Hoa hồng (VNĐ)",
+      "commission": "Hoa hồng (% tiền thuê 1 tháng)",
       "commissionHint": "Chỉ sale và admin thấy.",
       "depositMonths": "Số tháng cọc",
       "minLeaseMonths": "Hợp đồng tối thiểu (tháng)",
@@ -482,7 +482,10 @@
       "someNoImages": "{{count}}/{{total}} phòng chưa có ảnh",
       "noImagesHint": "Phòng này chưa có ảnh. Trang khách sẽ không có ảnh để hiện: bấm \"Lấy ảnh từ Google Drive\" hoặc tải ảnh lên bên dưới.",
       "availableFromHint": "Chọn ngày trong tương lai thì trạng thái tự chuyển sang \"Sắp trống\".",
-      "upcomingNeedsDate": "Phòng sắp trống: nên nhập ngày trống để khách biết khi nào vào ở được."
+      "upcomingNeedsDate": "Phòng sắp trống: nên nhập ngày trống để khách biết khi nào vào ở được.",
+      "commission6": "HĐ 6 tháng",
+      "commission12": "HĐ 12 tháng",
+      "commissionAmount": "≈ {{six}} (6 tháng) · {{twelve}} (12 tháng)"
     },
     "inquiries": {
       "count": "{{count}} yêu cầu",
@@ -714,7 +717,9 @@
         "staffCode": "Mã nhân viên",
         "fee_pricing": "Cách tính",
         "fee_amount": "Số tiền",
-        "fee_unit": "Đơn vị"
+        "fee_unit": "Đơn vị",
+        "commission_sixMonths": "Hoa hồng HĐ 6 tháng",
+        "commission_twelveMonths": "Hoa hồng HĐ 12 tháng"
       }
     }
   },

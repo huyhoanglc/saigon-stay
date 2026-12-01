@@ -422,7 +422,7 @@
       "price": "Rent (VND/month)",
       "originalPrice": "Original price (VND)",
       "originalPriceHint": "Fill in when discounted; shown struck through.",
-      "commission": "Commission (VND)",
+      "commission": "Commission (% of one month rent)",
       "commissionHint": "Only visible to sales and admins.",
       "depositMonths": "Deposit (months)",
       "minLeaseMonths": "Minimum lease (months)",
@@ -491,7 +491,10 @@
       "someNoImages": "{{count}}/{{total}} rooms have no photos",
       "noImagesHint": "This room has no photos yet. Customers will see no photos: use \"Import from Google Drive\" or upload below.",
       "availableFromHint": "Pick a future date and the status switches to \"Upcoming\" automatically.",
-      "upcomingNeedsDate": "Upcoming room: add the date it becomes free so guests know when they can move in."
+      "upcomingNeedsDate": "Upcoming room: add the date it becomes free so guests know when they can move in.",
+      "commission6": "6-month lease",
+      "commission12": "12-month lease",
+      "commissionAmount": "≈ {{six}} (6 months) · {{twelve}} (12 months)"
     },
     "inquiries": {
       "count_one": "{{count}} inquiry",
@@ -725,7 +728,9 @@
         "staffCode": "Staff code",
         "fee_pricing": "Pricing",
         "fee_amount": "Amount",
-        "fee_unit": "Unit"
+        "fee_unit": "Unit",
+        "commission_sixMonths": "Commission, 6-month lease",
+        "commission_twelveMonths": "Commission, 12-month lease"
       }
     }
   },
