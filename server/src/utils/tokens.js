@@ -2,6 +2,9 @@ import jwt from "jsonwebtoken";
 
 const ACCESS_TOKEN_MINUTES = 15;
 const REFRESH_TOKEN_DAYS = 7;
+// App điện thoại: refresh token sống lâu hơn để người dùng không bị đăng xuất mỗi tuần
+// (token lưu trong Keychain / Keystore của máy, an toàn hơn cookie trình duyệt)
+const MOBILE_REFRESH_TOKEN_DAYS = 30;
 
 export const ACCESS_COOKIE = "access_token";
 export const REFRESH_COOKIE = "refresh_token";
@@ -33,14 +36,52 @@ export function createAccessToken(user) {
   });
 }
 
-export function createRefreshToken(user) {
+// days: số ngày sống của refresh token, không truyền thì dùng mức của web (7 ngày)
+export function createRefreshToken(user, days) {
+  let lifetimeDays = REFRESH_TOKEN_DAYS;
+  if (days) {
+    lifetimeDays = days;
+  }
   const payload = {
     sub: String(user._id),
     version: user.tokenVersion,
   };
   return jwt.sign(payload, process.env.JWT_REFRESH_SECRET, {
-    expiresIn: REFRESH_TOKEN_DAYS * 24 * 60 * 60,
+    expiresIn: lifetimeDays * 24 * 60 * 60,
   });
+}
+
+// ===== App điện thoại =====
+// App gửi header "X-Client: mobile". Web không gửi header này nên vẫn dùng cookie như cũ.
+export function isMobileClient(req) {
+  return req.get("X-Client") === "mobile";
+}
+
+// Token trong header "Authorization: Bearer <token>" (app gửi kèm mọi request). Không có thì null.
+export function readBearerToken(req) {
+  const header = req.get("Authorization");
+  if (header && header.startsWith("Bearer ")) {
+    const token = header.slice(7).trim();
+    if (token !== "") {
+      return token;
+    }
+  }
+  return null;
+}
+
+// Cấp phiên đăng nhập sau khi đăng nhập / đăng ký / đổi mật khẩu...
+//   web: đặt cookie httpOnly, body giữ nguyên
+//   app: không đặt cookie, gắn accessToken + refreshToken vào body để app tự lưu
+// Trả về chính body (đã thêm token nếu là app) để controller gửi đi.
+export function issueSession(req, res, user, body) {
+  if (isMobileClient(req)) {
+    body.accessToken = createAccessToken(user);
+    body.refreshToken = createRefreshToken(user, MOBILE_REFRESH_TOKEN_DAYS);
+    body.accessTokenExpiresIn = ACCESS_TOKEN_MINUTES * 60;
+    return body;
+  }
+  setAuthCookies(res, user);
+  return body;
 }
 
 // Domain chung cho cookie đăng nhập, vd ".saigonstay.huyhoanggia.id.vn".

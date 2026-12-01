@@ -3,9 +3,10 @@ import User from "../models/User.js";
 import LoginAttempt from "../models/LoginAttempt.js";
 import {
   REFRESH_COOKIE,
-  setAuthCookies,
   clearAuthCookies,
   verifyRefreshToken,
+  issueSession,
+  isMobileClient,
 } from "../utils/tokens.js";
 import { toPublicUser, getPublicUser } from "../utils/publicUser.js";
 import {
@@ -129,8 +130,7 @@ export async function register(req, res) {
     role: "guest",
   });
 
-  setAuthCookies(res, user);
-  res.status(201).json({ user: toPublicUser(user) });
+  res.status(201).json(issueSession(req, res, user, { user: toPublicUser(user) }));
 }
 
 // POST /api/auth/login
@@ -203,16 +203,27 @@ export async function login(req, res) {
 
   // Đăng nhập đúng thì xoá số lần sai trước đó
   await LoginAttempt.deleteOne({ email: email });
-  setAuthCookies(res, user);
-  res.json({ user: toPublicUser(user) });
+  res.json(issueSession(req, res, user, { user: toPublicUser(user) }));
+}
+
+// Refresh token của request: app gửi trong body { refreshToken }, web nằm trong cookie
+function readRefreshTokenFromRequest(req) {
+  if (isMobileClient(req)) {
+    if (req.body && typeof req.body.refreshToken === "string" && req.body.refreshToken !== "") {
+      return req.body.refreshToken;
+    }
+    return null;
+  }
+  if (req.cookies && req.cookies[REFRESH_COOKIE]) {
+    return req.cookies[REFRESH_COOKIE];
+  }
+  return null;
 }
 
 // POST /api/auth/refresh  → cấp lại cả access token và refresh token mới
+// Web: refresh token nằm trong cookie. App: gửi { refreshToken } trong body.
 export async function refresh(req, res) {
-  let token = null;
-  if (req.cookies) {
-    token = req.cookies[REFRESH_COOKIE];
-  }
+  const token = readRefreshTokenFromRequest(req);
 
   let payload = null;
   if (token) {
@@ -234,16 +245,12 @@ export async function refresh(req, res) {
       .json({ code: "UNAUTHORIZED", message: "Bạn chưa đăng nhập" });
   }
 
-  setAuthCookies(res, user);
-  res.json({ user: toPublicUser(user) });
+  res.json(issueSession(req, res, user, { user: toPublicUser(user) }));
 }
 
-// POST /api/auth/logout
+// POST /api/auth/logout  (app gửi { refreshToken } trong body)
 export async function logout(req, res) {
-  let token = null;
-  if (req.cookies) {
-    token = req.cookies[REFRESH_COOKIE];
-  }
+  const token = readRefreshTokenFromRequest(req);
 
   // Tăng tokenVersion để token cũ (kể cả bị lộ) không dùng được nữa
   if (token) {
@@ -374,6 +381,5 @@ export async function resetPassword(req, res) {
   // Gỡ khoá tạm do nhập sai mật khẩu nhiều lần
   await LoginAttempt.deleteOne({ email: user.email });
 
-  setAuthCookies(res, user);
-  res.json({ user: toPublicUser(user) });
+  res.json(issueSession(req, res, user, { user: toPublicUser(user) }));
 }

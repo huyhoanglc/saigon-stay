@@ -1,10 +1,11 @@
 import User from "../models/User.js";
-import { ACCESS_COOKIE, verifyAccessToken } from "../utils/tokens.js";
+import { ACCESS_COOKIE, verifyAccessToken, readBearerToken } from "../utils/tokens.js";
 
 // Bắt buộc đăng nhập. Gắn user vào req.user để các hàm sau dùng.
 export async function requireAuth(req, res, next) {
-  let token = null;
-  if (req.cookies) {
+  // App điện thoại gửi token trong header Authorization, web gửi trong cookie
+  let token = readBearerToken(req);
+  if (!token && req.cookies) {
     token = req.cookies[ACCESS_COOKIE];
   }
 

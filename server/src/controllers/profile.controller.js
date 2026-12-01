@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import { toPublicUser } from "../utils/publicUser.js";
-import { setAuthCookies } from "../utils/tokens.js";
+import { issueSession } from "../utils/tokens.js";
 import { readString } from "../utils/validate.js";
 import {
   UPLOAD_FOLDER,
@@ -149,9 +149,7 @@ export async function changePassword(req, res) {
   // Đăng xuất mọi thiết bị khác, thiết bị đang dùng thì cấp cookie mới để không bị văng ra
   user.tokenVersion = user.tokenVersion + 1;
   await user.save();
-  setAuthCookies(res, user);
-
-  res.json({ user: toPublicUser(user) });
+  res.json(issueSession(req, res, user, { user: toPublicUser(user) }));
 }
 
 // DELETE /api/profile/providers/:provider  → gỡ liên kết Google hoặc Zalo
