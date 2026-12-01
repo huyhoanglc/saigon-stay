@@ -1,0 +1,29 @@
+# Build app iOS trên máy Mac của Codemagic (vì không có Mac).
+# Ra file .ipa CHƯA KÝ, tải về rồi dùng Sideloadly trên Windows ký bằng Apple ID miễn phí và cài vào iPhone.
+# Khi có Apple Developer ($99/năm) thì thêm phần ký app + đẩy lên TestFlight.
+workflows:
+  ios-unsigned:
+    name: iOS unsigned IPA (Sideloadly)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    working_directory: mobile
+    environment:
+      flutter: stable
+      xcode: latest
+    triggering:
+      # Chỉ build khi bấm "Start new build" trên Codemagic, không tự chạy mỗi lần push (đỡ tốn phút miễn phí)
+      events: []
+    scripts:
+      - name: Cài thư viện
+        script: flutter pub get
+      - name: Cài CocoaPods
+        script: cd ios && pod install
+      - name: Build iOS không ký
+        script: flutter build ios --release --no-codesign
+      - name: Đóng gói thành .ipa
+        script: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr SaigonStay-unsigned.ipa Payload
+    artifacts:
+      - "**/SaigonStay-unsigned.ipa"
