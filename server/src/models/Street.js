@@ -23,6 +23,8 @@ const streetSchema = new mongoose.Schema(
       default: "pending",
     },
     geocodedAt: Date,
+    // Cách tra tọa độ đã dùng (xem GEOCODE_VERSION trong utils/geocode.js)
+    version: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

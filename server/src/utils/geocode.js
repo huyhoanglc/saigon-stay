@@ -1,54 +1,30 @@
 import Street from "../models/Street.js";
 import Building from "../models/Building.js";
+import { searchNominatim, HCMC_VIEWBOX } from "./nominatim.js";
+import { cleanStreetName } from "./streetName.js";
+import { getShape } from "./geoShapes.js";
+import { isPointInArea, pickPointOnStreetInArea } from "./geometry.js";
 
-// Tra tọa độ tuyến đường bằng Nominatim (dịch vụ tìm địa chỉ miễn phí của OpenStreetMap).
-// Quy định của Nominatim: tối đa 1 request / giây và phải có User-Agent riêng.
-// Chỉ gửi TÊN ĐƯỜNG + phường + khu vực, không bao giờ gửi số nhà.
-const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
-const USER_AGENT = "SaiGonStay/1.0";
-const DELAY_MS = 1100;
+// Đổi cách tra thì tăng số này: các đường đã tra bằng cách cũ sẽ tự được tra lại lúc khởi động.
+//   1: tra theo tên (đường + phường / quận) → hay rơi sang quận khác vì Nominatim không hiểu tên quận cũ
+//   2: đặt ghim trên đoạn đường nằm TRONG ranh giới phường / quận
+//   3: tra không ra thì xoá tọa độ cũ, hiểu tên gõ nhầm ("Đuòng"), nhận đường chạy dọc ranh giới
+//   4: hình dạng đường không còn lẫn hẻm, nên đặt lại ghim cho chắc ghim nằm trên đường chính
+export const GEOCODE_VERSION = 4;
 
-// Khung bao quanh TP.HCM (sau sáp nhập 2025): chỉ nhận kết quả trong khung này
-const HCMC_VIEWBOX = "106.30,11.50,107.60,10.30";
+// Tra tọa độ ghim cho từng tuyến đường (đường + phường). Gọi Nominatim qua nominatim.js
+// (đã tự giới hạn 1 request / giây). Chỉ gửi tên đường + phường + khu vực, không gửi số nhà.
 
-// Hàng đợi tra tọa độ: chạy lần lượt từng đường, cách nhau hơn 1 giây
+// Hàng đợi tra tọa độ: chạy lần lượt từng đường
 const queue = [];
 let running = false;
-
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-// "Hẻm 499 Cách Mạng Tháng Tám" → "Cách Mạng Tháng Tám" (bản đồ không có tên hẻm)
-export function cleanStreetName(street) {
-  let name = street.trim();
-  name = name.replace(/^(hẻm xe hơi|hxh|hẻm|hem|kiệt|ngõ|ngách)\s*[\d/]*\s*/i, "");
-  // "Đường Lê Văn Sỹ" → "Lê Văn Sỹ"
-  name = name.replace(/^đường\s+/i, "");
-  return name.trim();
-}
+// Số lần tra lỗi của từng đường (để thử lại có giới hạn)
+const failedAttempts = new Map();
 
 // Gọi Nominatim 1 lần. Trả về [kinh độ, vĩ độ] hoặc null.
 async function searchOnce(text) {
-  const params = new URLSearchParams({
-    q: text,
-    format: "jsonv2",
-    limit: "5",
-    countrycodes: "vn",
-    viewbox: HCMC_VIEWBOX,
-    bounded: "1",
-    "accept-language": "vi",
-  });
-
-  const response = await fetch(NOMINATIM_URL + "?" + params.toString(), {
-    headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) {
-    throw new Error("Nominatim HTTP " + response.status);
-  }
-  const results = await response.json();
-  if (!Array.isArray(results) || results.length === 0) {
+  const results = await searchNominatim({ q: text, limit: 5, viewbox: HCMC_VIEWBOX, bounded: 1 });
+  if (results.length === 0) {
     return null;
   }
 
@@ -68,9 +44,8 @@ async function searchOnce(text) {
   return [lng, lat];
 }
 
-// Thử lần lượt từ cụ thể tới chung chung: đường + phường → đường + khu vực → chỉ tên đường.
-// Phường mới (sau 2025) có thể chưa có trên bản đồ nên cần các lần thử sau.
-async function geocodeStreet(street, ward, area) {
+// Cách cũ: tra theo tên, thử lần lượt đường + phường → đường + khu vực → chỉ tên đường.
+async function geocodeByName(street, ward, area) {
   const name = cleanStreetName(street);
   const attempts = [];
   if (ward !== "") {
@@ -80,13 +55,46 @@ async function geocodeStreet(street, ward, area) {
   attempts.push(name + ", Thành phố Hồ Chí Minh");
 
   for (let i = 0; i < attempts.length; i++) {
-    if (i > 0) {
-      await wait(DELAY_MS);
-    }
     const coordinates = await searchOnce(attempts[i]);
     if (coordinates !== null) {
       return coordinates;
     }
+  }
+  return null;
+}
+
+// Tra tọa độ ghim cho 1 đường + phường + quận.
+// 1 trục đường đi qua nhiều quận thì mỗi quận là 1 dòng Street riêng → mỗi quận 1 ghim,
+// và ghim phải nằm trên đoạn đường thuộc đúng quận (phường) đó.
+async function geocodeStreet(street, ward, area) {
+  // Ranh giới khu vực: phường nếu có, không thì quận
+  let scope = null;
+  if (ward !== "") {
+    scope = await getShape("ward", { ward: ward });
+  }
+  if (scope === null) {
+    scope = await getShape("area", { area: area });
+  }
+
+  // Không có ranh giới (vd Thủ Đức chưa có phường nào): đành tra theo tên như cũ
+  if (scope === null) {
+    return geocodeByName(street, ward, area);
+  }
+
+  // Lấy hình dạng đường trong khung khu vực, chọn điểm giữa đoạn đường nằm trong ranh giới
+  const streetShape = await getShape("street", { street: street, ward: ward, area: area });
+  if (streetShape !== null) {
+    const point = pickPointOnStreetInArea(streetShape.geometry.coordinates, scope.geometry);
+    if (point !== null) {
+      return point;
+    }
+  }
+
+  // Không lấy được hình dạng đường (tên ghi khác trên bản đồ...): tra theo tên,
+  // nhưng chỉ nhận khi điểm nằm trong khu vực. Nằm ngoài thì thà không có ghim còn hơn ghim sai quận.
+  const byName = await geocodeByName(street, ward, area);
+  if (byName !== null && isPointInArea(byName, scope.geometry)) {
+    return byName;
   }
   return null;
 }
@@ -107,16 +115,27 @@ async function processQueue() {
           doc.location = { type: "Point", coordinates: coordinates };
           doc.source = "geocoded";
         } else {
+          // Tra không ra: xoá tọa độ cũ (nếu có), thà không có ghim còn hơn ghim sai chỗ
           doc.source = "not_found";
+          doc.location = undefined;
         }
         doc.geocodedAt = new Date();
+        doc.version = GEOCODE_VERSION;
         await doc.save();
       }
     } catch (err) {
-      // Lỗi mạng / Nominatim bận: để "pending", lần khởi động server sau sẽ thử lại
+      // Lỗi mạng / Nominatim bận: giữ nguyên dữ liệu cũ, xếp lại cuối hàng đợi (tối đa 3 lần).
+      // Nominatim giới hạn tốc độ thì nominatim.js đã tự tạm dừng 2 phút trước lần gọi sau.
       console.error("⚠️ Không tra được tọa độ đường:", err.message);
+      let attempts = 1;
+      if (failedAttempts.has(streetId)) {
+        attempts = failedAttempts.get(streetId) + 1;
+      }
+      failedAttempts.set(streetId, attempts);
+      if (attempts < 3) {
+        queue.push(streetId);
+      }
     }
-    await wait(DELAY_MS);
   }
   running = false;
 }
@@ -159,6 +178,15 @@ export async function syncStreets() {
     ]);
     for (const item of addresses) {
       await ensureStreet(item._id.street, item._id.ward, item._id.area);
+    }
+
+    // Đường đã tra bằng cách cũ (version thấp hơn) thì tra lại. Ghim admin đặt tay giữ nguyên.
+    const outdated = await Street.find({
+      source: { $in: ["geocoded", "not_found"] },
+      $or: [{ version: { $exists: false } }, { version: { $lt: GEOCODE_VERSION } }],
+    }).select("_id");
+    for (const doc of outdated) {
+      requeueStreet(doc._id);
     }
   } catch (err) {
     console.error("⚠️ Không đồng bộ được danh sách đường:", err.message);

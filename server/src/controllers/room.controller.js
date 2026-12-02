@@ -69,23 +69,37 @@ async function buildRoomFilter(query) {
 
   // Các điều kiện thuộc tòa nhà: lọc tòa trước rồi lấy danh sách _id
   const buildingFilter = {};
-  const area = readQueryString(query.area);
-  if (area !== "") {
-    buildingFilter["address.area"] = area;
+  // Khu vực: 1 hoặc nhiều, cách nhau bằng dấu phẩy ("Quận 3,Quận 10"). Tối đa 20 khu vực.
+  const areaText = readQueryString(query.area);
+  if (areaText !== "") {
+    const areas = [];
+    for (const part of areaText.split(",")) {
+      const name = part.trim();
+      if (name !== "" && !areas.includes(name)) {
+        areas.push(name);
+      }
+    }
+    if (areas.length > 20) {
+      return { error: { code: "TOO_MANY_AREAS", message: "Chọn quá nhiều khu vực" } };
+    }
+    if (areas.length === 1) {
+      buildingFilter["address.area"] = areas[0];
+    } else if (areas.length > 1) {
+      buildingFilter["address.area"] = { $in: areas };
+    }
   }
   if (query.newOpening === "true") {
     buildingFilter.isNewOpening = true;
   }
-  // Bấm 1 ghim trên bản đồ: lọc theo đường + phường (không có số nhà)
+  // Bản đồ: lọc theo phường và / hoặc đường (không có số nhà).
+  // Chỉ chọn đường thì lấy đường đó ở mọi phường.
+  const ward = readQueryString(query.ward);
+  if (ward !== "") {
+    buildingFilter["address.ward"] = ward;
+  }
   const street = readQueryString(query.street);
   if (street !== "") {
     buildingFilter["address.street"] = street;
-    const ward = readQueryString(query.ward);
-    if (ward !== "") {
-      buildingFilter["address.ward"] = ward;
-    } else {
-      buildingFilter["address.ward"] = { $in: ["", null] };
-    }
   }
   if (buildingId !== "") {
     buildingFilter._id = new mongoose.Types.ObjectId(buildingId);

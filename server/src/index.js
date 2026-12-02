@@ -7,6 +7,7 @@ import inquiryRoutes from "./routes/inquiry.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
+import geoRoutes from "./routes/geo.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
@@ -34,6 +35,7 @@ app.use("/api/inquiries", inquiryRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/api/geo", geoRoutes);
 
 // Không có route nào khớp
 app.use((req, res) => {
