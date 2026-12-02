@@ -6,7 +6,6 @@ import { useFavorites } from "../context/FavoritesContext";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
 import RoomGallery from "../components/detail/RoomGallery";
-import CostEstimator from "../components/detail/CostEstimator";
 import InquiryForm from "../components/detail/InquiryForm";
 import ShareBox from "../components/detail/ShareBox";
 
@@ -213,6 +212,12 @@ export default function RoomDetailPage() {
   }
 
   // ===== Thông tin phòng =====
+  // Hợp đồng: tòa nhận thuê ngắn hạn (hoặc phòng cho ký dưới 6 tháng) thì có cả 2 loại, không thì chỉ dài hạn
+  let contractText = t("room.longTerm");
+  if (building.shortTermRental === true || room.minLeaseMonths < 6) {
+    contractText = t("room.shortTerm") + " / " + t("room.longTerm");
+  }
+
   let floorText = "—";
   if (room.floor === 0) {
     floorText = t("detail.groundFloor");
@@ -332,7 +337,9 @@ export default function RoomDetailPage() {
           {t("detail.back")}
         </Link>
 
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start">
+        {/* grid-rows-[auto_1fr]: hàng 1 chỉ cao bằng ảnh, phần cột phải dài hơn dồn xuống hàng 2,
+            để không có khoảng trống giữa ảnh và phần chi tiết ở cột trái */}
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:items-start">
           {/* Cột trái - ảnh */}
           <div className="lg:col-start-1 lg:row-start-1">
             <RoomGallery images={room.images} title={title} />
@@ -414,6 +421,15 @@ export default function RoomDetailPage() {
               </div>
             </div>
 
+            {/* Vị trí: ghim tuyến đường (không phải địa chỉ chính xác của căn hộ) */}
+            <Suspense fallback={null}>
+              <LocationMap
+                street={building.address.street}
+                ward={building.address.ward || ""}
+                area={building.address.area}
+              />
+            </Suspense>
+
             <InquiryForm roomId={room._id} />
             <ShareBox room={room} />
           </aside>
@@ -423,15 +439,6 @@ export default function RoomDetailPage() {
             <SectionCard title={t("detail.description")}>
               {descriptionContent}
             </SectionCard>
-
-            {/* Vị trí: ghim tuyến đường (không phải địa chỉ chính xác của căn hộ) */}
-            <Suspense fallback={null}>
-              <LocationMap
-                street={building.address.street}
-                ward={building.address.ward || ""}
-                area={building.address.area}
-              />
-            </Suspense>
 
             <div className="grid gap-6 md:grid-cols-2">
               <SectionCard title={t("detail.roomInfo")}>
@@ -466,10 +473,7 @@ export default function RoomDetailPage() {
                     label={t("detail.deposit")}
                     value={t("detail.months", { count: room.depositMonths })}
                   />
-                  <InfoRow
-                    label={t("detail.minLease")}
-                    value={t("detail.months", { count: room.minLeaseMonths })}
-                  />
+                  <InfoRow label={t("detail.contract")} value={contractText} />
                 </dl>
               </SectionCard>
 
@@ -494,8 +498,6 @@ export default function RoomDetailPage() {
             </div>
 
             <SectionCard title={t("detail.fees")}>{feeContent}</SectionCard>
-
-            <CostEstimator room={room} />
           </div>
         </div>
       </div>

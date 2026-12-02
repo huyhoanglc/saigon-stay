@@ -210,7 +210,8 @@
     "location": "Location",
     "viewOnMap": "View on map",
     "locationNote": "The pin marks the street, not the exact address of the apartment. The exact address is shared when you request a consultation.",
-    "mapUnavailable": "The location is being updated."
+    "mapUnavailable": "The location is being updated.",
+    "contract": "Lease"
   },
   "amenity": {
     "elevator": "Elevator",

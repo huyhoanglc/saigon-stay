@@ -208,7 +208,8 @@
     "location": "Vị trí",
     "viewOnMap": "Xem trên bản đồ",
     "locationNote": "Ghim là vị trí tuyến đường, không phải địa chỉ chính xác của căn hộ. Địa chỉ cụ thể sẽ được gửi khi bạn liên hệ tư vấn.",
-    "mapUnavailable": "Vị trí căn hộ đang được cập nhật."
+    "mapUnavailable": "Vị trí căn hộ đang được cập nhật.",
+    "contract": "Hợp đồng"
   },
   "amenity": {
     "elevator": "Thang máy",
