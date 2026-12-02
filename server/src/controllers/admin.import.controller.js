@@ -2,6 +2,7 @@ import { readXlsx } from "../import/readXlsx.js";
 import { parseRoHang } from "../import/roHang.js";
 import { applyRoHang } from "../import/applyRoHang.js";
 import { logActivity } from "../utils/activityLog.js";
+import { syncStreets } from "../utils/geocode.js";
 import { DriveError } from "../utils/googleDrive.js";
 import {
   isDriveIndexConfigured,
@@ -103,6 +104,8 @@ export async function importRoHang(req, res) {
         "Tòa: tạo " + summary.buildingsCreated + ", cập nhật " + summary.buildingsUpdated +
         ". Phòng: tạo " + summary.roomsCreated + ", cập nhật " + summary.roomsUpdated,
     });
+    // Tòa mới nhập có thể nằm trên đường chưa có tọa độ: xếp hàng tra để hiện trên bản đồ (chạy nền)
+    syncStreets();
   }
 
   res.json({

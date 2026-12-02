@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Building from "../models/Building.js";
+import Street from "../models/Street.js";
 
 const SORTS = {
   newest: { createdAt: -1, _id: -1 },
@@ -13,34 +14,105 @@ const BUILDING_FIELDS =
 
 // Trang chi tiết phòng cần nhiều thông tin tòa hơn danh sách, nhưng vẫn chỉ là thông tin công khai.
 // Ghi từng trường con của address (không ghi "address" để không lộ houseNumber).
+// Không trả "location": tọa độ GPS thật chỉ đúng tới từng căn nhà, lộ ra thì cũng như lộ số nhà.
+// Bản đồ công khai dùng tọa độ của tuyến đường (model Street), không dùng tọa độ tòa nhà.
 const DETAIL_BUILDING_FIELDS =
-  "name address.street address.ward address.area location roadType isDeadEnd floors hasElevator parking " +
+  "name address.street address.ward address.area roadType isDeadEnd floors hasElevator parking " +
   "hasSecurity hasFireSafety petAllowed cleaningPerWeek freeHours isNewOpening shortTermRental " +
   "foreignersAllowed fees description images";
 
-export async function listRooms(req, res) {
-  const { area, layout, minPrice, maxPrice, hot, newOpening, sort } = req.query;
-  const page = Math.max(Number(req.query.page) || 1, 1);
-  const limit = Math.min(Number(req.query.limit) || 12, 50);
+// Đọc 1 tham số query dạng chuỗi (gửi lặp 2 lần thành mảng thì bỏ qua)
+function readQueryString(value) {
+  if (typeof value === "string") {
+    return value.trim();
+  }
+  return "";
+}
 
+// Dựng điều kiện lọc phòng từ query, dùng chung cho danh sách và bản đồ.
+// Query: area, layout, minPrice, maxPrice, hot, newOpening, building, exclude, street, ward
+async function buildRoomFilter(query) {
   const filter = { status: { $in: ["available", "upcoming"] } };
 
-  if (layout) filter.layout = layout;
-  if (hot === "true") filter.isHot = true;
-  if (minPrice || maxPrice) {
-    filter.price = {};
-    if (minPrice) filter.price.$gte = Number(minPrice);
-    if (maxPrice) filter.price.$lte = Number(maxPrice);
+  const layout = readQueryString(query.layout);
+  if (layout !== "") {
+    filter.layout = layout;
+  }
+  if (query.hot === "true") {
+    filter.isHot = true;
   }
 
+  const minPrice = Number(query.minPrice);
+  const maxPrice = Number(query.maxPrice);
+  if (minPrice > 0 || maxPrice > 0) {
+    filter.price = {};
+    if (minPrice > 0) {
+      filter.price.$gte = minPrice;
+    }
+    if (maxPrice > 0) {
+      filter.price.$lte = maxPrice;
+    }
+  }
+
+  // Bỏ phòng đang xem khỏi mục "phòng khác trong tòa"
+  const exclude = readQueryString(query.exclude);
+  if (exclude !== "" && mongoose.isValidObjectId(exclude)) {
+    filter._id = { $ne: new mongoose.Types.ObjectId(exclude) };
+  }
+
+  const buildingId = readQueryString(query.building);
+  if (buildingId !== "") {
+    if (!mongoose.isValidObjectId(buildingId)) {
+      return { error: { code: "INVALID_ID", message: "ID không hợp lệ" } };
+    }
+  }
+
+  // Các điều kiện thuộc tòa nhà: lọc tòa trước rồi lấy danh sách _id
   const buildingFilter = {};
-  if (area) buildingFilter["address.area"] = area;
-  if (newOpening === "true") buildingFilter.isNewOpening = true;
+  const area = readQueryString(query.area);
+  if (area !== "") {
+    buildingFilter["address.area"] = area;
+  }
+  if (query.newOpening === "true") {
+    buildingFilter.isNewOpening = true;
+  }
+  // Bấm 1 ghim trên bản đồ: lọc theo đường + phường (không có số nhà)
+  const street = readQueryString(query.street);
+  if (street !== "") {
+    buildingFilter["address.street"] = street;
+    const ward = readQueryString(query.ward);
+    if (ward !== "") {
+      buildingFilter["address.ward"] = ward;
+    } else {
+      buildingFilter["address.ward"] = { $in: ["", null] };
+    }
+  }
+  if (buildingId !== "") {
+    buildingFilter._id = new mongoose.Types.ObjectId(buildingId);
+  }
 
   if (Object.keys(buildingFilter).length > 0) {
     const buildings = await Building.find(buildingFilter).select("_id");
-    filter.building = { $in: buildings.map((b) => b._id) };
+    const ids = [];
+    for (const building of buildings) {
+      ids.push(building._id);
+    }
+    filter.building = { $in: ids };
   }
+
+  return { filter: filter };
+}
+
+export async function listRooms(req, res) {
+  const sort = req.query.sort;
+  const page = Math.max(Number(req.query.page) || 1, 1);
+  const limit = Math.min(Number(req.query.limit) || 12, 50);
+
+  const result = await buildRoomFilter(req.query);
+  if (result.error) {
+    return res.status(400).json(result.error);
+  }
+  const filter = result.filter;
 
   const [items, total] = await Promise.all([
     Room.find(filter)
@@ -72,4 +144,85 @@ export async function getRoom(req, res) {
   }
 
   res.json(room);
+}
+
+// GET /api/rooms/map
+// Ghim cho bản đồ công khai: gom phòng theo ĐƯỜNG + PHƯỜNG, mỗi nhóm 1 ghim đặt ở tọa độ của
+// tuyến đường (collection Street), KHÔNG dùng tọa độ thật của tòa nhà.
+// Nhận cùng bộ lọc với danh sách phòng (area, layout, minPrice, maxPrice, hot, newOpening).
+// Trả về { pins: [{ street, ward, area, lat, lng, count, minPrice }], total, unmapped }
+export async function getRoomMap(req, res) {
+  const query = {
+    area: req.query.area,
+    layout: req.query.layout,
+    minPrice: req.query.minPrice,
+    maxPrice: req.query.maxPrice,
+    hot: req.query.hot,
+    newOpening: req.query.newOpening,
+  };
+  const result = await buildRoomFilter(query);
+  if (result.error) {
+    return res.status(400).json(result.error);
+  }
+
+  // Đếm phòng theo đường + phường. Chỉ lấy 3 trường địa chỉ công khai của tòa (không có số nhà).
+  const groups = await Room.aggregate([
+    { $match: result.filter },
+    {
+      $lookup: {
+        from: "buildings",
+        localField: "building",
+        foreignField: "_id",
+        as: "b",
+        pipeline: [{ $project: { "address.street": 1, "address.ward": 1, "address.area": 1 } }],
+      },
+    },
+    { $unwind: "$b" },
+    {
+      $group: {
+        _id: {
+          street: "$b.address.street",
+          ward: { $ifNull: ["$b.address.ward", ""] },
+          area: "$b.address.area",
+        },
+        count: { $sum: 1 },
+        minPrice: { $min: "$price" },
+      },
+    },
+  ]);
+
+  // Lấy tọa độ các tuyến đường đã tra được
+  const streets = await Street.find({ "location.coordinates": { $exists: true } }).select(
+    "street ward area location",
+  );
+  const locationByKey = new Map();
+  for (const street of streets) {
+    const key = street.street + "|" + street.ward + "|" + street.area;
+    locationByKey.set(key, street.location.coordinates);
+  }
+
+  const pins = [];
+  let total = 0;
+  let unmapped = 0;
+  for (const group of groups) {
+    total = total + group.count;
+    const key = group._id.street + "|" + group._id.ward + "|" + group._id.area;
+    const coordinates = locationByKey.get(key);
+    // Đường chưa tra được tọa độ thì chưa hiện ghim, chỉ đếm để báo cho khách
+    if (!coordinates) {
+      unmapped = unmapped + group.count;
+      continue;
+    }
+    pins.push({
+      street: group._id.street,
+      ward: group._id.ward,
+      area: group._id.area,
+      lng: coordinates[0],
+      lat: coordinates[1],
+      count: group.count,
+      minPrice: group.minPrice,
+    });
+  }
+
+  res.json({ pins: pins, total: total, unmapped: unmapped });
 }

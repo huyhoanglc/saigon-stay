@@ -9,6 +9,7 @@ import adminRoutes from "./routes/admin.routes.js";
 import profileRoutes from "./routes/profile.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
+import { syncStreets } from "./utils/geocode.js";
 
 // Thiếu khoá ký JWT thì dừng luôn, tránh chạy với cấu hình sai
 if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
@@ -82,6 +83,9 @@ try {
   } catch (err) {
     console.error("⚠️ Không đồng bộ được index User:", err.message);
   }
+
+  // Tra tọa độ các tuyến đường chưa có (cho bản đồ), chạy nền không chặn server
+  syncStreets();
 
   app.listen(PORT, () => {
     console.log(`🚀 Server: http://localhost:${PORT}`);

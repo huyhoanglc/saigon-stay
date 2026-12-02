@@ -14,6 +14,7 @@ import {
 import { buildWordConditions } from "../utils/search.js";
 import { logActivity, diffChanges, buildingLogLabel } from "../utils/activityLog.js";
 import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
+import { ensureStreet } from "../utils/geocode.js";
 
 // Admin được xem đủ, kể cả các trường ẩn với khách
 const HIDDEN_FIELDS = "+address.houseNumber +contact +sourcing";
@@ -515,6 +516,8 @@ export async function createBuilding(req, res) {
     targetId: building._id,
     label: buildingLogLabel(building),
   });
+  // Đường mới thì xếp hàng tra tọa độ để hiện trên bản đồ (chạy nền)
+  ensureStreet(result.data.address.street, result.data.address.ward, result.data.address.area);
   res.status(201).json({ id: building._id });
 }
 
@@ -561,6 +564,9 @@ export async function updateBuilding(req, res) {
 
   // Lưu xong mới xoá ảnh trên Cloudinary (nếu lưu lỗi thì ảnh vẫn còn nguyên)
   await deleteUnusedImages(findRemovedImages(oldImages, result.data.images));
+
+  // Đổi địa chỉ sang đường mới thì xếp hàng tra tọa độ (chạy nền)
+  ensureStreet(result.data.address.street, result.data.address.ward, result.data.address.area);
 
   res.json({ id: building._id });
 }

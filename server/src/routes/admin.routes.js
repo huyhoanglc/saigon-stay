@@ -35,6 +35,11 @@ import {
 import { importRoHang } from "../controllers/admin.import.controller.js";
 import { listImages, listRoomImages, importImage } from "../controllers/admin.drive.controller.js";
 import { listActivity } from "../controllers/admin.activity.controller.js";
+import {
+  listStreets,
+  updateStreetLocation,
+  regeocodeStreet,
+} from "../controllers/admin.street.controller.js";
 
 const router = Router();
 
@@ -59,6 +64,11 @@ router.put("/rooms/:id", updateRoom);
 router.patch("/rooms/:id", patchRoom);
 router.delete("/rooms/:id", deleteRoom);
 router.put("/rooms/:id/group-images", setGroupImages);
+
+// Tuyến đường cho bản đồ công khai: xem / sửa tọa độ ghim
+router.get("/streets", listStreets);
+router.patch("/streets/:id", updateStreetLocation);
+router.post("/streets/:id/geocode", regeocodeStreet);
 
 router.get("/inquiries", listInquiries);
 router.patch("/inquiries/:id", updateInquiryStatus);
