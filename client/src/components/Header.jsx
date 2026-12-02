@@ -48,6 +48,7 @@ export default function Header() {
 
   const navItems = [
     { to: "/", label: t("nav.rooms"), end: true },
+    { to: "/map", label: t("nav.map"), end: false },
     { to: "/favorites", label: t("nav.favorites"), end: false },
     { to: "/jobs", label: t("nav.jobs"), end: false },
   ];

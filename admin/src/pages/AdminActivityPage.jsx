@@ -9,7 +9,7 @@ import Pagination from "../components/Pagination";
 import { CloseIcon } from "../components/Icons";
 import { formatFieldLabel, formatLogValue } from "../utils/activityFormat";
 
-const TARGETS = ["building", "room", "user", "inquiry", "import"];
+const TARGETS = ["building", "room", "user", "inquiry", "import", "street"];
 
 // Màu nhãn hành động: thêm xanh, sửa xanh dương, xoá đỏ, còn lại xám
 const ACTION_CLASSES = {

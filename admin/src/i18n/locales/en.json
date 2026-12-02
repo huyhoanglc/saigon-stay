@@ -121,7 +121,9 @@
     "CANNOT_DELETE_SELF": "You cannot delete your own account.",
     "LAST_ADMIN": "You cannot delete the last admin.",
     "AVAILABLE_FROM_PAST": "The available-from date cannot be in the past. Pick today or later.",
-    "LAYOUT_REQUIRED_TO_PUBLISH": "Choose a layout (Studio, 1BR...) before setting the room to Available or Upcoming so it shows on the website."
+    "LAYOUT_REQUIRED_TO_PUBLISH": "Choose a layout (Studio, 1BR...) before setting the room to Available or Upcoming so it shows on the website.",
+    "STREET_NOT_FOUND": "Street not found",
+    "SOURCE_INVALID": "Invalid status"
   },
   "pagination": {
     "prev": "Previous",
@@ -689,7 +691,8 @@
         "room": "Room",
         "user": "User",
         "inquiry": "Request",
-        "import": "Excel import"
+        "import": "Excel import",
+        "street": "Street (map)"
       },
       "actions": {
         "create": "Added",
@@ -751,7 +754,8 @@
         "fee_amount": "Amount",
         "fee_unit": "Unit",
         "commission_sixMonths": "Commission, 6-month lease",
-        "commission_twelveMonths": "Commission, 12-month lease"
+        "commission_twelveMonths": "Commission, 12-month lease",
+        "location": "Pin location"
       }
     }
   },

@@ -83,6 +83,12 @@ export async function getRooms(params) {
   return response.data;
 }
 
+// Ghim bản đồ: phòng gom theo đường + phường (không có tọa độ thật của tòa nhà)
+export async function getRoomMap(params) {
+  const response = await api.get("/rooms/map", { params: params });
+  return response.data;
+}
+
 export async function getRoom(id) {
   const response = await api.get("/rooms/" + id);
   return response.data;

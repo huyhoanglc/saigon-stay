@@ -6,6 +6,7 @@
   },
   "nav": {
     "rooms": "Căn hộ",
+    "map": "Bản đồ",
     "favorites": "Đang quan tâm",
     "jobs": "Tuyển dụng",
     "login": "Đăng nhập",
@@ -490,5 +491,17 @@
     ],
     "helpTitle": "Không đăng nhập được?",
     "help": "Nếu không còn đăng nhập được, hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn, hoặc gửi yêu cầu qua form tư vấn trên website kèm email tài khoản, chúng tôi sẽ xoá giúp."
+  },
+  "map": {
+    "title": "Bản đồ căn hộ",
+    "privacyNote": "Ghim trên bản đồ là vị trí tuyến đường, không phải địa chỉ chính xác của căn hộ. Địa chỉ cụ thể sẽ được gửi khi bạn liên hệ tư vấn.",
+    "rooms_one": "{{count}} phòng",
+    "rooms_other": "{{count}} phòng",
+    "allRooms": "Tất cả căn hộ",
+    "selectHint": "Bấm vào một ghim để xem các căn hộ trên tuyến đường đó.",
+    "clearSelection": "Bỏ chọn tuyến đường",
+    "zoomIn": "Phóng to khu vực này",
+    "unmapped_one": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường).",
+    "unmapped_other": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường)."
   }
 }

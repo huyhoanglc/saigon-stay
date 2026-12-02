@@ -13,6 +13,9 @@ export function useRooms(options = {}) {
   const limit = options.limit;
   const building = options.building;
   const exclude = options.exclude;
+  // Bấm 1 ghim trên bản đồ: lọc theo đường + phường
+  const street = options.street;
+  const ward = options.ward;
 
   const [rooms, setRooms] = useState([]);
   const [total, setTotal] = useState(0);
@@ -61,6 +64,10 @@ export function useRooms(options = {}) {
       if (exclude) {
         params.exclude = exclude;
       }
+      if (street) {
+        params.street = street;
+        params.ward = ward;
+      }
 
       try {
         const result = await getRooms(params);
@@ -98,6 +105,8 @@ export function useRooms(options = {}) {
     limit,
     building,
     exclude,
+    street,
+    ward,
   ]);
 
   return {

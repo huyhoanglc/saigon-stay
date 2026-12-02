@@ -6,6 +6,7 @@
   },
   "nav": {
     "rooms": "Apartments",
+    "map": "Map",
     "favorites": "Saved",
     "jobs": "Careers",
     "login": "Log in",
@@ -495,6 +496,18 @@
     ],
     "helpTitle": "Cannot sign in?",
     "help": "If you can no longer sign in, reply to any email SaiGon Stay has sent you, or send a request through the consultation form on the website with your account email, and we will delete it for you."
+  },
+  "map": {
+    "title": "Apartment map",
+    "privacyNote": "Pins show the street, not the exact address of the apartment. The exact address is shared when you request a consultation.",
+    "rooms_one": "{{count}} room",
+    "rooms_other": "{{count}} rooms",
+    "allRooms": "All apartments",
+    "selectHint": "Tap a pin to see the apartments on that street.",
+    "clearSelection": "Clear selected street",
+    "zoomIn": "Zoom into this area",
+    "unmapped_one": "{{count}} room is not on the map yet (street location is being updated).",
+    "unmapped_other": "{{count}} rooms are not on the map yet (street location is being updated)."
   },
   "mobile": {
     "tabs": {

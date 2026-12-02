@@ -121,7 +121,9 @@
     "CANNOT_DELETE_SELF": "Không thể tự xoá tài khoản của mình.",
     "LAST_ADMIN": "Không thể xoá admin cuối cùng của hệ thống.",
     "AVAILABLE_FROM_PAST": "Ngày trống không được ở quá khứ, hãy chọn từ hôm nay trở đi.",
-    "LAYOUT_REQUIRED_TO_PUBLISH": "Chọn dạng phòng (Studio, 1PN...) trước khi chuyển sang Còn trống hoặc Sắp trống để hiện lên web."
+    "LAYOUT_REQUIRED_TO_PUBLISH": "Chọn dạng phòng (Studio, 1PN...) trước khi chuyển sang Còn trống hoặc Sắp trống để hiện lên web.",
+    "STREET_NOT_FOUND": "Không tìm thấy tuyến đường",
+    "SOURCE_INVALID": "Trạng thái không hợp lệ"
   },
   "pagination": {
     "prev": "Trước",
@@ -678,7 +680,8 @@
         "room": "Phòng",
         "user": "Người dùng",
         "inquiry": "Yêu cầu tư vấn",
-        "import": "Nhập Excel"
+        "import": "Nhập Excel",
+        "street": "Tuyến đường (bản đồ)"
       },
       "actions": {
         "create": "Thêm",
@@ -740,7 +743,8 @@
         "fee_amount": "Số tiền",
         "fee_unit": "Đơn vị",
         "commission_sixMonths": "Hoa hồng HĐ 6 tháng",
-        "commission_twelveMonths": "Hoa hồng HĐ 12 tháng"
+        "commission_twelveMonths": "Hoa hồng HĐ 12 tháng",
+        "location": "Vị trí ghim"
       }
     }
   },

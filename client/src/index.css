@@ -59,3 +59,8 @@ html.dark {
 .range-thumb::-moz-range-track {
   background: transparent;
 }
+
+/* Bản đồ ở giao diện tối: đảo màu ảnh nền OpenStreetMap cho đỡ chói (ghim vẫn giữ màu thật) */
+.dark .map-tiles {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}

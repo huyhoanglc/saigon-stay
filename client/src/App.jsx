@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import Header from "./components/Header";
@@ -7,6 +7,8 @@ import ScrollToTop from "./components/ScrollToTop";
 import HomePage from "./pages/HomePage";
 import RoomDetailPage from "./pages/RoomDetailPage";
 import FavoritesPage from "./pages/FavoritesPage";
+// Trang bản đồ kèm thư viện Leaflet khá nặng: chỉ tải khi khách mở /map, trang chủ không phải tải theo
+const MapPage = lazy(() => import("./pages/MapPage"));
 import JobsPage from "./pages/JobsPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
@@ -63,6 +65,14 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/rooms/:id" element={<RoomDetailPage />} />
+          <Route
+            path="/map"
+            element={
+              <Suspense fallback={null}>
+                <MapPage />
+              </Suspense>
+            }
+          />
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="/login" element={<LoginPage />} />
