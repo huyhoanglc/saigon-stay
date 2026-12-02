@@ -60,7 +60,19 @@ html.dark {
   background: transparent;
 }
 
-/* Bản đồ ở giao diện tối: đảo màu ảnh nền OpenStreetMap cho đỡ chói (ghim vẫn giữ màu thật) */
+
+/* Bản đồ: giữ màu ảnh nền OpenStreetMap (sông xanh, công viên xanh lá) nhưng giảm độ rực
+   để ghim nổi bật. Giao diện tối thì đảo màu cho đỡ chói. Chỉ áp cho ảnh nền, ghim vẫn giữ màu thật. */
+.map-tiles {
+  filter: saturate(0.65) brightness(1.03) contrast(0.95);
+}
 .dark .map-tiles {
-  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+  filter: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.88) contrast(0.9);
+}
+/* Màu nền lúc ảnh bản đồ chưa tải xong, trùng màu giao diện (Leaflet mặc định là xám #ddd) */
+.leaflet-container {
+  background: #f1f5f9;
+}
+.dark .leaflet-container {
+  background: #0f172a;
 }

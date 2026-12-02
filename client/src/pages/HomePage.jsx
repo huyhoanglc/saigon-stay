@@ -10,6 +10,7 @@ import Pagination from "../components/Pagination";
 import { FireIcon, SparklesIcon, ClockIcon } from "../components/Icons";
 
 const DEFAULT_FILTERS = {
+  city: "hcm",
   area: "",
   layout: "",
   minPrice: "",

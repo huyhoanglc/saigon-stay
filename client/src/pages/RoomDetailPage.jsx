@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRoom } from "../hooks/useRoom";
@@ -9,6 +9,9 @@ import RoomGallery from "../components/detail/RoomGallery";
 import CostEstimator from "../components/detail/CostEstimator";
 import InquiryForm from "../components/detail/InquiryForm";
 import ShareBox from "../components/detail/ShareBox";
+
+// Bản đồ vị trí dùng thư viện Leaflet khá nặng: tải riêng, trang chi tiết hiện trước rồi bản đồ hiện sau
+const LocationMap = lazy(() => import("../components/detail/LocationMap"));
 import {
   ArrowLeftIcon,
   CalendarIcon,
@@ -420,6 +423,15 @@ export default function RoomDetailPage() {
             <SectionCard title={t("detail.description")}>
               {descriptionContent}
             </SectionCard>
+
+            {/* Vị trí: ghim tuyến đường (không phải địa chỉ chính xác của căn hộ) */}
+            <Suspense fallback={null}>
+              <LocationMap
+                street={building.address.street}
+                ward={building.address.ward || ""}
+                area={building.address.area}
+              />
+            </Suspense>
 
             <div className="grid gap-6 md:grid-cols-2">
               <SectionCard title={t("detail.roomInfo")}>

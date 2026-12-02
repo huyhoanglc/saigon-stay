@@ -1,34 +1,69 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
 import { useRoomMap } from "../hooks/useRoomMap";
-import Container from "../components/Container";
+import { useGeoShapes } from "../hooks/useGeoShapes";
+import { splitAreas } from "../utils/areas";
 import RoomFilters from "../components/RoomFilters";
-import RoomCard from "../components/RoomCard";
-import RoomCardSkeleton from "../components/RoomCardSkeleton";
+import SearchSelect from "../components/SearchSelect";
 import Pagination from "../components/Pagination";
 import RoomMap from "../components/map/RoomMap";
+import MapRoomItem from "../components/map/MapRoomItem";
 import { pinKey } from "../components/map/pinKey";
 import { CloseIcon, MapPinIcon } from "../components/Icons";
 
 const DEFAULT_FILTERS = {
+  city: "hcm",
   area: "",
+  ward: "",
+  street: "",
   layout: "",
   minPrice: "",
   maxPrice: "",
   sort: "newest",
 };
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 10;
 
-// Bản đồ căn hộ: mỗi ghim là 1 tuyến đường (không phải vị trí thật của căn hộ).
-// Bấm ghim thì danh sách bên cạnh chỉ còn phòng trên đường đó.
+// Key ghim của 1 phòng (đường + phường + khu vực của tòa), để làm sáng ghim khi rê chuột
+function roomPinKey(room) {
+  const address = room.building.address;
+  let ward = "";
+  if (address.ward) {
+    ward = address.ward;
+  }
+  return pinKey({ street: address.street, ward: ward, area: address.area });
+}
+
+function sortVietnamese(list) {
+  list.sort((a, b) => a.localeCompare(b, "vi"));
+  return list;
+}
+
+// Bản đồ căn hộ kiểu Airbnb: danh sách bên trái, bản đồ bên phải đứng yên khi cuộn.
+// Mỗi ghim là 1 tuyến đường (không phải vị trí thật của căn hộ).
+// Lọc quận / phường / đường thì bản đồ vẽ viền khu đó và phóng tới. Bấm ghim = chọn đường đó.
 export default function MapPage() {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [selected, setSelected] = useState(null);
+  // Mở từ link (vd nút "Xem trên bản đồ" ở trang chi tiết: /map?area=Quận 5&street=Bùi Hữu Nghĩa)
+  // thì lọc sẵn theo link. Chỉ đọc 1 lần lúc mở trang.
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState(() => {
+    const initial = { ...DEFAULT_FILTERS };
+    for (const key of ["area", "ward", "street"]) {
+      const value = searchParams.get(key);
+      if (value) {
+        initial[key] = value;
+      }
+    }
+    return initial;
+  });
+  const [hoveredKey, setHoveredKey] = useState("");
   const [page, setPage] = useState(1);
 
+  // Ghim lấy theo quận + loại phòng + giá. Phường / đường lọc ngay trên máy,
+  // để danh sách phường / đường trong ô chọn vẫn đủ khi đã chọn 1 phường.
   const mapData = useRoomMap({
     area: filters.area,
     layout: filters.layout,
@@ -36,77 +71,151 @@ export default function MapPage() {
     maxPrice: filters.maxPrice,
   });
 
-  let selectedStreet = "";
-  let selectedWard = "";
-  let selectedKey = "";
-  if (selected) {
-    selectedStreet = selected.street;
-    selectedWard = selected.ward;
-    selectedKey = pinKey(selected);
-  }
-
   const { rooms, total, totalPages, loading, error } = useRooms({
     area: filters.area,
+    ward: filters.ward,
+    street: filters.street,
     layout: filters.layout,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
     sort: filters.sort,
-    street: selectedStreet,
-    ward: selectedWard,
     page: page,
     limit: PAGE_SIZE,
   });
 
-  function handleFiltersChange(newFilters) {
-    setFilters(newFilters);
-    // Đổi bộ lọc thì ghim cũ có thể không còn, bỏ chọn cho chắc
-    setSelected(null);
-    setPage(1);
-  }
-
-  function handleSelectPin(pin) {
-    setSelected(pin);
-    setPage(1);
-  }
-
-  function handleClearSelection() {
-    setSelected(null);
-    setPage(1);
-  }
-
-  // ===== Tiêu đề khung danh sách =====
-  let panelTitle = t("map.allRooms");
-  let panelSubtitle = t("map.selectHint");
-  let clearButton = null;
-  if (selected) {
-    panelTitle = selected.street;
-    const parts = [];
-    if (selected.ward) {
-      parts.push(selected.ward);
+  // Ghim hiện trên bản đồ: chỉ những ghim thuộc phường / đường đang chọn.
+  // useMemo để giữ cùng 1 mảng giữa các lần vẽ (bản đồ chỉ canh lại khi ghim thật sự đổi).
+  const allPins = mapData.pins;
+  const visiblePins = useMemo(() => {
+    const result = [];
+    for (const pin of allPins) {
+      if (filters.ward !== "" && pin.ward !== filters.ward) {
+        continue;
+      }
+      if (filters.street !== "" && pin.street !== filters.street) {
+        continue;
+      }
+      result.push(pin);
     }
-    parts.push(selected.area);
-    panelSubtitle = parts.join(", ");
-    clearButton = (
-      <button
-        type="button"
-        onClick={handleClearSelection}
-        aria-label={t("map.clearSelection")}
-        title={t("map.clearSelection")}
-        className="rounded-full p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-      >
-        <CloseIcon className="h-5 w-5" />
-      </button>
-    );
+    return result;
+  }, [allPins, filters.ward, filters.street]);
+
+  // Hình dạng để vẽ viền.
+  // Chọn đường thì lấy hình dạng đường trong TỪNG quận mà đường đó có phòng (các ghim đang hiện),
+  // để không vẽ lan sang đoạn đường trùng tên ở nơi khác (vd Cách Mạng Tháng Tám ở Lái Thiêu).
+  // Cả đường chỉ nằm trong 1 phường thì vẽ theo phường đó cho sát hơn.
+  const selectedAreas = splitAreas(filters.area);
+  let shapeWard = filters.ward;
+  const streetAreaList = [];
+  if (filters.street !== "") {
+    const wards = [];
+    for (const pin of visiblePins) {
+      if (!wards.includes(pin.ward)) {
+        wards.push(pin.ward);
+      }
+      if (!streetAreaList.includes(pin.area)) {
+        streetAreaList.push(pin.area);
+      }
+    }
+    if (shapeWard === "" && wards.length === 1 && wards[0] !== "") {
+      shapeWard = wards[0];
+    }
+  }
+  const shapes = useGeoShapes({
+    area: filters.area,
+    ward: shapeWard,
+    street: filters.street,
+    streetAreas: streetAreaList.join(","),
+  });
+
+  // Lựa chọn cho ô Phường / Đường lấy từ các ghim đang có (đã lọc theo quận)
+  const wardOptions = [];
+  const streetOptions = [];
+  for (const pin of allPins) {
+    if (pin.ward !== "" && !wardOptions.includes(pin.ward)) {
+      wardOptions.push(pin.ward);
+    }
+    if (filters.ward !== "" && pin.ward !== filters.ward) {
+      continue;
+    }
+    if (!streetOptions.includes(pin.street)) {
+      streetOptions.push(pin.street);
+    }
+  }
+  sortVietnamese(wardOptions);
+  sortVietnamese(streetOptions);
+
+  function handleFiltersChange(newFilters) {
+    const next = { ...newFilters };
+    // Đổi quận thì phường / đường cũ không còn hợp, bỏ chọn
+    if (next.area !== filters.area) {
+      next.ward = "";
+      next.street = "";
+    }
+    setFilters(next);
+    setPage(1);
+  }
+
+  function handleWardChange(ward) {
+    setFilters({ ...filters, ward: ward, street: "" });
+    setPage(1);
+  }
+
+  function handleStreetChange(street) {
+    setFilters({ ...filters, street: street });
+    setPage(1);
+  }
+
+  // Bấm ghim = chọn đúng đường + phường của ghim đó
+  function handleSelectPin(pin) {
+    setFilters({ ...filters, street: pin.street, ward: pin.ward });
+    setPage(1);
+  }
+
+  // Nút X trên bản đồ: bỏ đường trước, chưa chọn đường thì bỏ phường
+  function handleClearLocation() {
+    if (filters.street !== "") {
+      setFilters({ ...filters, street: "" });
+    } else {
+      setFilters({ ...filters, ward: "" });
+    }
+    setPage(1);
+  }
+
+  function handleHoverRoom(room) {
+    if (room) {
+      setHoveredKey(roomPinKey(room));
+    } else {
+      setHoveredKey("");
+    }
+  }
+
+  function handlePageChange(newPage) {
+    setPage(newPage);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // ===== Danh sách phòng =====
   let listContent;
   if (loading) {
     const skeletons = [];
-    for (let i = 0; i < 2; i++) {
-      skeletons.push(<RoomCardSkeleton key={i} />);
+    for (let i = 0; i < 5; i++) {
+      skeletons.push(
+        <div
+          key={i}
+          className="flex animate-pulse gap-3 rounded-2xl border border-slate-200 bg-white p-2.5 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <div className="h-24 w-32 shrink-0 rounded-xl bg-slate-200 dark:bg-slate-800 sm:h-28 sm:w-36" />
+          <div className="flex-1 space-y-2 py-1">
+            <div className="h-3 w-1/3 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-4 w-4/5 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-5 w-2/5 rounded bg-slate-200 dark:bg-slate-800" />
+          </div>
+        </div>,
+      );
     }
-    listContent = <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">{skeletons}</div>;
+    listContent = <div className="space-y-3">{skeletons}</div>;
   } else if (error) {
     listContent = <p className="text-red-600 dark:text-red-400">{t("errors." + error.code)}</p>;
   } else if (rooms.length === 0) {
@@ -117,18 +226,49 @@ export default function MapPage() {
     );
   } else {
     listContent = (
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="space-y-3">
         {rooms.map((room) => (
-          <RoomCard key={room._id} room={room} />
+          <MapRoomItem
+            key={room._id}
+            room={room}
+            highlighted={filters.street === "" && roomPinKey(room) === hoveredKey}
+            onHover={handleHoverRoom}
+          />
         ))}
       </div>
     );
   }
 
+  // ===== Tiêu đề danh sách: tên đường / phường / quận đang chọn =====
+  let listTitle = t("map.allRooms");
+  let listSubtitle = t("map.selectHint");
+  let chipText = "";
+  if (filters.street !== "") {
+    listTitle = filters.street;
+    chipText = filters.street;
+  } else if (filters.ward !== "") {
+    listTitle = filters.ward;
+    chipText = filters.ward;
+  } else if (selectedAreas.length > 0) {
+    listTitle = selectedAreas.join(", ");
+  }
+  if (filters.street !== "" || filters.ward !== "" || filters.area !== "") {
+    const parts = [];
+    if (filters.street !== "" && filters.ward !== "") {
+      parts.push(filters.ward);
+    }
+    if (selectedAreas.length > 0 && (filters.street !== "" || filters.ward !== "")) {
+      parts.push(selectedAreas.join(", "));
+    }
+    listSubtitle = parts.join(", ");
+  }
+
   let countText = null;
   if (!loading && !error) {
     countText = (
-      <p className="text-sm text-slate-500 dark:text-slate-400">{t("rooms.count", { count: total })}</p>
+      <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+        {t("rooms.count", { count: total })}
+      </span>
     );
   }
 
@@ -136,66 +276,116 @@ export default function MapPage() {
   let unmappedNote = null;
   if (!mapData.loading && mapData.unmapped > 0) {
     unmappedNote = (
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        {t("map.unmapped", { count: mapData.unmapped })}
-      </p>
+      <p className="text-xs text-slate-500 dark:text-slate-400">{t("map.unmapped", { count: mapData.unmapped })}</p>
     );
   }
 
-  let mapOverlay = null;
+  // ===== Các lớp nổi trên bản đồ =====
+  let locationChip = null;
+  if (chipText !== "") {
+    locationChip = (
+      <div className="absolute inset-x-0 top-4 z-1000 flex justify-center px-4">
+        <div className="flex max-w-full items-center gap-2 rounded-full bg-white py-1.5 pl-4 pr-1.5 shadow-lg dark:bg-slate-800">
+          <MapPinIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+          <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{chipText}</span>
+          <button
+            type="button"
+            onClick={handleClearLocation}
+            aria-label={t("map.clearSelection")}
+            title={t("map.clearSelection")}
+            className="rounded-full p-1 text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-700"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  let statusChip = null;
   if (mapData.loading) {
-    mapOverlay = (
-      <div className="pointer-events-none absolute inset-x-0 top-3 z-1000 flex justify-center">
-        <span className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow dark:bg-slate-800 dark:text-slate-200">
+    statusChip = (
+      <div className="pointer-events-none absolute inset-x-0 top-4 z-1000 flex justify-center">
+        <span className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-lg dark:bg-slate-800 dark:text-slate-200">
           {t("common.loading")}
         </span>
       </div>
     );
   } else if (mapData.error) {
-    mapOverlay = (
-      <div className="absolute inset-x-0 top-3 z-1000 flex justify-center">
-        <span className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-700 shadow dark:bg-red-950 dark:text-red-300">
+    statusChip = (
+      <div className="absolute inset-x-0 top-4 z-1000 flex justify-center">
+        <span className="rounded-full bg-red-50 px-4 py-1.5 text-sm font-medium text-red-700 shadow-lg dark:bg-red-950 dark:text-red-300">
           {t("errors." + mapData.error.code)}
         </span>
       </div>
     );
   }
 
+
   return (
-    <Container className="space-y-5 py-8">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">{t("map.title")}</h1>
-        <p className="mt-1 flex items-start gap-1.5 text-sm text-slate-500 dark:text-slate-400">
-          <MapPinIcon className="mt-0.5 h-4 w-4 shrink-0" />
+    <div className="grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]">
+      {/* Bản đồ: điện thoại nằm trên, máy tính nằm bên phải và đứng yên khi cuộn danh sách.
+          isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header */}
+      <div className="relative isolate order-first h-[55vh] lg:order-last lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
+        <RoomMap
+          pins={visiblePins}
+          shapes={shapes}
+          selectedStreet={filters.street}
+          selectedWard={filters.ward}
+          highlightKey={hoveredKey}
+          onSelectPin={handleSelectPin}
+        />
+        {statusChip}
+        {locationChip}
+        {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
+        <div className="pointer-events-none absolute bottom-4 left-4 z-1000 max-w-xs rounded-xl bg-white/95 px-3 py-2 text-xs text-slate-600 shadow-lg backdrop-blur dark:bg-slate-800/95 dark:text-slate-300">
           {t("map.privacyNote")}
-        </p>
+        </div>
       </div>
 
-      <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />
+      <section className="space-y-5 px-4 py-6 sm:px-6 lg:border-r lg:border-slate-200 lg:dark:border-slate-800">
+        <h1 className="text-2xl font-bold">{t("map.title")}</h1>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] xl:grid-cols-[minmax(0,1fr)_460px]">
-        {/* isolate: gom các lớp z-index của Leaflet lại, để bản đồ không đè lên header */}
-        <div className="space-y-2 lg:sticky lg:top-20 lg:self-start">
-          <div className="relative isolate h-[60vh] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 lg:h-[calc(100vh-7rem)]">
-            <RoomMap pins={mapData.pins} selectedKey={selectedKey} onSelectPin={handleSelectPin} />
-            {mapOverlay}
+        <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />
+
+        {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
+        <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
+          {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
+          <SearchSelect
+            label={t("map.ward")}
+            value={filters.ward}
+            options={wardOptions}
+            onChange={handleWardChange}
+            allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
+            searchPlaceholder={t("map.searchWard")}
+            emptyText={t("map.noMatch")}
+            disabled={wardOptions.length === 0}
+          />
+          <SearchSelect
+            label={t("map.street")}
+            value={filters.street}
+            options={streetOptions}
+            onChange={handleStreetChange}
+            allLabel={t("map.allStreets")}
+            searchPlaceholder={t("map.searchStreet")}
+            emptyText={t("map.noMatch")}
+          />
+        </div>
+
+        <div className="space-y-1">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="truncate text-lg font-bold">{listTitle}</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{listSubtitle}</p>
+            </div>
+            {countText}
           </div>
           {unmappedNote}
         </div>
 
-        <aside className="space-y-4">
-          <div className="flex items-start gap-3">
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-bold">{panelTitle}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{panelSubtitle}</p>
-            </div>
-            {clearButton}
-          </div>
-          {countText}
-          {listContent}
-          <Pagination page={page} totalPages={totalPages} onChange={setPage} />
-        </aside>
-      </div>
-    </Container>
+        {listContent}
+        <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
+      </section>
+    </div>
   );
 }

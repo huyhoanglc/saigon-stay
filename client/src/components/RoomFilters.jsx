@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import PriceRangeSlider from "./PriceRangeSlider";
-import { AREAS, LAYOUTS } from "../utils/constants";
+import AreaMultiSelect from "./AreaMultiSelect";
+import CityField from "./CityField";
+import { LAYOUTS } from "../utils/constants";
 
 const SORTS = ["newest", "price_asc", "price_desc"];
 
@@ -13,6 +15,22 @@ export default function RoomFilters({ filters, onChange, defaults }) {
 
     const newFilters = { ...filters };
     newFilters[name] = value;
+
+    onChange(newFilters);
+  }
+
+  // Đổi thành phố thì các khu vực của thành phố cũ không còn hợp, bỏ chọn
+  function handleCityChange(newCity) {
+    const newFilters = { ...filters };
+    newFilters.city = newCity;
+    newFilters.area = "";
+
+    onChange(newFilters);
+  }
+
+  function handleAreaChange(newArea) {
+    const newFilters = { ...filters };
+    newFilters.area = newArea;
 
     onChange(newFilters);
   }
@@ -36,22 +54,15 @@ export default function RoomFilters({ filters, onChange, defaults }) {
 
   return (
     <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-      <label className={labelClass}>
-        {t("filters.area")}
-        <select
-          name="area"
-          value={filters.area}
-          onChange={handleSelectChange}
-          className={selectClass}
-        >
-          <option value="">{t("filters.allAreas")}</option>
-          {AREAS.map((area) => (
-            <option key={area} value={area}>
-              {area}
-            </option>
-          ))}
-        </select>
-      </label>
+      {/* Thành phố: hiện chỉ có TP.HCM nên là nhãn cố định */}
+      <CityField value={filters.city} onChange={handleCityChange} />
+
+      {/* Chọn được nhiều khu vực, lưu dạng "Quận 3,Quận 10" */}
+      <AreaMultiSelect
+        label={t("filters.area")}
+        value={filters.area}
+        onChange={handleAreaChange}
+      />
 
       <label className={labelClass}>
         {t("filters.layout")}

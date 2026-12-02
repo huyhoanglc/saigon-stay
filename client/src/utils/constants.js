@@ -1,6 +1,12 @@
 // Danh sách mã dùng chung cho bộ lọc và form admin.
 // Phải khớp với enum trong các model ở server.
 
+// Thành phố. Hiện dữ liệu chỉ có TP.HCM (ranh giới cũ, trước sáp nhập 2025) nên bộ lọc chỉ hiện nhãn cố định.
+// Khi có tòa nhà ở thành phố khác thì thêm vào đây (và thêm trường city cho Building), ô Thành phố
+// sẽ tự đổi thành ô chọn. Tên hiển thị lấy từ i18n: cities.<mã>.
+export const CITIES = ["hcm"];
+export const DEFAULT_CITY = "hcm";
+
 export const AREAS = [
   "Quận 1",
   "Quận 3",

@@ -13,7 +13,7 @@ export function useRooms(options = {}) {
   const limit = options.limit;
   const building = options.building;
   const exclude = options.exclude;
-  // Bấm 1 ghim trên bản đồ: lọc theo đường + phường
+  // Trang bản đồ: lọc theo phường và / hoặc đường
   const street = options.street;
   const ward = options.ward;
 
@@ -66,6 +66,8 @@ export function useRooms(options = {}) {
       }
       if (street) {
         params.street = street;
+      }
+      if (ward) {
         params.ward = ward;
       }
 

@@ -117,7 +117,10 @@
     "AVATAR_INVALID": "Invalid profile picture",
     "AVATAR_TOO_LARGE": "Profile picture is too large (max 5MB)",
     "RESET_TOKEN_INVALID": "The link is invalid or has expired.",
-    "STAFF_CANNOT_SELF_DELETE": "Staff accounts cannot delete themselves. Please ask an administrator."
+    "STAFF_CANNOT_SELF_DELETE": "Staff accounts cannot delete themselves. Please ask an administrator.",
+    "SHAPE_NOT_FOUND": "This area has no outline yet",
+    "SHAPE_KIND_INVALID": "Invalid area type",
+    "TOO_MANY_AREAS": "Too many areas selected"
   },
   "filters": {
     "area": "Area",
@@ -128,7 +131,12 @@
     "minPrice": "Minimum price",
     "maxPrice": "Maximum price",
     "sort": "Sort by",
-    "reset": "Clear filters"
+    "reset": "Clear filters",
+    "areaCount_one": "{{count}} area",
+    "areaCount_other": "{{count}} areas",
+    "clearAreas": "Clear",
+    "done": "Done",
+    "city": "City"
   },
   "sort": {
     "newest": "Newest",
@@ -198,7 +206,11 @@
     "contactNow": "Request a viewing",
     "otherRooms": "Other rooms in this building",
     "notFound": "This room does not exist or has been rented.",
-    "updating": "Updating"
+    "updating": "Updating",
+    "location": "Location",
+    "viewOnMap": "View on map",
+    "locationNote": "The pin marks the street, not the exact address of the apartment. The exact address is shared when you request a consultation.",
+    "mapUnavailable": "The location is being updated."
   },
   "amenity": {
     "elevator": "Elevator",
@@ -507,7 +519,15 @@
     "clearSelection": "Clear selected street",
     "zoomIn": "Zoom into this area",
     "unmapped_one": "{{count}} room is not on the map yet (street location is being updated).",
-    "unmapped_other": "{{count}} rooms are not on the map yet (street location is being updated)."
+    "unmapped_other": "{{count}} rooms are not on the map yet (street location is being updated).",
+    "ward": "Ward",
+    "street": "Street",
+    "allWards": "All wards",
+    "allStreets": "All streets",
+    "noWards": "No ward data yet",
+    "searchWard": "Search wards...",
+    "searchStreet": "Search streets...",
+    "noMatch": "No matches"
   },
   "mobile": {
     "tabs": {
@@ -555,5 +575,8 @@
     "gallery": "Photo library",
     "camera": "Take a photo",
     "close": "Close"
+  },
+  "cities": {
+    "hcm": "Ho Chi Minh City"
   }
 }

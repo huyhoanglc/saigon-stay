@@ -89,6 +89,12 @@ export async function getRoomMap(params) {
   return response.data;
 }
 
+// Ranh giới quận / phường hoặc hình dạng tuyến đường để vẽ trên bản đồ
+export async function getGeoShape(params) {
+  const response = await api.get("/geo/shape", { params: params });
+  return response.data;
+}
+
 export async function getRoom(id) {
   const response = await api.get("/rooms/" + id);
   return response.data;

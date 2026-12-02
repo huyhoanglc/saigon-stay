@@ -117,7 +117,10 @@
     "AVATAR_INVALID": "Ảnh đại diện không hợp lệ",
     "AVATAR_TOO_LARGE": "Ảnh đại diện quá lớn (tối đa 5MB)",
     "RESET_TOKEN_INVALID": "Link không hợp lệ hoặc đã hết hạn.",
-    "STAFF_CANNOT_SELF_DELETE": "Tài khoản nhân viên không tự xoá được, hãy nhờ quản trị viên xoá giúp."
+    "STAFF_CANNOT_SELF_DELETE": "Tài khoản nhân viên không tự xoá được, hãy nhờ quản trị viên xoá giúp.",
+    "SHAPE_NOT_FOUND": "Chưa có hình dạng khu vực này",
+    "SHAPE_KIND_INVALID": "Loại khu vực không hợp lệ",
+    "TOO_MANY_AREAS": "Chọn quá nhiều khu vực"
   },
   "filters": {
     "area": "Khu vực",
@@ -128,7 +131,12 @@
     "minPrice": "Giá thấp nhất",
     "maxPrice": "Giá cao nhất",
     "sort": "Sắp xếp",
-    "reset": "Xoá bộ lọc"
+    "reset": "Xoá bộ lọc",
+    "areaCount_one": "{{count}} khu vực",
+    "areaCount_other": "{{count}} khu vực",
+    "clearAreas": "Bỏ chọn",
+    "done": "Xong",
+    "city": "Thành phố"
   },
   "sort": {
     "newest": "Mới nhất",
@@ -196,7 +204,11 @@
     "contactNow": "Yêu cầu tư vấn",
     "otherRooms": "Phòng khác trong tòa nhà",
     "notFound": "Phòng này không tồn tại hoặc đã được cho thuê.",
-    "updating": "Đang cập nhật"
+    "updating": "Đang cập nhật",
+    "location": "Vị trí",
+    "viewOnMap": "Xem trên bản đồ",
+    "locationNote": "Ghim là vị trí tuyến đường, không phải địa chỉ chính xác của căn hộ. Địa chỉ cụ thể sẽ được gửi khi bạn liên hệ tư vấn.",
+    "mapUnavailable": "Vị trí căn hộ đang được cập nhật."
   },
   "amenity": {
     "elevator": "Thang máy",
@@ -502,6 +514,17 @@
     "clearSelection": "Bỏ chọn tuyến đường",
     "zoomIn": "Phóng to khu vực này",
     "unmapped_one": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường).",
-    "unmapped_other": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường)."
+    "unmapped_other": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường).",
+    "ward": "Phường",
+    "street": "Đường",
+    "allWards": "Tất cả phường",
+    "allStreets": "Tất cả đường",
+    "noWards": "Chưa có dữ liệu phường",
+    "searchWard": "Tìm phường...",
+    "searchStreet": "Tìm tên đường...",
+    "noMatch": "Không tìm thấy"
+  },
+  "cities": {
+    "hcm": "TP. Hồ Chí Minh"
   }
 }
