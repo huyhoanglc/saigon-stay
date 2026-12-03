@@ -5,6 +5,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { formatShort } from "../../utils/format";
 import { pinKey } from "./pinKey";
+import HideLeafletPrefix from "./HideLeafletPrefix";
 
 // Trung tâm TP.HCM (chợ Bến Thành), dùng khi chưa có ghim nào
 const HCMC_CENTER = [10.7769, 106.7009];
@@ -290,10 +291,11 @@ export default function RoomMap({ pins, shapes, selectedStreet, selectedWard, hi
           Lớp "map-tiles" làm dịu màu bằng CSS (index.css) để ghim nổi bật hơn */}
       <TileLayer
         className="map-tiles"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        attribution="&copy; OpenStreetMap"
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         maxZoom={MAX_ZOOM}
       />
+      <HideLeafletPrefix />
       {/* Góc dưới phải đã có nút nổi của trang, nên đặt nút zoom ở góc trên */}
       <ZoomControl position="topright" />
       <ShapeLayer shapes={shapes} />

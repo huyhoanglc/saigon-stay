@@ -6,6 +6,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { getRoomMap, getGeoShape } from "../../api/client";
 import { MapPinIcon } from "../Icons";
+import HideLeafletPrefix from "../map/HideLeafletPrefix";
 
 // Bản đồ nhỏ ở trang chi tiết phòng.
 // KHÔNG dùng tọa độ thật của tòa nhà (API công khai không trả): chỉ hiện ghim của TUYẾN ĐƯỜNG
@@ -116,11 +117,12 @@ export default function LocationMap({ street, ward, area }) {
         >
           <TileLayer
             className="map-tiles"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            attribution="&copy; OpenStreetMap"
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxZoom={18}
           />
           <ZoomControl position="topright" />
+          <HideLeafletPrefix />
           <Circle center={[pin.lat, pin.lng]} radius={AREA_RADIUS} pathOptions={AREA_CIRCLE_STYLE} interactive={false} />
           {streetLayers}
           <Marker position={[pin.lat, pin.lng]} icon={PIN_ICON} title={street} interactive={false} />
