@@ -16,7 +16,7 @@ export function normalizeText(text) {
 }
 
 // Các cách gõ của 1 khu vực. "Quận 3" → "quan 3", "q3", "q 3", "q.3", "district 3"
-function areaAliases(area) {
+export function areaAliases(area) {
   const aliases = [normalizeText(area)];
   const match = area.match(/^Quận (\d+)$/);
   if (match) {

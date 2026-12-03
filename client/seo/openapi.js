@@ -231,6 +231,44 @@ export const OPENAPI = {
         },
       },
     },
+    "/api/v1/rooms/areas": {
+      get: {
+        operationId: "listApartmentAreas",
+        tags: ["Apartments"],
+        summary: "List areas that have apartments",
+        description:
+          "Areas (former district names) that currently have available or upcoming apartments, with how many each. " +
+          "Use the names as the `area` filter of `searchApartments`.",
+        responses: {
+          200: {
+            description: "Areas sorted by name.",
+            headers: RATE_LIMIT_HEADERS,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  required: ["areas"],
+                  properties: {
+                    areas: {
+                      type: "array",
+                      items: {
+                        type: "object",
+                        required: ["area", "count"],
+                        properties: {
+                          area: { type: "string", examples: ["Quận 3"] },
+                          count: { type: "integer", minimum: 1 },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          429: RATE_LIMITED_RESPONSE,
+        },
+      },
+    },
     "/api/v1/geo/shape": {
       get: {
         operationId: "getAreaShape",

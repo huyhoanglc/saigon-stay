@@ -76,5 +76,6 @@ export function useQuickSearch() {
     setHint("");
   }
 
-  return { search: search, busy: busy, hint: hint, clearHint: clearHint };
+  // apply: dùng khi khách chọn thẳng 1 gợi ý (đã có sẵn bộ lọc, không cần đọc câu)
+  return { search: search, apply: apply, busy: busy, hint: hint, clearHint: clearHint };
 }

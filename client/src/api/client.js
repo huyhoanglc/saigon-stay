@@ -83,6 +83,12 @@ export async function getRooms(params) {
   return response.data;
 }
 
+// Khu vực đang có phòng kèm số phòng: { areas: [{ area, count }] } (gợi ý ở ô tìm nhanh)
+export async function getRoomAreas() {
+  const response = await api.get("/rooms/areas");
+  return response.data;
+}
+
 // Ô tìm nhanh: nhờ AI ở server đọc câu mà quy tắc trên trình duyệt không hiểu.
 // Trả { filters: { area, layout, minPrice, maxPrice } }
 export async function parseSearchWithAi(text) {

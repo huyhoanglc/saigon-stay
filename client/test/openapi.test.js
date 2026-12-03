@@ -48,7 +48,7 @@ test("mọi thao tác có operationId duy nhất (hợp lệ cho function callin
     assert.ok(operation.description.length > 20, item.path);
     assert.ok(operation.responses["200"].content["application/json"].schema, item.path);
   }
-  assert.equal(ids.length, 5);
+  assert.equal(ids.length, 6);
 });
 
 test("mọi tham số đều có mô tả và kiểu; tham số đường dẫn là bắt buộc", () => {
@@ -94,7 +94,7 @@ test("đường dẫn trong spec khớp với route thật của server", () => 
   // Giới hạn tần suất trong spec phải khớp với server
   assert.ok(index.includes('createRateLimiter({ name: "public", limit: 300, windowSeconds: 60 })'));
   assert.ok(index.includes('"/api/v1/rooms", "/api/v1/geo"], publicRateLimit'));
-  for (const route of ['router.get("/", listRooms)', 'router.get("/map", getRoomMap)', 'router.get("/:id", getRoom)']) {
+  for (const route of ['router.get("/", listRooms)', 'router.get("/map", getRoomMap)', 'router.get("/areas", getRoomAreas)', 'router.get("/:id", getRoom)']) {
     assert.ok(roomRoutes.includes(route), route);
   }
   assert.ok(geoRoutes.includes('router.get("/shape", getGeoShape)'));
@@ -102,6 +102,7 @@ test("đường dẫn trong spec khớp với route thật của server", () => 
     "/api/v1/geo/shape",
     "/api/v1/health",
     "/api/v1/rooms",
+    "/api/v1/rooms/areas",
     "/api/v1/rooms/map",
     "/api/v1/rooms/{id}",
   ]);
