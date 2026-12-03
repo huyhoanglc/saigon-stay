@@ -12,6 +12,7 @@ import sitemapRoutes from "./routes/sitemap.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
+import { createRateLimiter } from "./utils/rateLimit.js";
 
 // Thiếu khoá ký JWT thì dừng luôn, tránh chạy với cấu hình sai
 if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
@@ -27,9 +28,27 @@ app.use(cors({ origin: getAllowedOrigins(), credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/api/health", (req, res) => {
+function sendHealth(req, res) {
   res.json({ status: "ok" });
+}
+
+// Giới hạn tần suất cho API công khai chỉ đọc (danh sách phòng, bản đồ). Mức 300 request / phút / IP
+// đủ rộng cho khách lướt web (mỗi lần mở trang chủ chỉ vài request), chỉ chặn bot gọi dồn dập.
+// Không áp cho /api/health (Render gọi để kiểm tra server sống).
+const publicRateLimit = createRateLimiter({ name: "public", limit: 300, windowSeconds: 60 });
+
+// API công khai có phiên bản: /api/v1/* là bản ỔN ĐỊNH cho lập trình viên / AI agent (đặc tả ở
+// client/seo/openapi.js). Thay đổi phá vỡ tương thích sẽ ra /api/v2, bản cũ được báo trước bằng header
+// Deprecation + Sunset. /api/* không có số phiên bản là đường dẫn nội bộ của web và app, trỏ cùng code.
+app.use("/api/v1", (req, res, next) => {
+  res.set("API-Version", "1");
+  next();
 });
+app.get("/api/health", sendHealth);
+app.get("/api/v1/health", sendHealth);
+app.use(["/api/rooms", "/api/geo", "/api/v1/rooms", "/api/v1/geo"], publicRateLimit);
+app.use("/api/v1/rooms", roomRoutes);
+app.use("/api/v1/geo", geoRoutes);
 
 app.use("/api/rooms", roomRoutes);
 app.use("/api/inquiries", inquiryRoutes);
