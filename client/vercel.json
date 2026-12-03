@@ -1,9 +1,102 @@
 {
+  "trailingSlash": false,
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "https://saigon-stay-api.onrender.com/api/:path*"
     },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/sitemap-rooms.xml",
+      "destination": "https://saigon-stay-api.onrender.com/api/sitemap/rooms.xml"
+    },
+    {
+      "source": "/about",
+      "destination": "/prerender/about.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/prerender/contact.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/prerender/privacy.html"
+    },
+    {
+      "source": "/delete-account",
+      "destination": "/prerender/delete-account.html"
+    },
+    {
+      "source": "/map",
+      "destination": "/prerender/map.html"
+    },
+    {
+      "source": "/rooms/:id([0-9a-fA-F]{24})",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/favorites",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/jobs",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/register",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/forgot-password",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/prerender/app.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/prerender/app.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/((?!api/|assets/).*)",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/prerender/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
   ]
 }

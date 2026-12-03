@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saigonstay.huyhoanggia.id.vn/sitemap.xml
+Sitemap: https://saigonstay.huyhoanggia.id.vn/sitemap-rooms.xml

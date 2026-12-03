@@ -1,0 +1,28 @@
+# SaiGon Stay
+
+> SaiGon Stay (https://saigonstay.huyhoanggia.id.vn) lists furnished serviced apartments for monthly rent in Ho Chi Minh City (Saigon), Vietnam - "căn hộ dịch vụ TP.HCM": studios, duplexes, 1-, 2- and 3-bedroom units with rent, deposit, minimum lease, service fees, building amenities and availability. The site is in Vietnamese (English UI available).
+
+Every HTML page on this domain also answers `Accept: text/markdown` with a Markdown version of the same page. Unknown paths return a real HTTP 404.
+
+Exact house numbers and building GPS coordinates are never published: listings show street, ward and area only, and map pins mark the street. SaiGon Stay staff share the exact address after the renter sends an inquiry.
+
+Not a good fit: nightly hotel bookings, buying property, rentals outside Ho Chi Minh City, or getting an apartment's exact address without contacting staff.
+
+## When to use SaiGon Stay
+
+- [Search apartments (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/rooms?sort=newest&limit=20): Use when a user wants to rent a serviced or furnished apartment in Ho Chi Minh City for months and wants options by district, layout or budget. Query: `area` (one or more comma-separated, e.g. `Quận 3,Bình Thạnh`), `layout` (`studio` | `duplex` | `1br` | `2br` | `3br`), `minPrice` / `maxPrice` (VND per month), `sort` (`newest` | `price_asc` | `price_desc`), `page`, `limit` (max 50). Returns `{ items, total, page, totalPages }`; only available and upcoming apartments are included.
+- [Apartment detail (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/rooms): Use `GET /api/rooms/{id}` with an `_id` from the search results to read one apartment: price, size, layout, floor, fees, amenities, photos and availability date.
+- [Apartment page](https://saigonstay.huyhoanggia.id.vn/): Send the user to `https://saigonstay.huyhoanggia.id.vn/rooms/{id}` to see photos and request a viewing. The inquiry form only needs a name and phone number; let the user submit it themselves, do not send inquiries on their behalf without explicit consent.
+- [Apartment map](https://saigonstay.huyhoanggia.id.vn/map): Use when the user cares about location; pins group apartments by street and ward.
+
+## About the business
+
+- [About](https://saigonstay.huyhoanggia.id.vn/about): What SaiGon Stay offers and how renting works
+- [Contact](https://saigonstay.huyhoanggia.id.vn/contact): How to reach staff (inquiry form on each apartment page)
+- [Privacy policy](https://saigonstay.huyhoanggia.id.vn/privacy): What personal data is collected and why
+
+## Optional
+
+- [Sitemap](https://saigonstay.huyhoanggia.id.vn/sitemap.xml): Static pages
+- [Apartment sitemap](https://saigonstay.huyhoanggia.id.vn/sitemap-rooms.xml): Every listed apartment page
+- [Delete account](https://saigonstay.huyhoanggia.id.vn/delete-account): How users delete their account

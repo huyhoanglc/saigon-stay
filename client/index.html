@@ -30,7 +30,21 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo SaiGon Stay - Ở đâu cũng như nhà" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* #static-content: nội dung dựng sẵn lúc build (seo/vitePlugin.js) cho AI crawler không chạy JavaScript.
+         Trình duyệt có JavaScript thì ẩn đi (class "js" bên dưới) để không bị chớp trước khi React thay vào. */
+      html.js #static-content { display: none; }
+      #static-content { max-width: 48rem; margin: 0 auto; padding: 2rem 1rem; line-height: 1.6; }
+      #static-content h1 { font-size: 1.875rem; font-weight: 700; margin-bottom: 1rem; }
+      #static-content h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+      #static-content p { margin: 0.75rem 0; }
+      #static-content ul { list-style-type: disc; padding-left: 1.25rem; }
+      #static-content a { color: #047857; text-decoration: underline; }
+    </style>
     <script>
+      // Báo cho CSS biết trình duyệt có chạy JavaScript (ẩn nội dung dựng sẵn ở trên)
+      document.documentElement.classList.add("js");
+
       // Đặt theme trước khi React chạy để không bị chớp trắng
       (function () {
         var theme = localStorage.getItem("theme");
