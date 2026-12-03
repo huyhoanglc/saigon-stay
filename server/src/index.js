@@ -29,6 +29,17 @@ app.use(express.json());
 app.use(cookieParser());
 
 function sendHealth(req, res) {
+  // TẠM THỜI (gỡ ngay sau khi kiểm tra): xem proxy gửi IP khách qua header nào
+  if (req.query.debugIp === "1") {
+    const names = ["x-forwarded-for", "x-real-ip", "x-vercel-forwarded-for", "cf-connecting-ip", "true-client-ip"];
+    const found = {};
+    for (const name of names) {
+      if (req.headers[name]) {
+        found[name] = req.headers[name];
+      }
+    }
+    return res.json({ status: "ok", headers: found });
+  }
   res.json({ status: "ok" });
 }
 
