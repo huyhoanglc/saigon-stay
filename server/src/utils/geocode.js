@@ -154,7 +154,8 @@ export async function ensureStreet(street, ward, area) {
     const doc = await Street.findOneAndUpdate(
       { street: street, ward: wardValue, area: area },
       { $setOnInsert: { source: "pending" } },
-      { upsert: true, new: true },
+      // returnDocument "after": trả về bản ghi sau khi tạo / sửa (thay cho "new: true" đã bị Mongoose 9 khai tử)
+      { upsert: true, returnDocument: "after" },
     );
     if (doc.source === "pending" && !queue.includes(String(doc._id))) {
       queue.push(String(doc._id));
