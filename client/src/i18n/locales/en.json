@@ -639,5 +639,38 @@
   },
   "cities": {
     "hcm": "Ho Chi Minh City"
+  },
+  "search": {
+    "suggestions": "Suggestions",
+    "rooms": "Matching apartments",
+    "noRooms": "No matching apartments yet. Press Search for other ideas.",
+    "searching": "Finding apartments...",
+    "seeAll_one": "See {{count}} apartment",
+    "seeAll_other": "See all {{count}} apartments",
+    "priceUnder": "under {{price}}",
+    "priceOver": "from {{price}}",
+    "priceBetween": "{{min}} – {{max}}"
+  },
+  "hero": {
+    "label": "About SaiGon Stay",
+    "slideOf": "Slide {{number}} of {{total}}",
+    "goTo": "Go to slide {{number}}",
+    "pause": "Pause slideshow",
+    "play": "Play slideshow",
+    "brandText": "Fully furnished serviced apartments in Ho Chi Minh City. Feel at home anywhere.",
+    "statsEyebrow": "Now renting",
+    "statsTitle_one": "{{count}} apartment ready to rent",
+    "statsTitle_other": "{{count}} apartments ready to rent",
+    "statsText": "Available now or soon, mostly in {{areas}}.",
+    "freeEyebrow": "Free advice",
+    "freeTitle": "Viewings and advice are completely free",
+    "freeText": "Just leave your name and phone number, SaiGon Stay staff will call you back and book a viewing.",
+    "clearEyebrow": "Transparent",
+    "clearTitle": "Rent, deposit and fees listed for every unit",
+    "clearText": "Electricity, water, wifi, parking... know your monthly cost before you go see the place.",
+    "mapEyebrow": "Apartment map",
+    "mapTitle": "Find a place near where you work",
+    "mapText": "Browse apartments by street and ward on the Ho Chi Minh City map.",
+    "mapCta": "Open the map"
   }
 }

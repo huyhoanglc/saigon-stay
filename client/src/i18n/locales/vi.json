@@ -634,5 +634,38 @@
   },
   "cities": {
     "hcm": "TP. Hồ Chí Minh"
+  },
+  "search": {
+    "suggestions": "Gợi ý tìm kiếm",
+    "rooms": "Căn hộ phù hợp",
+    "noRooms": "Chưa có căn hộ khớp. Bấm Tìm để xem gợi ý khác.",
+    "searching": "Đang tìm căn hộ...",
+    "seeAll_one": "Xem {{count}} căn hộ",
+    "seeAll_other": "Xem tất cả {{count}} căn hộ",
+    "priceUnder": "dưới {{price}}",
+    "priceOver": "từ {{price}}",
+    "priceBetween": "{{min}} – {{max}}"
+  },
+  "hero": {
+    "label": "Giới thiệu SaiGon Stay",
+    "slideOf": "Slide {{number}} / {{total}}",
+    "goTo": "Chuyển tới slide {{number}}",
+    "pause": "Tạm dừng trình chiếu",
+    "play": "Tiếp tục trình chiếu",
+    "brandText": "Căn hộ dịch vụ đầy đủ nội thất tại TP. Hồ Chí Minh. Ở đâu cũng như nhà.",
+    "statsEyebrow": "Đang cho thuê",
+    "statsTitle_one": "{{count}} căn hộ sẵn sàng cho thuê",
+    "statsTitle_other": "{{count}} căn hộ sẵn sàng cho thuê",
+    "statsText": "Còn trống hoặc sắp trống, nhiều nhất ở {{areas}}.",
+    "freeEyebrow": "Tư vấn miễn phí",
+    "freeTitle": "Xem phòng và tư vấn hoàn toàn miễn phí",
+    "freeText": "Chỉ cần họ tên và số điện thoại, nhân viên SaiGon Stay sẽ gọi lại và hẹn lịch xem phòng.",
+    "clearEyebrow": "Minh bạch",
+    "clearTitle": "Giá, cọc và phí dịch vụ ghi rõ từng căn",
+    "clearText": "Điện, nước, wifi, gửi xe... biết trước chi phí mỗi tháng trước khi đi xem phòng.",
+    "mapEyebrow": "Bản đồ căn hộ",
+    "mapTitle": "Tìm phòng gần nơi bạn làm việc",
+    "mapText": "Xem căn hộ theo tuyến đường và phường trên bản đồ TP. Hồ Chí Minh.",
+    "mapCta": "Mở bản đồ"
   }
 }

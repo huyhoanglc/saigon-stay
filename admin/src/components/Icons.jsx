@@ -408,3 +408,20 @@ export function MailIcon({ className }) {
     </BaseIcon>
   );
 }
+
+export function PauseIcon({ className }) {
+  return (
+    <BaseIcon className={className}>
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+    </BaseIcon>
+  );
+}
+
+export function PlayIcon({ className }) {
+  return (
+    <BaseIcon className={className}>
+      <polygon points="6 3 20 12 6 21 6 3" />
+    </BaseIcon>
+  );
+}

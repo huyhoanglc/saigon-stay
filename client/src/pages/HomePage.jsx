@@ -8,7 +8,7 @@ import RoomFilters from "../components/RoomFilters";
 import RoomCard from "../components/RoomCard";
 import RoomCardSkeleton from "../components/RoomCardSkeleton";
 import Pagination from "../components/Pagination";
-import HeroSearch from "../components/HeroSearch";
+import HeroCarousel from "../components/HeroCarousel";
 import { DEFAULT_FILTERS, filtersFromSearchParams, filtersToSearchParams } from "../utils/homeFilters";
 import { FireIcon, SparklesIcon, ClockIcon } from "../components/Icons";
 
@@ -104,16 +104,8 @@ export default function HomePage() {
 
   return (
     <Container className="space-y-14 py-8">
-      {/* Banner */}
-      <section className="rounded-3xl bg-linear-to-br from-emerald-700 to-emerald-500 px-6 py-12 text-white sm:px-10 sm:py-16">
-        <p className="text-sm uppercase tracking-widest text-emerald-100">
-          {t("home.tagline")}
-        </p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl lg:text-5xl">
-          {t("home.heroTitle")}
-        </h1>
-        <HeroSearch />
-      </section>
+      {/* Banner: slider ảnh phòng + ô tìm kiếm đứng yên */}
+      <HeroCarousel />
 
       {/* Slider */}
       <RoomSection
