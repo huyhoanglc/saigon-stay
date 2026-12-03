@@ -76,7 +76,7 @@ function isFilePath(path) {
 const AGENT_FOOTER =
   "---\n\n" +
   "Dành cho AI agent: [llms.txt](" + SITE_URL + "/llms.txt) · [Sitemap](" + SITE_URL + "/sitemap.xml)" +
-  " · API JSON danh sách căn hộ: " + SITE_URL + "/api/rooms\n";
+  " · API JSON danh sách căn hộ: " + SITE_URL + "/api/v1/rooms (tài liệu: " + SITE_URL + "/docs)\n";
 
 function markdownResponse(body, status) {
   return new Response(body + "\n" + AGENT_FOOTER, {
@@ -202,7 +202,7 @@ export function roomToMarkdown(room) {
   lines.push(
     "Xem ảnh và gửi yêu cầu tư vấn (họ tên + số điện thoại) tại: " + SITE_URL + "/rooms/" + room._id,
   );
-  lines.push("Dữ liệu JSON: " + SITE_URL + "/api/rooms/" + room._id);
+  lines.push("Dữ liệu JSON: " + SITE_URL + "/api/v1/rooms/" + room._id);
 
   return lines.join("\n") + "\n";
 }

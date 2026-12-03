@@ -120,7 +120,8 @@
     "STAFF_CANNOT_SELF_DELETE": "Staff accounts cannot delete themselves. Please ask an administrator.",
     "SHAPE_NOT_FOUND": "This area has no outline yet",
     "SHAPE_KIND_INVALID": "Invalid area type",
-    "TOO_MANY_AREAS": "Too many areas selected"
+    "TOO_MANY_AREAS": "Too many areas selected",
+    "RATE_LIMITED": "Too many requests. Please try again in a moment."
   },
   "filters": {
     "area": "Area",
@@ -554,7 +555,7 @@
     "facts": {
       "baseUrl": "Base URL",
       "auth": "Authentication: none, no API key needed.",
-      "format": "Format: JSON. Prices are in VND per month. Errors return { code, message }.",
+      "format": "Format: JSON, stable version under /api/v1. Prices are in VND per month. Errors return { code, message }.",
       "privacy": "House numbers and building GPS coordinates are never returned: addresses stop at street, ward and area."
     },
     "links": {
@@ -563,7 +564,9 @@
       "llms": "Guide for AI agents (llms.txt)"
     },
     "parameters": "Parameters",
-    "required": "required"
+    "required": "required",
+    "versioningTitle": "Versioning and deprecation",
+    "rateLimitTitle": "Rate limits"
   },
   "footer": {
     "about": "About",

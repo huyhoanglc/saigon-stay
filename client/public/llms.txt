@@ -10,8 +10,8 @@ Not a good fit: nightly hotel bookings, buying property, rentals outside Ho Chi 
 
 ## When to use SaiGon Stay
 
-- [Search apartments (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/rooms?sort=newest&limit=20): Use when a user wants to rent a serviced or furnished apartment in Ho Chi Minh City for months and wants options by district, layout or budget. Query: `area` (one or more comma-separated, e.g. `Quận 3,Bình Thạnh`), `layout` (`studio` | `duplex` | `1br` | `2br` | `3br`), `minPrice` / `maxPrice` (VND per month), `sort` (`newest` | `price_asc` | `price_desc`), `page`, `limit` (max 50). Returns `{ items, total, page, totalPages }`; only available and upcoming apartments are included.
-- [Apartment detail (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/rooms): Use `GET /api/rooms/{id}` with an `_id` from the search results to read one apartment: price, size, layout, floor, fees, amenities, photos and availability date.
+- [Search apartments (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/v1/rooms?sort=newest&limit=20): Use when a user wants to rent a serviced or furnished apartment in Ho Chi Minh City for months and wants options by district, layout or budget. Query: `area` (one or more comma-separated, e.g. `Quận 3,Bình Thạnh`), `layout` (`studio` | `duplex` | `1br` | `2br` | `3br`), `minPrice` / `maxPrice` (VND per month), `sort` (`newest` | `price_asc` | `price_desc`), `page`, `limit` (max 50). Returns `{ items, total, page, totalPages }`; only available and upcoming apartments are included. Limit: 300 requests per minute per IP; read the `RateLimit` / `RateLimit-Remaining` headers and honour `Retry-After` on 429.
+- [Apartment detail (JSON API)](https://saigonstay.huyhoanggia.id.vn/api/v1/rooms): Use `GET /api/v1/rooms/{id}` with an `_id` from the search results to read one apartment: price, size, layout, floor, fees, amenities, photos and availability date.
 - [Apartment page](https://saigonstay.huyhoanggia.id.vn/): Send the user to `https://saigonstay.huyhoanggia.id.vn/rooms/{id}` to see photos and request a viewing. The inquiry form only needs a name and phone number; let the user submit it themselves, do not send inquiries on their behalf without explicit consent.
 - [Apartment map](https://saigonstay.huyhoanggia.id.vn/map): Use when the user cares about location; pins group apartments by street and ward.
 
@@ -20,6 +20,7 @@ Not a good fit: nightly hotel bookings, buying property, rentals outside Ho Chi 
 - [OpenAPI 3.1 specification](https://saigonstay.huyhoanggia.id.vn/openapi.json): Machine-readable description of every public endpoint, with operationIds, typed parameters and response schemas. Use it to build tool / function calls.
 - [API documentation](https://saigonstay.huyhoanggia.id.vn/docs): Human-readable SaiGon Stay API docs with example requests. No authentication or API key.
 - [API catalog](https://saigonstay.huyhoanggia.id.vn/.well-known/api-catalog): RFC 9727 linkset pointing to the spec, docs and health check
+- [Versioning and rate limits](https://saigonstay.huyhoanggia.id.vn/docs): Use the stable `/api/v1` paths (header `API-Version: 1`). Breaking changes go to `/api/v2`; retiring versions send `Deprecation` and `Sunset` headers at least 90 days ahead. Unversioned `/api/*` paths are internal to the website and may change.
 
 ## About the business
 

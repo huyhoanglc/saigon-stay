@@ -120,7 +120,8 @@
     "STAFF_CANNOT_SELF_DELETE": "Tài khoản nhân viên không tự xoá được, hãy nhờ quản trị viên xoá giúp.",
     "SHAPE_NOT_FOUND": "Chưa có hình dạng khu vực này",
     "SHAPE_KIND_INVALID": "Loại khu vực không hợp lệ",
-    "TOO_MANY_AREAS": "Chọn quá nhiều khu vực"
+    "TOO_MANY_AREAS": "Chọn quá nhiều khu vực",
+    "RATE_LIMITED": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút."
   },
   "filters": {
     "area": "Khu vực",
@@ -549,7 +550,7 @@
     "facts": {
       "baseUrl": "Địa chỉ gốc",
       "auth": "Xác thực: không cần, không cần API key.",
-      "format": "Định dạng: JSON. Giá tính bằng VND / tháng. Lỗi trả về { code, message }.",
+      "format": "Định dạng: JSON, phiên bản ổn định ở /api/v1. Giá tính bằng VND / tháng. Lỗi trả về { code, message }.",
       "privacy": "Không bao giờ trả số nhà hay tọa độ GPS của tòa nhà: địa chỉ chỉ có tên đường, phường và khu vực."
     },
     "links": {
@@ -558,7 +559,9 @@
       "llms": "Hướng dẫn cho AI agent (llms.txt)"
     },
     "parameters": "Tham số",
-    "required": "bắt buộc"
+    "required": "bắt buộc",
+    "versioningTitle": "Phiên bản và ngừng hỗ trợ",
+    "rateLimitTitle": "Giới hạn tần suất"
   },
   "footer": {
     "about": "Giới thiệu",

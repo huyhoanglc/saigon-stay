@@ -2,7 +2,7 @@
 // Trả về danh sách block (cùng kiểu với pages.js) để dùng cho cả 3 chỗ:
 // trang React (DocsPage.jsx), HTML dựng sẵn (vitePlugin.js) và Markdown (middleware).
 // text: nhóm "docs" trong bản dịch (vi.json hoặc en.json).
-import { OPENAPI, listOperations, exampleRequest } from "./openapi.js";
+import { OPENAPI, RATE_LIMITS, VERSIONING, listOperations, exampleRequest } from "./openapi.js";
 import { SITE_URL } from "./site.js";
 
 // Kiểu của 1 tham số để hiện cho người đọc: "integer", "studio | duplex | ...", "ObjectId"...
@@ -46,6 +46,12 @@ export function buildDocsBlocks(text) {
       { href: "/llms.txt", label: text.links.llms },
     ],
   });
+
+  // Chính sách phiên bản và giới hạn tần suất: agent cần biết trước khi tích hợp
+  blocks.push({ type: "h2", text: text.versioningTitle });
+  blocks.push({ type: "p", text: VERSIONING });
+  blocks.push({ type: "h2", text: text.rateLimitTitle });
+  blocks.push({ type: "p", text: RATE_LIMITS });
 
   for (const item of listOperations()) {
     const operation = item.operation;

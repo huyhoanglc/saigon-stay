@@ -1,7 +1,7 @@
 {
   "linkset": [
     {
-      "anchor": "https://saigonstay.huyhoanggia.id.vn/api",
+      "anchor": "https://saigonstay.huyhoanggia.id.vn/api/v1",
       "service-desc": [
         {
           "href": "https://saigonstay.huyhoanggia.id.vn/openapi.json",
@@ -16,7 +16,7 @@
       ],
       "status": [
         {
-          "href": "https://saigonstay.huyhoanggia.id.vn/api/health",
+          "href": "https://saigonstay.huyhoanggia.id.vn/api/v1/health",
           "type": "application/json"
         }
       ]

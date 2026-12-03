@@ -68,11 +68,11 @@ test("mọi tham số đều có mô tả và kiểu; tham số đường dẫn 
   }
 });
 
-test("mọi $ref đều trỏ tới schema có thật", () => {
+test("mọi $ref đều trỏ tới schema / header có thật", () => {
   for (const ref of collectRefs(OPENAPI, [])) {
-    assert.match(ref, /^#\/components\/schemas\/[A-Za-z]+$/);
-    const name = ref.split("/").pop();
-    assert.ok(OPENAPI.components.schemas[name], "thiếu schema " + name);
+    const match = ref.match(/^#\/components\/(schemas|headers)\/([A-Za-z]+)$/);
+    assert.ok(match, "$ref sai dạng: " + ref);
+    assert.ok(OPENAPI.components[match[1]][match[2]], "thiếu " + ref);
   }
 });
 
@@ -88,19 +88,22 @@ test("đường dẫn trong spec khớp với route thật của server", () => 
   const index = read("index.js");
   const roomRoutes = read("routes/room.routes.js");
   const geoRoutes = read("routes/geo.routes.js");
-  assert.ok(index.includes('app.get("/api/health"'));
-  assert.ok(index.includes('app.use("/api/rooms", roomRoutes)'));
-  assert.ok(index.includes('app.use("/api/geo", geoRoutes)'));
+  assert.ok(index.includes('app.get("/api/v1/health", sendHealth)'));
+  assert.ok(index.includes('app.use("/api/v1/rooms", roomRoutes)'));
+  assert.ok(index.includes('app.use("/api/v1/geo", geoRoutes)'));
+  // Giới hạn tần suất trong spec phải khớp với server
+  assert.ok(index.includes('createRateLimiter({ name: "public", limit: 300, windowSeconds: 60 })'));
+  assert.ok(index.includes('"/api/v1/rooms", "/api/v1/geo"], publicRateLimit'));
   for (const route of ['router.get("/", listRooms)', 'router.get("/map", getRoomMap)', 'router.get("/:id", getRoom)']) {
     assert.ok(roomRoutes.includes(route), route);
   }
   assert.ok(geoRoutes.includes('router.get("/shape", getGeoShape)'));
   assert.deepEqual(Object.keys(OPENAPI.paths).sort(), [
-    "/api/geo/shape",
-    "/api/health",
-    "/api/rooms",
-    "/api/rooms/map",
-    "/api/rooms/{id}",
+    "/api/v1/geo/shape",
+    "/api/v1/health",
+    "/api/v1/rooms",
+    "/api/v1/rooms/map",
+    "/api/v1/rooms/{id}",
   ]);
 });
 
@@ -110,7 +113,10 @@ test("trang /docs: 1 h1 có \"SaiGon Stay API\", mỗi thao tác 1 h2 kèm ví d
     const h1 = blocks.filter((block) => block.type === "h1");
     assert.equal(h1.length, 1);
     assert.ok(h1[0].text.startsWith("SaiGon Stay API"));
-    assert.equal(blocks.filter((block) => block.type === "h2").length, listOperations().length);
+    // 2 mục chung (phiên bản, giới hạn tần suất) + mỗi thao tác 1 mục
+    assert.equal(blocks.filter((block) => block.type === "h2").length, listOperations().length + 2);
+    assert.ok(blocks.some((block) => block.type === "h2" && block.text === text.versioningTitle));
+    assert.ok(blocks.some((block) => block.type === "h2" && block.text === text.rateLimitTitle));
     assert.equal(blocks.filter((block) => block.type === "code").length, listOperations().length);
     const all = JSON.stringify(blocks);
     assert.ok(all.includes("searchApartments"));
@@ -142,11 +148,11 @@ test("api-catalog đúng RFC 9727 (linkset JSON) và được trả với đúng
   const catalog = JSON.parse(text);
   assert.equal(catalog.linkset.length, 1);
   const entry = catalog.linkset[0];
-  assert.equal(entry.anchor, SITE_URL + "/api");
+  assert.equal(entry.anchor, SITE_URL + "/api/v1");
   assert.equal(entry["service-desc"][0].href, SITE_URL + "/openapi.json");
   assert.equal(entry["service-desc"][0].type, "application/vnd.oai.openapi+json");
   assert.equal(entry["service-doc"][0].href, SITE_URL + "/docs");
-  assert.equal(entry.status[0].href, SITE_URL + "/api/health");
+  assert.equal(entry.status[0].href, SITE_URL + "/api/v1/health");
 
   const rule = vercel.headers.find((item) => item.source === "/.well-known/api-catalog");
   const contentType = rule.headers.find((header) => header.key === "Content-Type").value;
@@ -162,4 +168,42 @@ test("llms.txt dẫn tới openapi.json và trang /docs", () => {
   const text = fs.readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   assert.ok(text.includes("(" + SITE_URL + "/openapi.json)"));
   assert.ok(text.includes("(" + SITE_URL + "/docs)"));
+});
+
+test("chính sách phiên bản: mọi đường dẫn ở /api/v1, mô tả Deprecation + Sunset", () => {
+  for (const path of Object.keys(OPENAPI.paths)) {
+    assert.ok(path.startsWith("/api/v1/"), path);
+  }
+  const description = OPENAPI.info.description;
+  assert.ok(description.includes("API-Version: 1"));
+  assert.ok(description.includes("Deprecation header (RFC 9745)"));
+  assert.ok(description.includes("Sunset header (RFC 8594)"));
+  assert.ok(description.includes("/api/v2"));
+});
+
+test("giới hạn tần suất: API có giới hạn khai báo header RateLimit và response 429 + Retry-After", () => {
+  for (const item of listOperations()) {
+    const responses = item.operation.responses;
+    if (item.path === "/api/v1/health") {
+      assert.equal(responses["429"], undefined);
+      continue;
+    }
+    for (const header of ["RateLimit", "RateLimit-Policy", "RateLimit-Limit", "RateLimit-Remaining", "RateLimit-Reset", "API-Version"]) {
+      assert.ok(responses["200"].headers[header], item.path + " thiếu " + header);
+    }
+    assert.ok(responses["429"].headers["Retry-After"], item.path);
+    assert.equal(responses["429"].content["application/json"].schema.$ref, "#/components/schemas/Error");
+  }
+  // Header được tham chiếu phải có trong components.headers
+  for (const ref of collectRefs(OPENAPI.paths, [])) {
+    if (ref.startsWith("#/components/headers/")) {
+      assert.ok(OPENAPI.components.headers[ref.split("/").pop()], ref);
+    }
+  }
+  assert.ok(OPENAPI.info.description.includes("Retry-After"));
+});
+
+test("mã lỗi RATE_LIMITED có bản dịch ở cả vi và en", () => {
+  assert.ok(vi.errors.RATE_LIMITED);
+  assert.ok(en.errors.RATE_LIMITED);
 });
