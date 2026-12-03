@@ -29,3 +29,13 @@ export function getDefaultOrigin() {
   }
   return origins[0];
 }
+
+// Domain web khách dùng cho link gửi ra ngoài (email, sitemap).
+// PUBLIC_SITE_URL không đặt thì lấy domain đầu tiên trong CLIENT_URL. Bỏ dấu "/" ở cuối.
+export function getPublicSiteUrl() {
+  let base = process.env.PUBLIC_SITE_URL;
+  if (!base) {
+    base = getDefaultOrigin();
+  }
+  return base.replace(/\/+$/, "");
+}

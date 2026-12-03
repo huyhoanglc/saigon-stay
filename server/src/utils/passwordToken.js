@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import User from "../models/User.js";
-import { getDefaultOrigin } from "./origins.js";
+import { getPublicSiteUrl } from "./origins.js";
 import { sendMail } from "./mailer.js";
 import { staffInviteEmail, resetPasswordEmail } from "./emailTemplates.js";
 
@@ -17,14 +17,9 @@ export function hashToken(token) {
 }
 
 // Trang đặt mật khẩu nằm ở web khách (sale và admin đều dùng được).
-// PUBLIC_SITE_URL không đặt thì lấy domain đầu tiên trong CLIENT_URL.
+// PUBLIC_SITE_URL không đặt thì lấy domain đầu tiên trong CLIENT_URL (xem getPublicSiteUrl).
 export function buildSetPasswordLink(token) {
-  let base = process.env.PUBLIC_SITE_URL;
-  if (!base) {
-    base = getDefaultOrigin();
-  }
-  base = base.replace(/\/+$/, "");
-  return base + "/reset-password?token=" + encodeURIComponent(token);
+  return getPublicSiteUrl() + "/reset-password?token=" + encodeURIComponent(token);
 }
 
 // Tạo token mới (token cũ chưa dùng sẽ hết tác dụng) và lưu bản băm vào user.
