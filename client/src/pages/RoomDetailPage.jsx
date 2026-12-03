@@ -15,7 +15,6 @@ import {
   ArrowLeftIcon,
   CalendarIcon,
   CheckIcon,
-  CloseIcon,
   FireIcon,
   HeartIcon,
   MapPinIcon,
@@ -49,19 +48,11 @@ function SectionCard({ title, children }) {
   );
 }
 
-function AmenityItem({ label, available }) {
-  if (available) {
-    return (
-      <li className="flex items-center gap-2 text-sm">
-        <CheckIcon className="h-4 w-4 text-emerald-600" />
-        {label}
-      </li>
-    );
-  }
-
+// Chỉ dùng cho tiện ích tòa nhà CÓ (tiện ích không có thì không hiện)
+function AmenityItem({ label }) {
   return (
-    <li className="flex items-center gap-2 text-sm text-slate-400 line-through">
-      <CloseIcon className="h-4 w-4" />
+    <li className="flex items-center gap-2 text-sm">
+      <CheckIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
       {label}
     </li>
   );
@@ -218,72 +209,138 @@ export default function RoomDetailPage() {
     contractText = t("room.shortTerm") + " / " + t("room.longTerm");
   }
 
-  let floorText = "—";
-  if (room.floor === 0) {
-    floorText = t("detail.groundFloor");
-  } else if (room.floor) {
-    floorText = String(room.floor);
+  // Chỉ hiện dòng có dữ liệu thật. Thiếu thông tin (phòng nhập từ Excel chưa bổ sung)
+  // hoặc phòng không có tiện ích đó thì bỏ hẳn dòng, không hiện "Đang cập nhật" / "Không".
+  const roomRows = [];
+  if (room.layout) {
+    roomRows.push({ key: "layout", label: t("filters.layout"), value: t("layout." + room.layout) });
   }
-
-  let separateKitchenText = t("detail.no");
-  if (room.separateKitchen) {
-    separateKitchenText = t("detail.yes");
-  }
-
-  // Phòng nhập từ Excel chưa có diện tích → hiện "Đang cập nhật" thay vì "undefined m²"
-  let sizeText = t("detail.updating");
   if (room.size) {
-    sizeText = room.size + " m²";
+    roomRows.push({ key: "size", label: t("detail.size"), value: room.size + " m²" });
   }
-
-  let privateWasherText = t("detail.no");
+  if (room.floor === 0) {
+    roomRows.push({ key: "floor", label: t("detail.floor"), value: t("detail.groundFloor") });
+  } else if (room.floor) {
+    roomRows.push({ key: "floor", label: t("detail.floor"), value: String(room.floor) });
+  }
+  if (room.maxOccupants) {
+    roomRows.push({
+      key: "maxOccupants",
+      label: t("detail.maxOccupants"),
+      value: t("detail.people", { count: room.maxOccupants }),
+    });
+  }
+  if (room.window && room.window !== "none") {
+    roomRows.push({ key: "window", label: t("detail.window"), value: t("window." + room.window) });
+  }
+  if (room.furniture) {
+    roomRows.push({
+      key: "furniture",
+      label: t("detail.furniture"),
+      value: t("furniture." + room.furniture),
+    });
+  }
+  if (room.separateKitchen) {
+    roomRows.push({ key: "separateKitchen", label: t("detail.separateKitchen"), value: t("detail.yes") });
+  }
   if (room.privateWasher) {
-    privateWasherText = t("detail.yes");
+    roomRows.push({ key: "privateWasher", label: t("detail.privateWasher"), value: t("detail.yes") });
   }
+  if (room.depositMonths > 0) {
+    roomRows.push({
+      key: "deposit",
+      label: t("detail.deposit"),
+      value: t("detail.months", { count: room.depositMonths }),
+    });
+  }
+  roomRows.push({ key: "contract", label: t("detail.contract"), value: contractText });
 
   // ===== Tiện ích tòa nhà =====
+  const buildingRows = [];
   // Tòa nhập từ Excel có thể chưa có thông tin đường vào
-  let roadText = t("detail.updating");
+  let roadText = "";
   if (building.roadType) {
     roadText = t("road." + building.roadType);
   }
   if (building.isDeadEnd) {
-    roadText = roadText + " · " + t("amenity.deadEnd");
+    if (roadText === "") {
+      roadText = t("amenity.deadEnd");
+    } else {
+      roadText = roadText + " · " + t("amenity.deadEnd");
+    }
+  }
+  if (roadText !== "") {
+    buildingRows.push({ key: "road", label: t("detail.road"), value: roadText });
+  }
+  if (building.parking && building.parking !== "none") {
+    buildingRows.push({ key: "parking", label: t("detail.parking"), value: t("parking." + building.parking) });
   }
 
-  let cleaningLabel = t("amenity.noCleaning");
+  // Chỉ liệt kê tiện ích tòa nhà có
+  const amenities = [];
+  if (building.hasElevator) {
+    amenities.push({ key: "elevator", label: t("amenity.elevator") });
+  }
+  if (building.hasSecurity) {
+    amenities.push({ key: "security", label: t("amenity.security") });
+  }
+  if (building.hasFireSafety) {
+    amenities.push({ key: "fireSafety", label: t("amenity.fireSafety") });
+  }
+  if (building.petAllowed) {
+    amenities.push({ key: "pet", label: t("amenity.pet") });
+  }
+  if (building.freeHours) {
+    amenities.push({ key: "freeHours", label: t("amenity.freeHours") });
+  }
   if (building.cleaningPerWeek > 0) {
-    cleaningLabel = t("amenity.cleaning", { count: building.cleaningPerWeek });
+    amenities.push({
+      key: "cleaning",
+      label: t("amenity.cleaning", { count: building.cleaningPerWeek }),
+    });
   }
 
-  const amenities = [
-    {
-      key: "elevator",
-      label: t("amenity.elevator"),
-      available: building.hasElevator,
-    },
-    {
-      key: "security",
-      label: t("amenity.security"),
-      available: building.hasSecurity,
-    },
-    {
-      key: "fireSafety",
-      label: t("amenity.fireSafety"),
-      available: building.hasFireSafety,
-    },
-    { key: "pet", label: t("amenity.pet"), available: building.petAllowed },
-    {
-      key: "freeHours",
-      label: t("amenity.freeHours"),
-      available: building.freeHours,
-    },
-    {
-      key: "cleaning",
-      label: cleaningLabel,
-      available: building.cleaningPerWeek > 0,
-    },
-  ];
+  // Tòa chưa có thông tin gì thì bỏ hẳn thẻ "Tiện ích tòa nhà", thẻ "Thông tin phòng" chiếm cả hàng
+  let buildingCard = null;
+  if (buildingRows.length > 0 || amenities.length > 0) {
+    let buildingList = null;
+    if (buildingRows.length > 0) {
+      let listClass = "";
+      if (amenities.length > 0) {
+        listClass = "mb-4";
+      }
+      buildingList = (
+        <dl className={listClass}>
+          {buildingRows.map((row) => (
+            <InfoRow key={row.key} label={row.label} value={row.value} />
+          ))}
+        </dl>
+      );
+    }
+
+    let amenityList = null;
+    if (amenities.length > 0) {
+      amenityList = (
+        <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
+          {amenities.map((item) => (
+            <AmenityItem key={item.key} label={item.label} />
+          ))}
+        </ul>
+      );
+    }
+
+    buildingCard = (
+      <SectionCard title={t("detail.buildingInfo")}>
+        {buildingList}
+        {amenityList}
+      </SectionCard>
+    );
+  }
+
+  let infoGridClass = "grid gap-6";
+  if (buildingCard) {
+    infoGridClass = infoGridClass + " md:grid-cols-2";
+  }
 
   // ===== Chi phí dịch vụ =====
   const feeRows = [];
@@ -440,61 +497,16 @@ export default function RoomDetailPage() {
               {descriptionContent}
             </SectionCard>
 
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className={infoGridClass}>
               <SectionCard title={t("detail.roomInfo")}>
                 <dl>
-                  <InfoRow
-                    label={t("filters.layout")}
-                    value={t("layout." + room.layout)}
-                  />
-                  <InfoRow label={t("detail.size")} value={sizeText} />
-                  <InfoRow label={t("detail.floor")} value={floorText} />
-                  <InfoRow
-                    label={t("detail.maxOccupants")}
-                    value={t("detail.people", { count: room.maxOccupants })}
-                  />
-                  <InfoRow
-                    label={t("detail.window")}
-                    value={t("window." + room.window)}
-                  />
-                  <InfoRow
-                    label={t("detail.furniture")}
-                    value={t("furniture." + room.furniture)}
-                  />
-                  <InfoRow
-                    label={t("detail.separateKitchen")}
-                    value={separateKitchenText}
-                  />
-                  <InfoRow
-                    label={t("detail.privateWasher")}
-                    value={privateWasherText}
-                  />
-                  <InfoRow
-                    label={t("detail.deposit")}
-                    value={t("detail.months", { count: room.depositMonths })}
-                  />
-                  <InfoRow label={t("detail.contract")} value={contractText} />
+                  {roomRows.map((row) => (
+                    <InfoRow key={row.key} label={row.label} value={row.value} />
+                  ))}
                 </dl>
               </SectionCard>
 
-              <SectionCard title={t("detail.buildingInfo")}>
-                <dl className="mb-4">
-                  <InfoRow label={t("detail.road")} value={roadText} />
-                  <InfoRow
-                    label={t("detail.parking")}
-                    value={t("parking." + building.parking)}
-                  />
-                </dl>
-                <ul className="grid gap-2 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
-                  {amenities.map((item) => (
-                    <AmenityItem
-                      key={item.key}
-                      label={item.label}
-                      available={item.available}
-                    />
-                  ))}
-                </ul>
-              </SectionCard>
+              {buildingCard}
             </div>
 
             <SectionCard title={t("detail.fees")}>{feeContent}</SectionCard>
