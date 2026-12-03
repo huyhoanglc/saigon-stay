@@ -45,7 +45,10 @@ function getExtension(blob) {
   return "jpg";
 }
 
-export default function ShareBox({ room }) {
+// full = true: nhân viên (sale / editor / admin) thấy đủ công cụ: gửi / tải ảnh, Facebook, Zalo,
+// WhatsApp, Messenger, sao chép nội dung. Khách chỉ cần nút sao chép link (đã có form tư vấn ở trên).
+// Ẩn ở giao diện chỉ để gọn cho khách, không phải bảo mật: link và ảnh phòng vốn là thông tin công khai.
+export default function ShareBox({ room, full }) {
   const { t, i18n } = useTranslation();
 
   const [message, setMessage] = useState("");
@@ -233,6 +236,37 @@ export default function ShareBox({ room }) {
   const appButtonClass =
     "flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium transition hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800";
 
+  let messageBox = null;
+  if (message !== "") {
+    messageBox = (
+      <p
+        role="status"
+        className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400"
+      >
+        ✓ {message}
+      </p>
+    );
+  }
+
+  const sectionClass =
+    "rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900";
+  const titleClass =
+    "mb-3 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400";
+
+  // Khách: chỉ nút sao chép link. Đặt sau mọi hook (useState, useRef) ở trên để không vi phạm luật hook.
+  if (!full) {
+    return (
+      <section className={sectionClass}>
+        <h2 className={titleClass}>{t("share.title")}</h2>
+        <button type="button" onClick={handleCopyLink} className={appButtonClass}>
+          <LinkIcon className="h-4 w-4" />
+          {t("share.copyLink")}
+        </button>
+        {messageBox}
+      </section>
+    );
+  }
+
   let sharePhotosButton = null;
   if (canShareFiles && images.length > 0) {
     let sharePhotosText = t("share.sendPhotos");
@@ -276,23 +310,9 @@ export default function ShareBox({ room }) {
     );
   }
 
-  let messageBox = null;
-  if (message !== "") {
-    messageBox = (
-      <p
-        role="status"
-        className="mt-3 text-sm font-medium text-emerald-700 dark:text-emerald-400"
-      >
-        ✓ {message}
-      </p>
-    );
-  }
-
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-        {t("share.title")}
-      </h2>
+    <section className={sectionClass}>
+      <h2 className={titleClass}>{t("share.title")}</h2>
 
       {/* Ảnh */}
       <div className="mb-3 flex flex-wrap gap-2">

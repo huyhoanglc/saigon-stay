@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useRoom } from "../hooks/useRoom";
 import { useFavorites } from "../context/FavoritesContext";
+import { useAuth } from "../hooks/useAuth";
+import { isStaff } from "../utils/roles";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
 import RoomGallery from "../components/detail/RoomGallery";
@@ -63,7 +65,14 @@ export default function RoomDetailPage() {
   const { t, i18n } = useTranslation();
   const { room, loading, error } = useRoom(id);
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { user } = useAuth();
   const language = i18n.language;
+
+  // Nhân viên (sale / editor / admin) thấy khung chia sẻ đầy đủ, khách chỉ có nút sao chép link
+  let showFullShare = false;
+  if (user && isStaff(user.role)) {
+    showFullShare = true;
+  }
 
   // Đổi tiêu đề tab trình duyệt
   useEffect(() => {
@@ -488,7 +497,7 @@ export default function RoomDetailPage() {
             </Suspense>
 
             <InquiryForm roomId={room._id} />
-            <ShareBox room={room} />
+            <ShareBox room={room} full={showFullShare} />
           </aside>
 
           {/* Cột trái - chi tiết */}
