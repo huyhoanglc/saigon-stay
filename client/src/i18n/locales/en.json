@@ -548,12 +548,30 @@
       }
     }
   },
+  "docs": {
+    "title": "SaiGon Stay API – serviced apartment search API docs",
+    "intro": "SaiGon Stay has a public, read-only JSON API for developers and AI agents to find serviced apartments for monthly rent in Ho Chi Minh City. Each operation below matches the OpenAPI specification.",
+    "facts": {
+      "baseUrl": "Base URL",
+      "auth": "Authentication: none, no API key needed.",
+      "format": "Format: JSON. Prices are in VND per month. Errors return { code, message }.",
+      "privacy": "House numbers and building GPS coordinates are never returned: addresses stop at street, ward and area."
+    },
+    "links": {
+      "openapi": "OpenAPI 3.1 specification (openapi.json)",
+      "catalog": "API catalog (RFC 9727)",
+      "llms": "Guide for AI agents (llms.txt)"
+    },
+    "parameters": "Parameters",
+    "required": "required"
+  },
   "footer": {
     "about": "About",
     "contact": "Contact",
     "privacy": "Privacy policy",
     "links": "About SaiGon Stay",
-    "copyright": "© {{year}} SaiGon Stay"
+    "copyright": "© {{year}} SaiGon Stay",
+    "api": "Developer API"
   },
   "deleteAccount": {
     "title": "Delete your SaiGon Stay account",

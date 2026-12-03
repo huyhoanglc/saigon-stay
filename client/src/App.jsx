@@ -19,6 +19,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
+import DocsPage from "./pages/DocsPage";
 import DeleteAccountPage from "./pages/DeleteAccountPage";
 import { ADMIN_SITE_URL } from "./utils/sites";
 
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/docs" element={<DocsPage />} />
           <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/admin/*" element={<AdminRedirect />} />
           <Route path="*" element={<NotFound />} />

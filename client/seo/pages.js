@@ -11,6 +11,7 @@ import vi from "../src/i18n/locales/vi.json" with { type: "json" };
 import { AREAS, LAYOUTS } from "../src/utils/constants.js";
 import { ABOUT_SECTIONS, CONTACT_SECTIONS, PRIVACY_SECTIONS } from "../src/utils/infoPages.js";
 import { ORGANIZATION } from "./site.js";
+import { buildDocsBlocks } from "./docs.js";
 
 // Ngày sửa nội dung gần nhất, dùng cho <lastmod> trong sitemap. Sửa nội dung trang nào thì đổi ngày trang đó.
 const UPDATED = "2026-12-03";
@@ -49,6 +50,7 @@ const MORE_LINKS = {
     { href: "/about", label: vi.footer.about },
     { href: "/contact", label: vi.footer.contact },
     { href: "/privacy", label: vi.footer.privacy },
+    { href: "/docs", label: vi.footer.api },
   ],
 };
 
@@ -160,6 +162,17 @@ const DELETE_ACCOUNT_PAGE = {
   ],
 };
 
+// Tài liệu API: nội dung dựng từ đặc tả OpenAPI (docs.js), cùng nguồn với trang React DocsPage
+const DOCS_PAGE = {
+  path: "/docs",
+  file: "prerender/docs.html",
+  title: vi.docs.title,
+  description: firstSentence(vi.docs.intro),
+  schemaType: "TechArticle",
+  lastmod: UPDATED,
+  blocks: [...buildDocsBlocks(vi.docs), { type: "h2", text: "Tìm hiểu thêm" }, MORE_LINKS],
+};
+
 const MAP_PAGE = {
   path: "/map",
   file: "prerender/map.html",
@@ -191,6 +204,7 @@ export const PAGES = [
   PRIVACY_PAGE,
   DELETE_ACCOUNT_PAGE,
   MAP_PAGE,
+  DOCS_PAGE,
 ];
 
 // Các trang chỉ dùng được khi chạy JavaScript (form, dữ liệu riêng trên trình duyệt).

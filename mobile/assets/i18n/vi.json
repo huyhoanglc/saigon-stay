@@ -543,12 +543,30 @@
       }
     }
   },
+  "docs": {
+    "title": "SaiGon Stay API – tài liệu API tìm căn hộ dịch vụ",
+    "intro": "SaiGon Stay có API JSON công khai, chỉ đọc, để lập trình viên và AI agent tìm căn hộ dịch vụ cho thuê theo tháng tại TP. Hồ Chí Minh. Mô tả từng thao tác bên dưới viết bằng tiếng Anh, khớp với đặc tả OpenAPI.",
+    "facts": {
+      "baseUrl": "Địa chỉ gốc",
+      "auth": "Xác thực: không cần, không cần API key.",
+      "format": "Định dạng: JSON. Giá tính bằng VND / tháng. Lỗi trả về { code, message }.",
+      "privacy": "Không bao giờ trả số nhà hay tọa độ GPS của tòa nhà: địa chỉ chỉ có tên đường, phường và khu vực."
+    },
+    "links": {
+      "openapi": "Đặc tả OpenAPI 3.1 (openapi.json)",
+      "catalog": "API catalog (RFC 9727)",
+      "llms": "Hướng dẫn cho AI agent (llms.txt)"
+    },
+    "parameters": "Tham số",
+    "required": "bắt buộc"
+  },
   "footer": {
     "about": "Giới thiệu",
     "contact": "Liên hệ",
     "privacy": "Chính sách bảo mật",
     "links": "Thông tin về SaiGon Stay",
-    "copyright": "© {{year}} SaiGon Stay"
+    "copyright": "© {{year}} SaiGon Stay",
+    "api": "API cho lập trình viên"
   },
   "deleteAccount": {
     "title": "Xoá tài khoản SaiGon Stay",

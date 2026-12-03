@@ -237,7 +237,8 @@ export async function buildMarkdownResponse(request, fetchRoom) {
 
   const url = new URL(request.url);
   const path = normalizePath(url.pathname);
-  if (path.startsWith("/api/") || isFilePath(path)) {
+  // /.well-known/* là file chuẩn (vd api-catalog), không có đuôi nhưng vẫn phải trả nguyên file
+  if (path.startsWith("/api/") || path.startsWith("/.well-known/") || isFilePath(path)) {
     return null;
   }
 

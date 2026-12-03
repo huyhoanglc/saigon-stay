@@ -4,10 +4,12 @@
 // - dist/prerender/app.html     "vỏ" React gốc cho các trang cần JavaScript (/rooms/:id, /login...)
 // - dist/404.html               Vercel trả kèm status 404 cho đường dẫn không tồn tại
 // - dist/sitemap.xml
+// - dist/openapi.json           đặc tả OpenAPI của API công khai (seo/openapi.js)
 import fs from "node:fs";
 import path from "node:path";
 import { NOT_FOUND_PAGE, PAGES } from "./pages.js";
 import { buildPageHtml, buildSitemap } from "./render.js";
+import { OPENAPI } from "./openapi.js";
 
 function writeFile(outDir, fileName, content) {
   const filePath = path.join(outDir, fileName);
@@ -35,6 +37,7 @@ export default function seoPages() {
       }
       writeFile(outDir, NOT_FOUND_PAGE.file, buildPageHtml(template, NOT_FOUND_PAGE));
       writeFile(outDir, "sitemap.xml", buildSitemap(PAGES));
+      writeFile(outDir, "openapi.json", JSON.stringify(OPENAPI, null, 2) + "\n");
     },
   };
 }

@@ -27,6 +27,8 @@ export function blocksToHtml(blocks) {
         items.push('<li><a href="' + escapeHtml(link.href) + '">' + escapeHtml(link.label) + "</a></li>");
       }
       parts.push("<ul>" + items.join("") + "</ul>");
+    } else if (block.type === "code") {
+      parts.push("<pre><code>" + escapeHtml(block.text) + "</code></pre>");
     } else {
       throw new Error("Không biết block loại: " + block.type);
     }
@@ -58,6 +60,8 @@ export function blocksToMarkdown(blocks) {
         lines.push("- [" + link.label + "](" + absoluteUrl(link.href) + ")");
       }
       parts.push(lines.join("\n"));
+    } else if (block.type === "code") {
+      parts.push("```bash\n" + block.text + "\n```");
     } else {
       throw new Error("Không biết block loại: " + block.type);
     }

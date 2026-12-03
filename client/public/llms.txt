@@ -15,6 +15,12 @@ Not a good fit: nightly hotel bookings, buying property, rentals outside Ho Chi 
 - [Apartment page](https://saigonstay.huyhoanggia.id.vn/): Send the user to `https://saigonstay.huyhoanggia.id.vn/rooms/{id}` to see photos and request a viewing. The inquiry form only needs a name and phone number; let the user submit it themselves, do not send inquiries on their behalf without explicit consent.
 - [Apartment map](https://saigonstay.huyhoanggia.id.vn/map): Use when the user cares about location; pins group apartments by street and ward.
 
+## API
+
+- [OpenAPI 3.1 specification](https://saigonstay.huyhoanggia.id.vn/openapi.json): Machine-readable description of every public endpoint, with operationIds, typed parameters and response schemas. Use it to build tool / function calls.
+- [API documentation](https://saigonstay.huyhoanggia.id.vn/docs): Human-readable SaiGon Stay API docs with example requests. No authentication or API key.
+- [API catalog](https://saigonstay.huyhoanggia.id.vn/.well-known/api-catalog): RFC 9727 linkset pointing to the spec, docs and health check
+
 ## About the business
 
 - [About](https://saigonstay.huyhoanggia.id.vn/about): What SaiGon Stay offers and how renting works

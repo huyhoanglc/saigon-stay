@@ -25,6 +25,9 @@ export default function Footer() {
           <Link to="/privacy" className={linkClass}>
             {t("footer.privacy")}
           </Link>
+          <Link to="/docs" className={linkClass}>
+            {t("footer.api")}
+          </Link>
         </nav>
       </Container>
     </footer>
