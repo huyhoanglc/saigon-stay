@@ -568,8 +568,14 @@
     "contact": "Liên hệ",
     "privacy": "Chính sách bảo mật",
     "links": "Thông tin về SaiGon Stay",
-    "copyright": "© {{year}} SaiGon Stay",
-    "api": "API cho lập trình viên"
+    "copyright": "© {{year}} SaiGon Stay. Bảo lưu mọi quyền.",
+    "api": "Tài liệu API",
+    "description": "Căn hộ dịch vụ đầy đủ nội thất tại TP. Hồ Chí Minh. Giá, phí dịch vụ và tiện ích ghi rõ từng căn, tư vấn và dẫn xem phòng miễn phí.",
+    "city": "TP. Hồ Chí Minh, Việt Nam",
+    "explore": "Khám phá",
+    "company": "Về SaiGon Stay",
+    "deleteAccount": "Xoá tài khoản",
+    "tagline": "Căn hộ dịch vụ tại TP. Hồ Chí Minh"
   },
   "deleteAccount": {
     "title": "Xoá tài khoản SaiGon Stay",

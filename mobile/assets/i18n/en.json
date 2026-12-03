@@ -573,8 +573,14 @@
     "contact": "Contact",
     "privacy": "Privacy policy",
     "links": "About SaiGon Stay",
-    "copyright": "© {{year}} SaiGon Stay",
-    "api": "Developer API"
+    "copyright": "© {{year}} SaiGon Stay. All rights reserved.",
+    "api": "API docs",
+    "description": "Fully furnished serviced apartments in Ho Chi Minh City. Rent, service fees and amenities listed for every unit, with free advice and viewings.",
+    "city": "Ho Chi Minh City, Vietnam",
+    "explore": "Explore",
+    "company": "SaiGon Stay",
+    "deleteAccount": "Delete account",
+    "tagline": "Serviced apartments in Ho Chi Minh City"
   },
   "deleteAccount": {
     "title": "Delete your SaiGon Stay account",
