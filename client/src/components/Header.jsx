@@ -33,6 +33,8 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   // Thanh tìm kiếm thả xuống dưới header (màn hẹp hơn 1760px, nơi không đủ chỗ đặt ô cố định bên phải)
   const [searchOpen, setSearchOpen] = useState(false);
+  // Đang gõ ô tìm kiếm cố định bên phải (màn ≥ 1760px): làm mờ phần còn lại của header để tập trung vào ô
+  const [searchFocused, setSearchFocused] = useState(false);
   const { askConfirm, dialogProps } = useConfirm();
 
   // Dùng chung cho menu dropdown (máy tính) và menu hamburger (điện thoại)
@@ -69,6 +71,17 @@ export default function Header() {
 
   function handleCloseSearch() {
     setSearchOpen(false);
+  }
+
+  function handleSearchFocus() {
+    setSearchFocused(true);
+  }
+
+  // Focus chuyển sang phần tử khác vẫn nằm trong ô tìm kiếm thì vẫn tính là đang gõ
+  function handleSearchBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setSearchFocused(false);
+    }
   }
 
   // Nhấn Esc trong thanh tìm kiếm thả xuống thì đóng lại
@@ -275,6 +288,12 @@ export default function Header() {
     );
   }
 
+  // Đang gõ ô tìm kiếm thì logo, menu và các nút khác mờ đi (vẫn bấm được: bấm vào là ô mất focus, sáng lại)
+  let dimClass = " transition-opacity duration-300";
+  if (searchFocused) {
+    dimClass = dimClass + " opacity-30";
+  }
+
   let searchButtonClass = iconButtonClass + " min-[1760px]:hidden";
   if (searchOpen) {
     searchButtonClass = searchButtonClass + " bg-slate-100 dark:bg-slate-800";
@@ -286,7 +305,7 @@ export default function Header() {
         <Link
           to="/"
           onClick={handleCloseMenu}
-          className="flex shrink-0 items-center gap-2 leading-tight lg:justify-self-start"
+          className={"flex shrink-0 items-center gap-2 leading-tight lg:justify-self-start" + dimClass}
         >
           <BrandLogo className="h-9 w-9 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>
@@ -299,7 +318,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className={"hidden items-center gap-1 lg:flex" + dimClass}>
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -315,57 +334,68 @@ export default function Header() {
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0 lg:justify-self-end">
           {/* Màn rất rộng (≥ 1760px): ô tìm kiếm luôn hiện ở đầu nhóm nút bên phải.
               Hẹp hơn thì nhóm bên phải không đủ chỗ (sẽ lấn menu giữa) nên dùng nút kính lúp */}
-          <div className="mr-2 hidden w-56 min-[1760px]:block">
-            <HeaderSearch />
+          {/* Bấm vào ô (focus) thì ô giãn rộng sang trái, nổi lên trên menu giữa (absolute) thay vì đẩy
+              các nút khác: khung giữ chỗ luôn rộng 224px nên header không bị xô lệch. Bấm ra ngoài thì thu lại */}
+          <div
+            className="relative mr-2 hidden h-10 w-56 min-[1760px]:block"
+            onFocus={handleSearchFocus}
+            onBlur={handleSearchBlur}
+          >
+            <div className="absolute right-0 top-0 z-40 w-56 transition-[width] duration-300 ease-out focus-within:w-[28rem]">
+              <HeaderSearch />
+            </div>
           </div>
 
-          {/* Màn < sm: đổi ngôn ngữ nằm trong menu, nhường chỗ cho nút tìm kiếm */}
-          <div className="hidden sm:block">
-            <LanguageSwitcher />
+          {/* Các nút còn lại: bọc chung để cùng mờ đi khi đang gõ ô tìm kiếm */}
+          <div className={"flex items-center gap-1 sm:gap-2" + dimClass}>
+            {/* Màn < sm: đổi ngôn ngữ nằm trong menu, nhường chỗ cho nút tìm kiếm */}
+            <div className="hidden sm:block">
+              <LanguageSwitcher />
+            </div>
+
+            <button
+              type="button"
+              onClick={handleToggleSearch}
+              className={searchButtonClass}
+              aria-label={t("home.searchLabel")}
+              aria-expanded={searchOpen}
+              title={t("home.searchLabel")}
+            >
+              <SearchIcon className="h-5 w-5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="relative hidden h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 sm:flex"
+              aria-label={themeLabel}
+              title={themeLabel}
+            >
+              {themeIcon}
+            </button>
+
+            <Link
+              to="/favorites"
+              onClick={handleCloseMenu}
+              className={iconButtonClass}
+              aria-label={t("nav.favorites")}
+              title={t("nav.favorites")}
+            >
+              <HeartIcon className="h-5 w-5" />
+              {countBadge}
+            </Link>
+
+            {desktopAccount}
+
+            <button
+              type="button"
+              onClick={handleToggleMenu}
+              className={iconButtonClass + " lg:hidden"}
+              aria-label={t("nav.menu")}
+            >
+              {menuIcon}
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={handleToggleSearch}
-            className={searchButtonClass}
-            aria-label={t("home.searchLabel")}
-            aria-expanded={searchOpen}
-            title={t("home.searchLabel")}
-          >
-            <SearchIcon className="h-5 w-5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="relative hidden h-10 w-10 items-center justify-center rounded-full text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 sm:flex"
-            aria-label={themeLabel}
-            title={themeLabel}
-          >
-            {themeIcon}
-          </button>
-
-          <Link
-            to="/favorites"
-            onClick={handleCloseMenu}
-            className={iconButtonClass}
-            aria-label={t("nav.favorites")}
-            title={t("nav.favorites")}
-          >
-            <HeartIcon className="h-5 w-5" />
-            {countBadge}
-          </Link>
-
-          {desktopAccount}
-
-          <button
-            type="button"
-            onClick={handleToggleMenu}
-            className={iconButtonClass + " lg:hidden"}
-            aria-label={t("nav.menu")}
-          >
-            {menuIcon}
-          </button>
         </div>
       </div>
 
