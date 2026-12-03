@@ -240,3 +240,41 @@ export async function getRoomMap(req, res) {
 
   res.json({ pins: pins, total: total, unmapped: unmapped });
 }
+
+// Gom số phòng theo khu vực: [{ _id: "Quận 3", count: 5 }] → [{ area, count }], bỏ khu vực trống,
+// sắp theo tên (Quận 1, Quận 3, Quận 10... đúng thứ tự số, nhờ numeric)
+export function buildAreaList(groups) {
+  const areas = [];
+  for (const group of groups) {
+    if (typeof group._id === "string" && group._id.trim() !== "" && group.count > 0) {
+      areas.push({ area: group._id, count: group.count });
+    }
+  }
+  areas.sort((a, b) => a.area.localeCompare(b.area, "vi", { numeric: true }));
+  return areas;
+}
+
+// GET /api/rooms/areas
+// Các khu vực đang có phòng hiện trên web (còn trống / sắp trống) kèm số phòng.
+// Ô tìm kiếm dùng để chỉ gợi ý khu vực có phòng thật, không dẫn khách tới kết quả trống.
+// Chỉ đọc address.area của tòa (không có số nhà).
+export async function getRoomAreas(req, res) {
+  const groups = await Room.aggregate([
+    { $match: { status: { $in: ["available", "upcoming"] } } },
+    {
+      $lookup: {
+        from: "buildings",
+        localField: "building",
+        foreignField: "_id",
+        as: "b",
+        pipeline: [{ $project: { "address.area": 1 } }],
+      },
+    },
+    { $unwind: "$b" },
+    { $group: { _id: "$b.address.area", count: { $sum: 1 } } },
+  ]);
+
+  // Danh sách ít đổi: cho trình duyệt / CDN giữ 5 phút
+  res.set("Cache-Control", "public, max-age=300");
+  res.json({ areas: buildAreaList(groups) });
+}
