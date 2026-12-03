@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
@@ -12,6 +13,13 @@ import { DEFAULT_FILTERS, filtersFromSearchParams, filtersToSearchParams } from 
 import { FireIcon, SparklesIcon, ClockIcon } from "../components/Icons";
 
 const PAGE_SIZE = 8;
+
+function scrollToList() {
+  const section = document.getElementById("all-rooms");
+  if (section) {
+    section.scrollIntoView({ behavior: "smooth" });
+  }
+}
 
 const GRID_CLASS =
   "grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5";
@@ -34,12 +42,18 @@ export default function HomePage() {
     limit: PAGE_SIZE,
   });
 
-  function scrollToList() {
-    const section = document.getElementById("all-rooms");
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth" });
-    }
+  // Ô tìm nhanh (banner hoặc header, hooks/useQuickSearch.js) chuyển tới đây kèm state.scrollToList
+  // → cuộn xuống danh sách. Phụ thuộc location.key (mỗi lần chuyển trang 1 key mới) để tìm lại cũng cuộn.
+  const location = useLocation();
+  let shouldScroll = false;
+  if (location.state && location.state.scrollToList) {
+    shouldScroll = true;
   }
+  useEffect(() => {
+    if (shouldScroll) {
+      scrollToList();
+    }
+  }, [location.key, shouldScroll]);
 
   // Đổi bộ lọc thì về trang 1
   function handleFiltersChange(newFilters) {
@@ -51,18 +65,6 @@ export default function HomePage() {
     scrollToList();
   }
 
-  // Ô tìm nhanh: thay khu vực / loại phòng / giá bằng điều kiện mới, giữ cách sắp xếp
-  function handleQuickSearch(found) {
-    const newFilters = {
-      ...filters,
-      area: found.area,
-      layout: found.layout,
-      minPrice: found.minPrice,
-      maxPrice: found.maxPrice,
-    };
-    handleFiltersChange(newFilters);
-    scrollToList();
-  }
 
   // ===== Phần "Tất cả căn hộ" =====
   let listContent;
@@ -110,7 +112,7 @@ export default function HomePage() {
         <h1 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl lg:text-5xl">
           {t("home.heroTitle")}
         </h1>
-        <HeroSearch onApply={handleQuickSearch} />
+        <HeroSearch />
       </section>
 
       {/* Slider */}

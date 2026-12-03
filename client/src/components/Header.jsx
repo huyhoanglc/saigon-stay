@@ -13,7 +13,9 @@ import {
   CloseIcon,
   LogOutIcon,
   DashboardIcon,
+  SearchIcon,
 } from "./Icons";
+import HeaderSearch from "./HeaderSearch";
 import Avatar from "./Avatar";
 import UserMenu from "./UserMenu";
 import ConfirmDialog from "./ConfirmDialog";
@@ -29,6 +31,8 @@ export default function Header() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  // Thanh tìm kiếm thả xuống dưới header (màn hẹp hơn 1760px, nơi không đủ chỗ đặt ô cố định bên phải)
+  const [searchOpen, setSearchOpen] = useState(false);
   const { askConfirm, dialogProps } = useConfirm();
 
   // Dùng chung cho menu dropdown (máy tính) và menu hamburger (điện thoại)
@@ -55,6 +59,23 @@ export default function Header() {
 
   function handleToggleMenu() {
     setMenuOpen(!menuOpen);
+    setSearchOpen(false);
+  }
+
+  function handleToggleSearch() {
+    setSearchOpen(!searchOpen);
+    setMenuOpen(false);
+  }
+
+  function handleCloseSearch() {
+    setSearchOpen(false);
+  }
+
+  // Nhấn Esc trong thanh tìm kiếm thả xuống thì đóng lại
+  function handleSearchKeyDown(event) {
+    if (event.key === "Escape") {
+      setSearchOpen(false);
+    }
   }
 
   function handleCloseMenu() {
@@ -232,9 +253,31 @@ export default function Header() {
           ))}
         </nav>
 
+        <div className="mt-3 flex items-center justify-between border-t border-slate-200 pt-3 dark:border-slate-800 sm:hidden">
+          <span className="px-4 text-sm font-medium text-slate-700 dark:text-slate-200">{t("language.label")}</span>
+          <LanguageSwitcher />
+        </div>
+
         {mobileAccount}
       </div>
     );
+  }
+
+  let searchRow = null;
+  if (searchOpen) {
+    searchRow = (
+      <div
+        onKeyDown={handleSearchKeyDown}
+        className="border-t border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6 min-[1760px]:hidden"
+      >
+        <HeaderSearch autoFocus={true} onDone={handleCloseSearch} />
+      </div>
+    );
+  }
+
+  let searchButtonClass = iconButtonClass + " min-[1760px]:hidden";
+  if (searchOpen) {
+    searchButtonClass = searchButtonClass + " bg-slate-100 dark:bg-slate-800";
   }
 
   return (
@@ -270,7 +313,27 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0 lg:justify-self-end">
-          <LanguageSwitcher />
+          {/* Màn rất rộng (≥ 1760px): ô tìm kiếm luôn hiện ở đầu nhóm nút bên phải.
+              Hẹp hơn thì nhóm bên phải không đủ chỗ (sẽ lấn menu giữa) nên dùng nút kính lúp */}
+          <div className="mr-2 hidden w-56 min-[1760px]:block">
+            <HeaderSearch />
+          </div>
+
+          {/* Màn < sm: đổi ngôn ngữ nằm trong menu, nhường chỗ cho nút tìm kiếm */}
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleSearch}
+            className={searchButtonClass}
+            aria-label={t("home.searchLabel")}
+            aria-expanded={searchOpen}
+            title={t("home.searchLabel")}
+          >
+            <SearchIcon className="h-5 w-5" />
+          </button>
 
           <button
             type="button"
@@ -306,6 +369,7 @@ export default function Header() {
         </div>
       </div>
 
+      {searchRow}
       {mobileMenu}
       <ConfirmDialog {...dialogProps} />
     </header>

@@ -1,51 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SearchIcon } from "./Icons";
-import { parseSearchText } from "../utils/searchParser";
-import { parseSearchWithAi } from "../api/client";
+import { useQuickSearch } from "../hooks/useQuickSearch";
 
-// Ô tìm nhanh trên banner trang chủ: khách gõ câu tự nhiên, web tự điền bộ lọc.
-// 1. Đọc bằng quy tắc ngay trên trình duyệt (utils/searchParser.js): nhanh, miễn phí.
-// 2. Không đọc được gì thì nhờ AI ở server (POST /api/search/parse).
-// 3. AI cũng không được (chưa cấu hình, hết hạn mức, lỗi mạng) thì gợi ý cách gõ, không báo lỗi kỹ thuật.
-//   onApply(filters): filters = { area, layout, minPrice, maxPrice }
-export default function HeroSearch({ onApply }) {
+// Ô tìm nhanh trên banner trang chủ (bản lớn, có gợi ý bấm thử).
+// Cách tìm dùng chung với thanh tìm kiếm trên header: xem hooks/useQuickSearch.js
+export default function HeroSearch() {
   const { t } = useTranslation();
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [hint, setHint] = useState("");
-
-  async function search(value) {
-    const query = value.trim();
-    if (query === "" || busy) {
-      return;
-    }
-    setHint("");
-
-    const parsed = parseSearchText(query);
-    if (parsed.found) {
-      onApply(parsed.filters);
-      return;
-    }
-
-    setBusy(true);
-    try {
-      const result = await parseSearchWithAi(query);
-      const filters = result.filters;
-      let hasFilter = false;
-      if (filters.area || filters.layout || filters.minPrice || filters.maxPrice) {
-        hasFilter = true;
-      }
-      if (hasFilter) {
-        onApply(filters);
-      } else {
-        setHint(t("home.searchNotUnderstood"));
-      }
-    } catch {
-      setHint(t("home.searchNotUnderstood"));
-    }
-    setBusy(false);
-  }
+  const { search, busy, hint } = useQuickSearch();
 
   function handleSubmit(event) {
     event.preventDefault();
