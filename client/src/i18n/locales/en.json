@@ -34,7 +34,18 @@
     "hot": "Hot apartments",
     "newOpening": "Newly opened",
     "latest": "Recently updated",
-    "all": "All apartments"
+    "all": "All apartments",
+    "searchLabel": "Quick apartment search",
+    "searchPlaceholder": "e.g. studio district 3 under 8 million",
+    "searchButton": "Search",
+    "searchThinking": "Searching...",
+    "searchTry": "Try:",
+    "searchExamples": [
+      "Studio District 1",
+      "1BR under 8 million",
+      "2BR District 10 10-15m"
+    ],
+    "searchNotUnderstood": "We couldn't understand that. Try an area, layout or price, e.g. \"1br district 3 under 9 million\", or use the filters below."
   },
   "errors": {
     "INVALID_ID": "Invalid ID",
@@ -121,7 +132,10 @@
     "SHAPE_NOT_FOUND": "This area has no outline yet",
     "SHAPE_KIND_INVALID": "Invalid area type",
     "TOO_MANY_AREAS": "Too many areas selected",
-    "RATE_LIMITED": "Too many requests. Please try again in a moment."
+    "RATE_LIMITED": "Too many requests. Please try again in a moment.",
+    "SEARCH_TEXT_INVALID": "Invalid search text (max 200 characters).",
+    "AI_NOT_CONFIGURED": "Smart search is not enabled.",
+    "AI_UNAVAILABLE": "Smart search is taking a break, please use the filters."
   },
   "filters": {
     "area": "Area",
@@ -438,7 +452,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: November 30, 2026",
+    "updated": "Last updated: 03/12/2026",
     "intro": "SaiGon Stay is a serviced apartment rental website in Ho Chi Minh City. This page explains what information we collect, how we use it, and what rights you have over it.",
     "sections": {
       "collect": {
@@ -463,7 +477,8 @@
         "items": [
           "We do not sell or rent your personal information.",
           "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail (email).",
-          "Consultation requests are only seen by SaiGon Stay staff in order to contact you."
+          "Consultation requests are only seen by SaiGon Stay staff in order to contact you.",
+          "If the website cannot understand what you type into the quick search box on the home page, that text is sent to Google Gemini (an AI service) to turn it into filters. Google may use this content to improve its services, so do not type personal information into the search box."
         ]
       },
       "storage": {

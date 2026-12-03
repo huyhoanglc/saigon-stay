@@ -34,7 +34,18 @@
     "hot": "Căn hộ Hot",
     "newOpening": "Căn hộ mới khai trương",
     "latest": "Mới cập nhật",
-    "all": "Tất cả căn hộ"
+    "all": "Tất cả căn hộ",
+    "searchLabel": "Tìm nhanh căn hộ",
+    "searchPlaceholder": "VD: studio quận 3 dưới 8 triệu",
+    "searchButton": "Tìm",
+    "searchThinking": "Đang tìm...",
+    "searchTry": "Thử:",
+    "searchExamples": [
+      "Studio Quận 1",
+      "1PN dưới 8 triệu",
+      "2PN Quận 10 từ 10-15tr"
+    ],
+    "searchNotUnderstood": "Chưa hiểu yêu cầu. Thử ghi khu vực, loại phòng hoặc giá, VD: \"1pn quận 3 dưới 9 triệu\", hoặc dùng bộ lọc bên dưới."
   },
   "errors": {
     "INVALID_ID": "ID không hợp lệ",
@@ -121,7 +132,10 @@
     "SHAPE_NOT_FOUND": "Chưa có hình dạng khu vực này",
     "SHAPE_KIND_INVALID": "Loại khu vực không hợp lệ",
     "TOO_MANY_AREAS": "Chọn quá nhiều khu vực",
-    "RATE_LIMITED": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút."
+    "RATE_LIMITED": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
+    "SEARCH_TEXT_INVALID": "Nội dung tìm kiếm không hợp lệ (tối đa 200 ký tự).",
+    "AI_NOT_CONFIGURED": "Tìm kiếm thông minh chưa được bật.",
+    "AI_UNAVAILABLE": "Tìm kiếm thông minh đang tạm nghỉ, vui lòng dùng bộ lọc."
   },
   "filters": {
     "area": "Khu vực",
@@ -433,7 +447,7 @@
   },
   "privacy": {
     "title": "Chính sách bảo mật",
-    "updated": "Cập nhật lần cuối: 30/11/2026",
+    "updated": "Cập nhật lần cuối: 03/12/2026",
     "intro": "SaiGon Stay là website cho thuê căn hộ dịch vụ tại TP. Hồ Chí Minh. Trang này giải thích chúng tôi thu thập những thông tin nào, dùng vào việc gì và bạn có những quyền gì với thông tin của mình.",
     "sections": {
       "collect": {
@@ -458,7 +472,8 @@
         "items": [
           "Chúng tôi không bán hay cho thuê thông tin cá nhân của bạn.",
           "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail (gửi email).",
-          "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn."
+          "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn.",
+          "Câu bạn gõ vào ô tìm nhanh ở trang chủ, nếu web không tự hiểu được, sẽ được gửi tới Google Gemini (dịch vụ AI) để chuyển thành bộ lọc. Google có thể dùng nội dung này để cải thiện dịch vụ, vì vậy đừng nhập thông tin cá nhân vào ô tìm kiếm."
         ]
       },
       "storage": {

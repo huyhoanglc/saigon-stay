@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
@@ -7,16 +7,9 @@ import RoomFilters from "../components/RoomFilters";
 import RoomCard from "../components/RoomCard";
 import RoomCardSkeleton from "../components/RoomCardSkeleton";
 import Pagination from "../components/Pagination";
+import HeroSearch from "../components/HeroSearch";
+import { DEFAULT_FILTERS, filtersFromSearchParams, filtersToSearchParams } from "../utils/homeFilters";
 import { FireIcon, SparklesIcon, ClockIcon } from "../components/Icons";
-
-const DEFAULT_FILTERS = {
-  city: "hcm",
-  area: "",
-  layout: "",
-  minPrice: "",
-  maxPrice: "",
-  sort: "newest",
-};
 
 const PAGE_SIZE = 8;
 
@@ -25,8 +18,11 @@ const GRID_CLASS =
 
 export default function HomePage() {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
-  const [page, setPage] = useState(1);
+  // Bộ lọc và số trang nằm trên URL (utils/homeFilters.js): gửi link được, bấm Back không mất bộ lọc
+  const [searchParams, setSearchParams] = useSearchParams();
+  const current = filtersFromSearchParams(searchParams);
+  const filters = current.filters;
+  const page = current.page;
 
   const { rooms, total, totalPages, loading, error } = useRooms({
     area: filters.area,
@@ -38,18 +34,34 @@ export default function HomePage() {
     limit: PAGE_SIZE,
   });
 
-  function handleFiltersChange(newFilters) {
-    setFilters(newFilters);
-    setPage(1);
-  }
-
-  function handlePageChange(newPage) {
-    setPage(newPage);
-
+  function scrollToList() {
     const section = document.getElementById("all-rooms");
     if (section) {
       section.scrollIntoView({ behavior: "smooth" });
     }
+  }
+
+  // Đổi bộ lọc thì về trang 1
+  function handleFiltersChange(newFilters) {
+    setSearchParams(filtersToSearchParams(newFilters, 1));
+  }
+
+  function handlePageChange(newPage) {
+    setSearchParams(filtersToSearchParams(filters, newPage));
+    scrollToList();
+  }
+
+  // Ô tìm nhanh: thay khu vực / loại phòng / giá bằng điều kiện mới, giữ cách sắp xếp
+  function handleQuickSearch(found) {
+    const newFilters = {
+      ...filters,
+      area: found.area,
+      layout: found.layout,
+      minPrice: found.minPrice,
+      maxPrice: found.maxPrice,
+    };
+    handleFiltersChange(newFilters);
+    scrollToList();
   }
 
   // ===== Phần "Tất cả căn hộ" =====
@@ -98,6 +110,7 @@ export default function HomePage() {
         <h1 className="mt-2 max-w-2xl text-3xl font-bold sm:text-4xl lg:text-5xl">
           {t("home.heroTitle")}
         </h1>
+        <HeroSearch onApply={handleQuickSearch} />
       </section>
 
       {/* Slider */}

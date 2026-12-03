@@ -83,6 +83,13 @@ export async function getRooms(params) {
   return response.data;
 }
 
+// Ô tìm nhanh: nhờ AI ở server đọc câu mà quy tắc trên trình duyệt không hiểu.
+// Trả { filters: { area, layout, minPrice, maxPrice } }
+export async function parseSearchWithAi(text) {
+  const response = await api.post("/search/parse", { text: text });
+  return response.data;
+}
+
 // Ghim bản đồ: phòng gom theo đường + phường (không có tọa độ thật của tòa nhà)
 export async function getRoomMap(params) {
   const response = await api.get("/rooms/map", { params: params });
