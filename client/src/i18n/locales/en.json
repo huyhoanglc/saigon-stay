@@ -490,6 +490,71 @@
     "link": "Privacy Policy",
     "agree": "By continuing, you agree to our"
   },
+  "about": {
+    "title": "About SaiGon Stay",
+    "intro": "SaiGon Stay is a website for renting fully furnished serviced apartments in Ho Chi Minh City, with the motto \"Feel at home anywhere\". We help you find an apartment you can move into right away, without asking around building by building.",
+    "sections": {
+      "offer": {
+        "title": "1. What SaiGon Stay offers",
+        "items": [
+          "Serviced apartments: studios, duplexes, 1-bedroom and 2-bedroom units, most of them furnished and ready to move in.",
+          "Apartments in central and nearby areas of Ho Chi Minh City such as District 1, District 3, District 10, Binh Thanh, Phu Nhuan, Tan Binh and Thu Duc.",
+          "Each listing shows the rent, deposit, minimum lease, service fees (electricity, water, wifi, trash, parking...) and building amenities such as elevator, security and fire safety."
+        ]
+      },
+      "how": {
+        "title": "2. How renting works",
+        "items": [
+          "Find apartments on the home page or on the map, filtered by area, layout and price range.",
+          "Save the ones you like to \"Favorites\" to compare later.",
+          "Send an inquiry right on the apartment page with just your name and phone number. SaiGon Stay staff will call you back, share the exact address and book a viewing.",
+          "View the apartment, agree on the contract and move in. Advice and viewings are completely free."
+        ]
+      },
+      "address": {
+        "title": "3. Why house numbers are not shown",
+        "items": [
+          "To protect owners and current tenants, the website only shows the street, ward and area. Map pins mark the street, not the exact address of the apartment.",
+          "The exact address is shared with you when our staff contact you."
+        ]
+      }
+    }
+  },
+  "contact": {
+    "title": "Contact SaiGon Stay",
+    "intro": "The fastest way to get help is to send an inquiry on the page of the apartment you like. SaiGon Stay staff will call you back on the phone number you leave.",
+    "sections": {
+      "inquiry": {
+        "title": "1. Apartment inquiries",
+        "items": [
+          "Open the apartment page, fill in your name, phone number and a note (when you can take calls, when you want to move in...), then send it.",
+          "If a staff member referred you, enter their staff code so they can keep helping you.",
+          "You do not need an account to send an inquiry."
+        ]
+      },
+      "account": {
+        "title": "2. Account and personal data",
+        "items": [
+          "Questions about your account, signing in or personal data: reply to any email SaiGon Stay has sent you.",
+          "To delete your account, follow the guide on the Delete account page (/delete-account). How we use your information is explained in the Privacy policy (/privacy)."
+        ]
+      },
+      "area": {
+        "title": "3. Where we operate",
+        "items": [
+          "SaiGon Stay operates in Ho Chi Minh City, Vietnam.",
+          "The website is available in Vietnamese and English; switch the language at the top right."
+        ]
+      }
+    }
+  },
+  "footer": {
+    "about": "About",
+    "contact": "Contact",
+    "privacy": "Privacy policy",
+    "links": "About SaiGon Stay",
+    "copyright": "© {{year}} SaiGon Stay"
+  },
   "deleteAccount": {
     "title": "Delete your SaiGon Stay account",
     "intro": "You can delete your SaiGon Stay account yourself at any time, on the website or in the app.",

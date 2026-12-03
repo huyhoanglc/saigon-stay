@@ -3,6 +3,7 @@ import { Routes, Route, Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import Header from "./components/Header";
 import FloatingButtons from "./components/FloatingButtons";
+import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import HomePage from "./pages/HomePage";
 import RoomDetailPage from "./pages/RoomDetailPage";
@@ -16,6 +17,8 @@ import ProfilePage from "./pages/ProfilePage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PrivacyPage from "./pages/PrivacyPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
 import DeleteAccountPage from "./pages/DeleteAccountPage";
 import { ADMIN_SITE_URL } from "./utils/sites";
 
@@ -81,12 +84,15 @@ export default function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/admin/*" element={<AdminRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
+      <Footer />
       <FloatingButtons />
     </div>
   );

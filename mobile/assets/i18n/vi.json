@@ -485,6 +485,71 @@
     "link": "Chính sách bảo mật",
     "agree": "Khi tiếp tục, bạn đồng ý với"
   },
+  "about": {
+    "title": "Giới thiệu SaiGon Stay",
+    "intro": "SaiGon Stay là website giới thiệu và cho thuê căn hộ dịch vụ đầy đủ nội thất tại TP. Hồ Chí Minh, với khẩu hiệu \"Ở đâu cũng như nhà\". Chúng tôi giúp bạn tìm một căn hộ phù hợp để dọn vào ở ngay, không phải tự đi hỏi từng tòa nhà.",
+    "sections": {
+      "offer": {
+        "title": "1. SaiGon Stay có gì",
+        "items": [
+          "Căn hộ dịch vụ dạng studio, duplex, 1 phòng ngủ và 2 phòng ngủ, phần lớn đã có sẵn nội thất để dọn vào ở ngay.",
+          "Căn hộ ở các khu vực trung tâm và lân cận TP. Hồ Chí Minh như Quận 1, Quận 3, Quận 10, Bình Thạnh, Phú Nhuận, Tân Bình và Thủ Đức.",
+          "Mỗi căn ghi rõ giá thuê, tiền cọc, thời hạn hợp đồng, các khoản phí dịch vụ (điện, nước, wifi, rác, gửi xe...) và tiện ích của tòa nhà như thang máy, bảo vệ, phòng cháy chữa cháy."
+        ]
+      },
+      "how": {
+        "title": "2. Cách thuê căn hộ",
+        "items": [
+          "Tìm căn hộ ở trang chủ hoặc trên bản đồ, lọc theo khu vực, loại phòng và khoảng giá.",
+          "Lưu những căn bạn thích vào mục \"Đang quan tâm\" để so sánh sau.",
+          "Gửi yêu cầu tư vấn ngay trên trang căn hộ, chỉ cần họ tên và số điện thoại. Nhân viên SaiGon Stay sẽ gọi lại, gửi địa chỉ cụ thể và hẹn lịch xem phòng.",
+          "Xem phòng, thống nhất hợp đồng rồi dọn vào ở. Tư vấn và dẫn xem phòng hoàn toàn miễn phí."
+        ]
+      },
+      "address": {
+        "title": "3. Vì sao website không hiện số nhà",
+        "items": [
+          "Để bảo vệ chủ nhà và người đang ở, website chỉ hiện tên đường, phường và khu vực. Ghim trên bản đồ là vị trí tuyến đường, không phải địa chỉ chính xác của căn hộ.",
+          "Địa chỉ cụ thể được gửi cho bạn khi nhân viên liên hệ tư vấn."
+        ]
+      }
+    }
+  },
+  "contact": {
+    "title": "Liên hệ SaiGon Stay",
+    "intro": "Cách nhanh nhất để được tư vấn là gửi yêu cầu ngay trên trang căn hộ bạn quan tâm. Nhân viên SaiGon Stay sẽ liên hệ lại qua số điện thoại bạn để lại.",
+    "sections": {
+      "inquiry": {
+        "title": "1. Tư vấn thuê căn hộ",
+        "items": [
+          "Mở trang chi tiết căn hộ, điền họ tên, số điện thoại và ghi chú (giờ có thể nghe máy, ngày muốn dọn vào...), rồi bấm gửi.",
+          "Nếu đã được một nhân viên giới thiệu, hãy điền mã nhân viên để người đó tiếp tục hỗ trợ bạn.",
+          "Bạn không cần tạo tài khoản để gửi yêu cầu tư vấn."
+        ]
+      },
+      "account": {
+        "title": "2. Tài khoản và dữ liệu cá nhân",
+        "items": [
+          "Câu hỏi về tài khoản, đăng nhập hoặc dữ liệu cá nhân: hãy trả lời bất kỳ email nào SaiGon Stay đã gửi cho bạn.",
+          "Muốn xoá tài khoản: làm theo hướng dẫn ở trang Xoá tài khoản (/delete-account). Cách chúng tôi dùng thông tin của bạn được ghi ở trang Chính sách bảo mật (/privacy)."
+        ]
+      },
+      "area": {
+        "title": "3. Khu vực hoạt động",
+        "items": [
+          "SaiGon Stay hoạt động tại TP. Hồ Chí Minh, Việt Nam.",
+          "Website có tiếng Việt và tiếng Anh, đổi ngôn ngữ ở góc trên bên phải."
+        ]
+      }
+    }
+  },
+  "footer": {
+    "about": "Giới thiệu",
+    "contact": "Liên hệ",
+    "privacy": "Chính sách bảo mật",
+    "links": "Thông tin về SaiGon Stay",
+    "copyright": "© {{year}} SaiGon Stay"
+  },
   "deleteAccount": {
     "title": "Xoá tài khoản SaiGon Stay",
     "intro": "Bạn có thể tự xoá tài khoản SaiGon Stay bất cứ lúc nào, trên website hoặc trong ứng dụng.",
