@@ -63,7 +63,7 @@ for (const app of [
 // Vercel mặc định trả "Access-Control-Allow-Origin: *" cho mọi file tĩnh (ZAP báo mức Medium).
 // Trang HTML, robots.txt, sitemap: chỉ cho chính domain (crawler đọc từ server, không cần CORS).
 // File cho AI agent / công cụ API đọc (openapi.json, api-catalog, llms.txt) vẫn để * cho trang ở domain
-// khác đọc được (đã đánh dấu chấp nhận trong .zap/rules.tsv). /api do server (CORS riêng) quyết định.
+// khác đọc được. /api do server (CORS riêng) quyết định.
 function findCorsRule(path) {
   const config = JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"));
   for (const rule of config.headers) {
