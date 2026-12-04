@@ -8,3 +8,6 @@ CLAUDE.md
 *.xlsx
 *.xls
 *.csv
+
+# Cấu hình skill impeccable của Claude Code: chỉ dùng ở máy, không đưa lên GitHub
+.impeccable/
