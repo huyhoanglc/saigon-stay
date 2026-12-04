@@ -136,7 +136,8 @@
     "SEARCH_TEXT_INVALID": "Nội dung tìm kiếm không hợp lệ (tối đa 200 ký tự).",
     "AI_NOT_CONFIGURED": "Tìm kiếm thông minh chưa được bật.",
     "AI_UNAVAILABLE": "Tìm kiếm thông minh đang tạm nghỉ, vui lòng dùng bộ lọc.",
-    "CHAT_INVALID": "Nội dung trò chuyện không hợp lệ (mỗi câu tối đa 500 ký tự)."
+    "CHAT_INVALID": "Nội dung trò chuyện không hợp lệ (mỗi câu tối đa 500 ký tự).",
+    "AI_DISABLED": "AI đang được tắt."
   },
   "filters": {
     "area": "Khu vực",
@@ -691,6 +692,7 @@
     "noResults": "Hiện chưa có căn hộ khớp yêu cầu này. Bạn thử nới khu vực hoặc mức giá xem sao nhé.",
     "unavailable": "Trợ lý đang tạm nghỉ. Bạn có thể dùng ô tìm kiếm, bộ lọc hoặc gửi yêu cầu tư vấn trên trang căn hộ.",
     "limitReached": "Cuộc trò chuyện đã đủ 10 câu hỏi. Bấm nút làm mới ở trên để bắt đầu lại.",
-    "notice": "Trả lời bởi AI (Google Gemini), có thể chưa chính xác, hãy kiểm tra lại trước khi báo khách. Không dán số điện thoại hay thông tin cá nhân của khách."
+    "notice": "Trả lời bởi AI (Google Gemini), có thể chưa chính xác, hãy kiểm tra lại trước khi báo khách. Không dán số điện thoại hay thông tin cá nhân của khách.",
+    "disabled": "Trợ lý AI đang được admin tắt. Liên hệ admin nếu cần dùng."
   }
 }

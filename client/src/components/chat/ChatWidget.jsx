@@ -168,6 +168,8 @@ export default function ChatWidget() {
       const knownErrors = ["RATE_LIMITED", "CHAT_INVALID", "UNAUTHORIZED", "FORBIDDEN"];
       if (knownErrors.includes(message.error)) {
         errorText = t("errors." + message.error);
+      } else if (message.error === "AI_DISABLED") {
+        errorText = t("chat.disabled");
       }
       body = <p className="text-sm text-amber-700 dark:text-amber-400">{errorText}</p>;
     } else {

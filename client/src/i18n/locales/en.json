@@ -136,7 +136,8 @@
     "SEARCH_TEXT_INVALID": "Invalid search text (max 200 characters).",
     "AI_NOT_CONFIGURED": "Smart search is not enabled.",
     "AI_UNAVAILABLE": "Smart search is taking a break, please use the filters.",
-    "CHAT_INVALID": "Invalid chat message (max 500 characters per message)."
+    "CHAT_INVALID": "Invalid chat message (max 500 characters per message).",
+    "AI_DISABLED": "AI is turned off."
   },
   "filters": {
     "area": "Area",
@@ -696,6 +697,7 @@
     "noResults": "No apartments match this yet. Try a wider area or price range.",
     "unavailable": "The assistant is taking a break. You can use the search box, the filters or send an inquiry on an apartment page.",
     "limitReached": "This conversation has reached 10 questions. Use the reset button above to start again.",
-    "notice": "Answered by AI (Google Gemini) and may be inaccurate, double-check before telling clients. Do not paste client phone numbers or personal information."
+    "notice": "Answered by AI (Google Gemini) and may be inaccurate, double-check before telling clients. Do not paste client phone numbers or personal information.",
+    "disabled": "The AI assistant has been turned off by an admin. Contact an admin if you need it."
   }
 }
