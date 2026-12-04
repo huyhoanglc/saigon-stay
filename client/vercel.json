@@ -1,5 +1,8 @@
 {
   "trailingSlash": false,
+  "regions": [
+    "iad1"
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
