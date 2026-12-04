@@ -14,7 +14,7 @@ import { ORGANIZATION } from "./site.js";
 import { buildDocsBlocks } from "./docs.js";
 
 // Ngày sửa nội dung gần nhất, dùng cho <lastmod> trong sitemap. Sửa nội dung trang nào thì đổi ngày trang đó.
-const UPDATED = "2026-12-03";
+const UPDATED = "2026-12-04";
 
 // Bỏ số thứ tự ở đầu tiêu đề mục: "2. Cách thuê căn hộ" → "Cách thuê căn hộ"
 function stripNumber(title) {

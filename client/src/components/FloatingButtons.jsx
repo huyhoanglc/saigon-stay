@@ -2,10 +2,14 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../context/ThemeContext";
 import { ArrowUpIcon, SunIcon, MoonIcon } from "./Icons";
+import ChatWidget from "./chat/ChatWidget";
+import { useAuth } from "../hooks/useAuth";
+import { isStaff } from "../utils/roles";
 
 export default function FloatingButtons() {
   const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
@@ -67,6 +71,14 @@ export default function FloatingButtons() {
     );
   }
 
+  // Trợ lý AI chỉ dành cho nhân viên (sale / editor / admin): mở cho khách dễ bị spam làm cạn hạn mức AI.
+  // Server cũng chặn (routes/chat.routes.js), ẩn ở đây chỉ để khách không thấy nút.
+  // Nút nằm dưới cùng: gần ngón cái nhất trên điện thoại
+  let chatWidget = null;
+  if (user && isStaff(user.role)) {
+    chatWidget = <ChatWidget />;
+  }
+
   return (
     <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
       {backToTopButton}
@@ -79,6 +91,7 @@ export default function FloatingButtons() {
       >
         {themeIcon}
       </button>
+      {chatWidget}
     </div>
   );
 }

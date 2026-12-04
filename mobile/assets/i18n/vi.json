@@ -135,7 +135,8 @@
     "RATE_LIMITED": "Bạn thao tác quá nhanh, vui lòng thử lại sau ít phút.",
     "SEARCH_TEXT_INVALID": "Nội dung tìm kiếm không hợp lệ (tối đa 200 ký tự).",
     "AI_NOT_CONFIGURED": "Tìm kiếm thông minh chưa được bật.",
-    "AI_UNAVAILABLE": "Tìm kiếm thông minh đang tạm nghỉ, vui lòng dùng bộ lọc."
+    "AI_UNAVAILABLE": "Tìm kiếm thông minh đang tạm nghỉ, vui lòng dùng bộ lọc.",
+    "CHAT_INVALID": "Nội dung trò chuyện không hợp lệ (mỗi câu tối đa 500 ký tự)."
   },
   "filters": {
     "area": "Khu vực",
@@ -447,7 +448,7 @@
   },
   "privacy": {
     "title": "Chính sách bảo mật",
-    "updated": "Cập nhật lần cuối: 03/12/2026",
+    "updated": "Cập nhật lần cuối: 04/12/2026",
     "intro": "SaiGon Stay là website cho thuê căn hộ dịch vụ tại TP. Hồ Chí Minh. Trang này giải thích chúng tôi thu thập những thông tin nào, dùng vào việc gì và bạn có những quyền gì với thông tin của mình.",
     "sections": {
       "collect": {
@@ -473,7 +474,8 @@
           "Chúng tôi không bán hay cho thuê thông tin cá nhân của bạn.",
           "Thông tin được lưu và xử lý qua các dịch vụ kỹ thuật mà website sử dụng: MongoDB Atlas (cơ sở dữ liệu), Render và Vercel (máy chủ), Cloudinary (lưu ảnh), Google và Zalo (đăng nhập), Gmail (gửi email).",
           "Yêu cầu tư vấn chỉ được nhân viên SaiGon Stay xem để liên hệ lại với bạn.",
-          "Câu bạn gõ vào ô tìm nhanh ở trang chủ, nếu web không tự hiểu được, sẽ được gửi tới Google Gemini (dịch vụ AI) để chuyển thành bộ lọc. Google có thể dùng nội dung này để cải thiện dịch vụ, vì vậy đừng nhập thông tin cá nhân vào ô tìm kiếm."
+          "Câu bạn gõ vào ô tìm nhanh ở trang chủ, nếu web không tự hiểu được, sẽ được gửi tới Google Gemini (dịch vụ AI) để chuyển thành bộ lọc. Google có thể dùng nội dung này để cải thiện dịch vụ, vì vậy đừng nhập thông tin cá nhân vào ô tìm kiếm.",
+          "Nhân viên SaiGon Stay có dùng trợ lý AI nội bộ (Google Gemini) để tra cứu căn hộ. Trợ lý chỉ đọc thông tin căn hộ công khai; số điện thoại và email lỡ nhập vào sẽ được tự động che trước khi gửi, và lịch sử trò chuyện không được lưu trên máy chủ."
         ]
       },
       "storage": {
@@ -714,5 +716,28 @@
     "mapTitle": "Tìm phòng gần nơi bạn làm việc",
     "mapText": "Xem căn hộ theo tuyến đường và phường trên bản đồ TP. Hồ Chí Minh.",
     "mapCta": "Mở bản đồ"
+  },
+  "chat": {
+    "open": "Mở trợ lý AI",
+    "close": "Đóng trợ lý",
+    "title": "Trợ lý SaiGon Stay",
+    "subtitle": "Trợ lý AI cho nhân viên",
+    "reset": "Bắt đầu cuộc trò chuyện mới",
+    "welcome": "Chào bạn! Mình là trợ lý AI nội bộ. Mô tả nhu cầu của khách (khu vực, loại phòng, ngân sách) để mình lọc phòng, hoặc mở 1 căn hộ rồi hỏi về \"căn này\".",
+    "suggestions": [
+      "Studio Quận 3 dưới 8 triệu",
+      "1PN Quận 10 từ 7 đến 9 triệu",
+      "Khu vực nào đang nhiều phòng nhất?"
+    ],
+    "aboutThisRoom": "Đang mở 1 căn hộ: có thể hỏi trợ lý về \"căn này\".",
+    "typing": "Trợ lý đang trả lời...",
+    "placeholder": "Nhập câu hỏi...",
+    "send": "Gửi",
+    "seeAll_one": "Xem {{count}} căn hộ",
+    "seeAll_other": "Xem tất cả {{count}} căn hộ",
+    "noResults": "Hiện chưa có căn hộ khớp yêu cầu này. Bạn thử nới khu vực hoặc mức giá xem sao nhé.",
+    "unavailable": "Trợ lý đang tạm nghỉ. Bạn có thể dùng ô tìm kiếm, bộ lọc hoặc gửi yêu cầu tư vấn trên trang căn hộ.",
+    "limitReached": "Cuộc trò chuyện đã đủ 10 câu hỏi. Bấm nút làm mới ở trên để bắt đầu lại.",
+    "notice": "Trả lời bởi AI (Google Gemini), có thể chưa chính xác, hãy kiểm tra lại trước khi báo khách. Không dán số điện thoại hay thông tin cá nhân của khách."
   }
 }

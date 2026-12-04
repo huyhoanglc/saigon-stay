@@ -135,7 +135,8 @@
     "RATE_LIMITED": "Too many requests. Please try again in a moment.",
     "SEARCH_TEXT_INVALID": "Invalid search text (max 200 characters).",
     "AI_NOT_CONFIGURED": "Smart search is not enabled.",
-    "AI_UNAVAILABLE": "Smart search is taking a break, please use the filters."
+    "AI_UNAVAILABLE": "Smart search is taking a break, please use the filters.",
+    "CHAT_INVALID": "Invalid chat message (max 500 characters per message)."
   },
   "filters": {
     "area": "Area",
@@ -452,7 +453,7 @@
   },
   "privacy": {
     "title": "Privacy Policy",
-    "updated": "Last updated: 03/12/2026",
+    "updated": "Last updated: 04/12/2026",
     "intro": "SaiGon Stay is a serviced apartment rental website in Ho Chi Minh City. This page explains what information we collect, how we use it, and what rights you have over it.",
     "sections": {
       "collect": {
@@ -478,7 +479,8 @@
           "We do not sell or rent your personal information.",
           "Information is stored and processed by the technical services this website uses: MongoDB Atlas (database), Render and Vercel (hosting), Cloudinary (images), Google and Zalo (sign-in), Gmail (email).",
           "Consultation requests are only seen by SaiGon Stay staff in order to contact you.",
-          "If the website cannot understand what you type into the quick search box on the home page, that text is sent to Google Gemini (an AI service) to turn it into filters. Google may use this content to improve its services, so do not type personal information into the search box."
+          "If the website cannot understand what you type into the quick search box on the home page, that text is sent to Google Gemini (an AI service) to turn it into filters. Google may use this content to improve its services, so do not type personal information into the search box.",
+          "SaiGon Stay staff use an internal AI assistant (Google Gemini) to look up apartments. It only reads public apartment information; phone numbers and emails typed by mistake are masked automatically before sending, and chat history is not stored on our servers."
         ]
       },
       "storage": {
@@ -672,5 +674,28 @@
     "mapTitle": "Find a place near where you work",
     "mapText": "Browse apartments by street and ward on the Ho Chi Minh City map.",
     "mapCta": "Open the map"
+  },
+  "chat": {
+    "open": "Open AI assistant",
+    "close": "Close assistant",
+    "title": "SaiGon Stay Assistant",
+    "subtitle": "AI assistant for staff",
+    "reset": "Start a new conversation",
+    "welcome": "Hi! I'm the internal AI assistant. Describe what your client needs (area, layout, budget) and I'll filter apartments, or open an apartment and ask about \"this one\".",
+    "suggestions": [
+      "Studio in District 3 under 8 million",
+      "1BR in District 10, 7 to 9 million",
+      "Which area has the most apartments?"
+    ],
+    "aboutThisRoom": "An apartment is open: you can ask the assistant about \"this one\".",
+    "typing": "The assistant is replying...",
+    "placeholder": "Type your question...",
+    "send": "Send",
+    "seeAll_one": "See {{count}} apartment",
+    "seeAll_other": "See all {{count}} apartments",
+    "noResults": "No apartments match this yet. Try a wider area or price range.",
+    "unavailable": "The assistant is taking a break. You can use the search box, the filters or send an inquiry on an apartment page.",
+    "limitReached": "This conversation has reached 10 questions. Use the reset button above to start again.",
+    "notice": "Answered by AI (Google Gemini) and may be inaccurate, double-check before telling clients. Do not paste client phone numbers or personal information."
   }
 }

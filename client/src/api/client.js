@@ -83,6 +83,13 @@ export async function getRooms(params) {
   return response.data;
 }
 
+// Trợ lý AI: gửi lịch sử chat { messages: [{ role, text }], roomId, language }
+// Trả { intent, reply, filters, rooms: [{ id, title, layout, price, area, street, image }], total }
+export async function sendChatMessage(payload) {
+  const response = await api.post("/chat", payload);
+  return response.data;
+}
+
 // Khu vực đang có phòng kèm số phòng: { areas: [{ area, count }] } (gợi ý ở ô tìm nhanh)
 export async function getRoomAreas() {
   const response = await api.get("/rooms/areas");
