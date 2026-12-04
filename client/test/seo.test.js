@@ -119,8 +119,13 @@ test("index.html bị sửa mất chỗ cần thay thì báo lỗi lúc build", 
 });
 
 test("index.html ẩn nội dung dựng sẵn khi có JavaScript (giao diện không đổi)", () => {
-  assert.ok(TEMPLATE.includes("html.js #static-content { display: none; }"));
-  assert.ok(TEMPLATE.includes('document.documentElement.classList.add("js")'));
+  // CSS / script để ở public/ (CSP không cho code nhúng trong index.html)
+  assert.ok(TEMPLATE.includes('<link rel="stylesheet" href="/static-content.css" />'));
+  assert.ok(TEMPLATE.includes('<script src="/boot.js"></script>'));
+  const css = fs.readFileSync(new URL("../public/static-content.css", import.meta.url), "utf8");
+  const boot = fs.readFileSync(new URL("../public/boot.js", import.meta.url), "utf8");
+  assert.ok(css.includes("html.js #static-content { display: none; }"));
+  assert.ok(boot.includes('document.documentElement.classList.add("js")'));
 });
 
 // ---------- sitemap.xml ----------

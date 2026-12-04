@@ -7,18 +7,8 @@
     <!-- Trang quản trị: không cho Google lập chỉ mục -->
     <meta name="robots" content="noindex, nofollow" />
     <title>SaiGon Stay Admin</title>
-    <script>
-      // Đặt theme trước khi React chạy để không bị chớp trắng
-      (function () {
-        var theme = localStorage.getItem("theme");
-        var prefersDark = window.matchMedia(
-          "(prefers-color-scheme: dark)",
-        ).matches;
-        if (theme === "dark" || (!theme && prefersDark)) {
-          document.documentElement.classList.add("dark");
-        }
-      })();
-    </script>
+    <!-- Để ở file riêng (public/boot.js) vì Content-Security-Policy chỉ cho chạy script từ chính domain -->
+    <script src="/boot.js"></script>
   </head>
   <body>
     <div id="root"></div>
