@@ -79,3 +79,11 @@ test("vượt giới hạn: 429 + Retry-After + code RATE_LIMITED; IP khác khô
   assert.equal(again.passed, true);
   assert.equal(again.res.headers["RateLimit-Remaining"], "1");
 });
+
+test("keyOf: đếm theo khoá riêng (vd tài khoản) thay vì IP — 2 người chung 1 IP không chặn lẫn nhau", () => {
+  const limiter = createRateLimiter({ name: "chat", limit: 1, windowSeconds: 60, now: () => 0, keyOf: (req) => req.userId });
+  const sameIp = (userId) => ({ ...fakeReq("10.0.0.1"), userId: userId });
+  assert.equal(call(limiter, sameIp("a")).passed, true);
+  assert.equal(call(limiter, sameIp("b")).passed, true);
+  assert.equal(call(limiter, sameIp("a")).res.statusCode, 429);
+});

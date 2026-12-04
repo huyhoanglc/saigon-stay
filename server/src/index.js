@@ -10,6 +10,7 @@ import profileRoutes from "./routes/profile.routes.js";
 import geoRoutes from "./routes/geo.routes.js";
 import sitemapRoutes from "./routes/sitemap.routes.js";
 import searchRoutes from "./routes/search.routes.js";
+import chatRoutes from "./routes/chat.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
@@ -60,6 +61,8 @@ app.use("/api/geo", geoRoutes);
 app.use("/api/sitemap", sitemapRoutes);
 // Ô tìm nhanh ở trang chủ nhờ AI đọc câu (nội bộ của web, không nằm trong API v1 công khai)
 app.use("/api/search", searchRoutes);
+// Trợ lý AI trong khung chat (nội bộ của web, không nằm trong API v1 công khai)
+app.use("/api/chat", chatRoutes);
 
 // Không có route nào khớp
 app.use((req, res) => {

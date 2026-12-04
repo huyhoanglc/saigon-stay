@@ -28,7 +28,8 @@ export function getClientIp(req) {
 
 // limit: số request tối đa mỗi cửa sổ, windowSeconds: độ dài cửa sổ.
 // now: hàm trả thời gian hiện tại (ms), truyền vào để test không phải chờ thật.
-export function createRateLimiter({ name, limit, windowSeconds, now }) {
+// keyOf(req): đếm theo khoá nào (mặc định IP). Vd trợ lý AI đếm theo tài khoản: nhiều sale chung 1 IP văn phòng
+export function createRateLimiter({ name, limit, windowSeconds, now, keyOf }) {
   const windowMs = windowSeconds * 1000;
   let getNow = now;
   if (!getNow) {
@@ -55,11 +56,16 @@ export function createRateLimiter({ name, limit, windowSeconds, now }) {
     const current = getNow();
     cleanup(current);
 
-    const ip = getClientIp(req);
-    let entry = counters.get(ip);
+    let key;
+    if (keyOf) {
+      key = keyOf(req);
+    } else {
+      key = getClientIp(req);
+    }
+    let entry = counters.get(key);
     if (!entry || entry.resetAt <= current) {
       entry = { count: 0, resetAt: current + windowMs };
-      counters.set(ip, entry);
+      counters.set(key, entry);
     }
     entry.count = entry.count + 1;
 

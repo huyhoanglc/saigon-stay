@@ -9,14 +9,14 @@ const SORTS = {
   price_desc: { price: -1, _id: -1 },
 };
 
-const BUILDING_FIELDS =
+export const BUILDING_FIELDS =
   "name address.street address.ward address.area roadType hasElevator hasFireSafety petAllowed isNewOpening fees";
 
 // Trang chi tiết phòng cần nhiều thông tin tòa hơn danh sách, nhưng vẫn chỉ là thông tin công khai.
 // Ghi từng trường con của address (không ghi "address" để không lộ houseNumber).
 // Không trả "location": tọa độ GPS thật chỉ đúng tới từng căn nhà, lộ ra thì cũng như lộ số nhà.
 // Bản đồ công khai dùng tọa độ của tuyến đường (model Street), không dùng tọa độ tòa nhà.
-const DETAIL_BUILDING_FIELDS =
+export const DETAIL_BUILDING_FIELDS =
   "name address.street address.ward address.area roadType isDeadEnd floors hasElevator parking " +
   "hasSecurity hasFireSafety petAllowed cleaningPerWeek freeHours isNewOpening shortTermRental " +
   "foreignersAllowed fees description images";
@@ -31,7 +31,7 @@ function readQueryString(value) {
 
 // Dựng điều kiện lọc phòng từ query, dùng chung cho danh sách và bản đồ.
 // Query: area, layout, minPrice, maxPrice, hot, newOpening, building, exclude, street, ward
-async function buildRoomFilter(query) {
+export async function buildRoomFilter(query) {
   const filter = { status: { $in: ["available", "upcoming"] } };
 
   const layout = readQueryString(query.layout);
@@ -258,7 +258,8 @@ export function buildAreaList(groups) {
 // Các khu vực đang có phòng hiện trên web (còn trống / sắp trống) kèm số phòng.
 // Ô tìm kiếm dùng để chỉ gợi ý khu vực có phòng thật, không dẫn khách tới kết quả trống.
 // Chỉ đọc address.area của tòa (không có số nhà).
-export async function getRoomAreas(req, res) {
+// Đếm phòng đang hiện trên web theo khu vực → [{ area, count }]. Dùng chung cho API này và trợ lý AI
+export async function loadRoomAreas() {
   const groups = await Room.aggregate([
     { $match: { status: { $in: ["available", "upcoming"] } } },
     {
@@ -274,7 +275,12 @@ export async function getRoomAreas(req, res) {
     { $group: { _id: "$b.address.area", count: { $sum: 1 } } },
   ]);
 
+  return buildAreaList(groups);
+}
+
+export async function getRoomAreas(req, res) {
+  const areas = await loadRoomAreas();
   // Danh sách ít đổi: cho trình duyệt / CDN giữ 5 phút
   res.set("Cache-Control", "public, max-age=300");
-  res.json({ areas: buildAreaList(groups) });
+  res.json({ areas: areas });
 }
