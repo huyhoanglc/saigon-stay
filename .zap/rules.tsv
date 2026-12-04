@@ -1,0 +1,11 @@
+# Cấu hình cảnh báo cho ZAP baseline (.github/workflows/zap-scan.yml). Cột cách nhau bằng phím Tab.
+# OUTOFSCOPE: bỏ qua cảnh báo ở các URL khớp regex (cột 3). IGNORE: bỏ qua cảnh báo đó ở mọi URL.
+#
+# 10098 CORS "*": cố ý cho 3 file dành cho AI agent / công cụ API (trang ở domain khác cần đọc được).
+# Đều là dữ liệu công khai, không dùng cookie. Trang HTML đã chỉ cho chính domain (client/vercel.json).
+10098	OUTOFSCOPE	https://saigonstay\.huyhoanggia\.id\.vn/(openapi\.json|llms\.txt|\.well-known/api-catalog)$
+# 10027 "comment đáng ngờ": báo nhầm chữ user-agent trong code đã nén của thư viện (React Router).
+10027	OUTOFSCOPE	https://saigonstay\.huyhoanggia\.id\.vn/assets/.*\.js$
+# 90004 COEP: require-corp sẽ chặn ảnh Cloudinary, avatar Google, bản đồ OSM. Web không dùng
+# SharedArrayBuffer nên không cần cross-origin isolation.
+90004	IGNORE	(Cross-Origin-Embedder-Policy Header Missing or Invalid)

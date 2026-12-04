@@ -61,8 +61,9 @@ for (const app of [
 }
 
 // Vercel mặc định trả "Access-Control-Allow-Origin: *" cho mọi file tĩnh (ZAP báo mức Medium).
-// Trang HTML: chỉ cho chính domain. File cho máy / AI agent đọc (openapi.json, api-catalog, llms.txt,
-// robots.txt, sitemap) vẫn để * cho công cụ ở domain khác đọc được. /api do server (CORS riêng) quyết định.
+// Trang HTML, robots.txt, sitemap: chỉ cho chính domain (crawler đọc từ server, không cần CORS).
+// File cho AI agent / công cụ API đọc (openapi.json, api-catalog, llms.txt) vẫn để * cho trang ở domain
+// khác đọc được (đã đánh dấu chấp nhận trong .zap/rules.tsv). /api do server (CORS riêng) quyết định.
 function findCorsRule(path) {
   const config = JSON.parse(fs.readFileSync(new URL(path, import.meta.url), "utf8"));
   for (const rule of config.headers) {
@@ -78,10 +79,10 @@ function findCorsRule(path) {
 test("CORS: trang HTML chỉ cho chính domain, file cho máy đọc và /api không bị đụng tới", () => {
   const client = findCorsRule("../vercel.json");
   assert.equal(client.value, "https://saigonstay.huyhoanggia.id.vn");
-  for (const path of ["/", "/map", "/rooms/6b090d0cf97f156e302aec4b", "/prerender/app.html", "/assets/index.js"]) {
+  for (const path of ["/", "/map", "/rooms/6b090d0cf97f156e302aec4b", "/prerender/app.html", "/assets/index.js", "/robots.txt", "/sitemap.xml"]) {
     assert.ok(client.pattern.test(path), "thiếu " + path);
   }
-  for (const path of ["/api/rooms", "/openapi.json", "/.well-known/api-catalog", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-rooms.xml"]) {
+  for (const path of ["/api/rooms", "/openapi.json", "/.well-known/api-catalog", "/llms.txt"]) {
     assert.ok(!client.pattern.test(path), "không được áp lên " + path);
   }
 

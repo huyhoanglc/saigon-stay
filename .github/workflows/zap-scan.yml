@@ -29,6 +29,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # Lấy code về để ZAP đọc .zap/rules.tsv (các cảnh báo đã xem xét và chấp nhận, có ghi lý do)
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: ZAP baseline
         # Ghim theo commit (v0.15.0) thay vì tag: tag có thể bị đổi trỏ sang code khác
         uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
@@ -37,5 +43,6 @@ jobs:
           # Không tạo issue trên GitHub, chỉ để báo cáo trong Artifacts
           allow_issue_writing: false
           artifact_name: zap-report
+          rules_file_name: .zap/rules.tsv
           # -m 3: cho spider chạy tối đa 3 phút (mặc định 1 phút, web nhiều trang phòng trong sitemap)
           cmd_options: "-m 3"

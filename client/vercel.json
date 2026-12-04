@@ -108,7 +108,7 @@
       ]
     },
     {
-      "source": "/((?!api/|\\.well-known/|openapi\\.json|llms\\.txt|robots\\.txt|sitemap).*)",
+      "source": "/((?!api/|\\.well-known/|openapi\\.json|llms\\.txt).*)",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",
