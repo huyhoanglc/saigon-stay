@@ -8,7 +8,7 @@ import { getGeminiModel } from "./gemini.js";
 
 const ALERT_HOURS = 24;
 
-// Nội dung email theo loại sự cố. kind: "quota" | "auth". Trả { subject, html, text }
+// Nội dung email theo loại sự cố. kind: "quota" | "auth" | "location". Trả { subject, html, text }
 export function buildAiAlertEmail(kind, model, time) {
   const when = time.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -21,6 +21,13 @@ export function buildAiAlertEmail(kind, model, time) {
       "Ô tìm nhanh vẫn chạy bằng quy tắc, khách không thấy lỗi.",
       "Hạn mức miễn phí tính theo project Google Cloud (không theo key) và tự hồi lại lúc 0 giờ giờ Thái Bình Dương, khoảng 14-15 giờ chiều giờ Việt Nam. Tạo key mới trong cùng project không giúp gì.",
       "Nếu bị thường xuyên: bật credit Google Cloud của gói Google AI Pro cho project, và đặt cảnh báo ngân sách (budget alert). Không tạo thêm tài khoản / project để lách hạn mức (vi phạm điều khoản Gemini API).",
+    ];
+  } else if (kind === "location") {
+    subject = "[SaiGon Stay] Gemini không cho dùng từ nơi đặt server";
+    lines = [
+      "Lúc " + when + ", Gemini (model " + model + ") báo \"User location is not supported\": Google không cho gọi API từ khu vực của server (Render Singapore).",
+      "Ô tìm nhanh vẫn chạy bằng quy tắc, khách không thấy lỗi.",
+      "Cách sửa: gọi qua trạm trung chuyển trên Vercel (client/api/gemini-proxy.js, chạy ở Mỹ). Đặt cùng 1 chuỗi bí mật vào GEMINI_PROXY_SECRET trên cả Vercel (project web khách) và Render, rồi đặt GEMINI_PROXY_URL=https://saigonstay.huyhoanggia.id.vn/api/gemini-proxy trên Render.",
     ];
   } else {
     subject = "[SaiGon Stay] Key Gemini không dùng được";

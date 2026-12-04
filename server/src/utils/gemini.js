@@ -3,6 +3,9 @@
 // Biến môi trường:
 //   GEMINI_API_KEY  (bắt buộc để bật) key tạo ở Google AI Studio. Không có thì tính năng AI tự tắt.
 //   GEMINI_MODEL    (không bắt buộc) mặc định "gemini-3.5-flash-lite": rẻ, nhanh, có free tier.
+//   GEMINI_PROXY_URL + GEMINI_PROXY_SECRET (không bắt buộc) gọi Gemini qua trạm trung chuyển trên Vercel
+//                   (client/api/gemini-proxy.js, chạy ở Mỹ). Cần trên Render: Gemini từ chối request từ
+//                   Singapore ("User location is not supported"). Không đặt thì gọi thẳng Google (chạy ở máy VN).
 // Hạn mức free tính THEO PROJECT (không theo key), reset lúc 0 giờ giờ Thái Bình Dương (≈ 14-15 giờ VN).
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -12,7 +15,8 @@ const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 10000;
 
 export class GeminiError extends Error {
-  // kind: "quota" (hết hạn mức) | "auth" (key sai / bị thu hồi) | "other"
+  // kind: "quota" (hết hạn mức) | "auth" (key sai / bị thu hồi)
+  //     | "location" (Google không cho dùng từ nơi đặt server, cần proxy) | "other"
   constructor(kind, message, status) {
     super(message);
     this.kind = kind;
@@ -48,7 +52,25 @@ export function classifyGeminiStatus(status, detail) {
   if (status === 401 || status === 403 || text.includes("API_KEY_INVALID") || text.includes("API_KEY_EXPIRED")) {
     return "auth";
   }
+  // Gọi thẳng từ Render (Singapore) Google trả 400 + câu này (đã gặp thật 04/12/2026)
+  if (text.includes("User location is not supported")) {
+    return "location";
+  }
   return "other";
+}
+
+// Gọi thẳng Google, hay qua proxy trên Vercel (khi có GEMINI_PROXY_URL). Trả { url, headers }
+export function getGeminiTarget() {
+  const headers = {
+    "Content-Type": "application/json",
+    "x-goog-api-key": process.env.GEMINI_API_KEY,
+    "Api-Revision": API_REVISION,
+  };
+  if (process.env.GEMINI_PROXY_URL) {
+    headers["x-proxy-secret"] = process.env.GEMINI_PROXY_SECRET || "";
+    return { url: process.env.GEMINI_PROXY_URL, headers: headers };
+  }
+  return { url: ENDPOINT, headers: headers };
 }
 
 // Lấy chữ AI trả lời trong response của Interactions API:
@@ -79,15 +101,12 @@ export async function generateJson(prompt, schema) {
     throw new GeminiError("auth", "Chưa có GEMINI_API_KEY", 0);
   }
 
+  const target = getGeminiTarget();
   let response;
   try {
-    response = await fetch(ENDPOINT, {
+    response = await fetch(target.url, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": process.env.GEMINI_API_KEY,
-        "Api-Revision": API_REVISION,
-      },
+      headers: target.headers,
       body: JSON.stringify({
         model: getGeminiModel(),
         input: prompt,

@@ -143,3 +143,48 @@ test("email cảnh báo: hết hạn mức nói giờ reset, không khuyên lác
   assert.ok(auth.text.includes("GEMINI_API_KEY"));
   assert.ok(auth.html.startsWith("<p"));
 });
+
+test("nhận ra lỗi 'User location is not supported' (gọi thẳng từ Render Singapore)", () => {
+  assert.equal(
+    classifyGeminiStatus(400, '{"error":{"message":"User location is not supported for the API use.","code":"invalid_request"}}'),
+    "location",
+  );
+});
+
+test("có GEMINI_PROXY_URL thì gọi qua proxy kèm mật khẩu, không có thì gọi thẳng Google", async () => {
+  const { getGeminiTarget } = await import("../src/utils/gemini.js");
+  const oldUrl = process.env.GEMINI_PROXY_URL;
+  const oldSecret = process.env.GEMINI_PROXY_SECRET;
+  try {
+    process.env.GEMINI_API_KEY = "test-key";
+    delete process.env.GEMINI_PROXY_URL;
+    let target = getGeminiTarget();
+    assert.equal(target.url, "https://generativelanguage.googleapis.com/v1beta/interactions");
+    assert.equal(target.headers["x-proxy-secret"], undefined);
+
+    process.env.GEMINI_PROXY_URL = "https://example.com/api/gemini-proxy";
+    process.env.GEMINI_PROXY_SECRET = "bi-mat";
+    target = getGeminiTarget();
+    assert.equal(target.url, "https://example.com/api/gemini-proxy");
+    assert.equal(target.headers["x-proxy-secret"], "bi-mat");
+    assert.equal(target.headers["x-goog-api-key"], "test-key");
+  } finally {
+    if (oldUrl === undefined) {
+      delete process.env.GEMINI_PROXY_URL;
+    } else {
+      process.env.GEMINI_PROXY_URL = oldUrl;
+    }
+    if (oldSecret === undefined) {
+      delete process.env.GEMINI_PROXY_SECRET;
+    } else {
+      process.env.GEMINI_PROXY_SECRET = oldSecret;
+    }
+  }
+});
+
+test("email cảnh báo lỗi location hướng dẫn bật proxy", () => {
+  const email = buildAiAlertEmail("location", "gemini-3.5-flash-lite", new Date("2026-12-04T05:00:00Z"));
+  assert.ok(email.subject.includes("nơi đặt server"));
+  assert.ok(email.text.includes("GEMINI_PROXY_SECRET"));
+  assert.ok(email.text.includes("GEMINI_PROXY_URL"));
+});

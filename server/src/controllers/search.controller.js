@@ -66,7 +66,7 @@ export async function parseSearch(req, res) {
     raw = await generateJson(buildSearchPrompt(text, areas), buildSearchSchema(areas));
   } catch (err) {
     if (err instanceof GeminiError) {
-      if (err.kind === "quota" || err.kind === "auth") {
+      if (err.kind === "quota" || err.kind === "auth" || err.kind === "location") {
         // Không chờ gửi mail xong mới trả lời khách
         notifyAiProblem(err.kind);
       } else {
