@@ -42,6 +42,15 @@
           "value": "same-origin"
         }
       ]
+    },
+    {
+      "source": "/((?!api/).*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://admin.saigonstay.huyhoanggia.id.vn"
+        }
+      ]
     }
   ]
 }

@@ -108,6 +108,15 @@
       ]
     },
     {
+      "source": "/((?!api/|\\.well-known/|openapi\\.json|llms\\.txt|robots\\.txt|sitemap).*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "https://saigonstay.huyhoanggia.id.vn"
+        }
+      ]
+    },
+    {
       "source": "/((?!api/|assets/).*)",
       "headers": [
         {
