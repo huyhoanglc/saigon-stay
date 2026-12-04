@@ -123,7 +123,8 @@
     "AVAILABLE_FROM_PAST": "Ngày trống không được ở quá khứ, hãy chọn từ hôm nay trở đi.",
     "LAYOUT_REQUIRED_TO_PUBLISH": "Chọn dạng phòng (Studio, 1PN...) trước khi chuyển sang Còn trống hoặc Sắp trống để hiện lên web.",
     "STREET_NOT_FOUND": "Không tìm thấy tuyến đường",
-    "SOURCE_INVALID": "Trạng thái không hợp lệ"
+    "SOURCE_INVALID": "Trạng thái không hợp lệ",
+    "AI_SETTINGS_INVALID": "Cài đặt AI không hợp lệ."
   },
   "pagination": {
     "prev": "Trước",
@@ -289,7 +290,8 @@
       "inquiries": "Yêu cầu tư vấn",
       "users": "Người dùng",
       "import": "Nhập Excel",
-      "activity": "Nhật ký"
+      "activity": "Nhật ký",
+      "ai": "Quản lý AI"
     },
     "common": {
       "actions": "Thao tác",
@@ -681,7 +683,8 @@
         "user": "Người dùng",
         "inquiry": "Yêu cầu tư vấn",
         "import": "Nhập Excel",
-        "street": "Tuyến đường (bản đồ)"
+        "street": "Tuyến đường (bản đồ)",
+        "ai": "Cài đặt AI"
       },
       "actions": {
         "create": "Thêm",
@@ -744,7 +747,66 @@
         "fee_unit": "Đơn vị",
         "commission_sixMonths": "Hoa hồng HĐ 6 tháng",
         "commission_twelveMonths": "Hoa hồng HĐ 12 tháng",
-        "location": "Vị trí ghim"
+        "location": "Vị trí ghim",
+        "searchEnabled": "AI cho ô tìm kiếm",
+        "chatEnabled": "Trợ lý AI của nhân viên"
+      }
+    },
+    "ai": {
+      "title": "Quản lý AI",
+      "subtitle": "Google Gemini cho ô tìm kiếm và trợ lý nhân viên",
+      "status": {
+        "title": "Trạng thái",
+        "key": "Key Gemini (GEMINI_API_KEY)",
+        "keyHint": "Đặt trên Render. Thiếu thì AI tự tắt, ô tìm kiếm chạy bằng quy tắc.",
+        "model": "Model đang dùng",
+        "proxy": "Gọi qua proxy Vercel",
+        "proxyHint": "Bắt buộc trên Render (Gemini chặn khu vực Singapore): GEMINI_PROXY_URL + GEMINI_PROXY_SECRET.",
+        "alertEmail": "Email cảnh báo",
+        "alertEmailHint": "AI_ALERT_EMAIL + Gmail đã cấu hình: báo khi hết hạn mức / key hỏng / bị chặn khu vực."
+      },
+      "test": {
+        "button": "Thử kết nối",
+        "running": "Đang thử...",
+        "ok": "Kết nối tốt · {{ms}} ms · {{model}}",
+        "failed": "Kết nối lỗi:"
+      },
+      "kinds": {
+        "quota": "Hết hạn mức miễn phí",
+        "auth": "Key sai hoặc bị thu hồi",
+        "location": "Bị chặn theo khu vực (cần proxy)",
+        "other": "Lỗi khác (mạng, Google quá tải...)",
+        "not_configured": "Chưa đặt GEMINI_API_KEY"
+      },
+      "toggles": {
+        "title": "Bật / tắt",
+        "searchEnabled": "AI cho ô tìm kiếm",
+        "searchEnabledHint": "Tắt thì ô tìm kiếm vẫn chạy bằng quy tắc, chỉ không hiểu được câu \"khó\".",
+        "chatEnabled": "Trợ lý AI của nhân viên",
+        "chatEnabledHint": "Khung chat của sale / editor / admin ở web khách.",
+        "offTitle": "Tắt AI?",
+        "searchEnabledOffMessage": "Ô tìm kiếm sẽ chỉ hiểu câu theo quy tắc cho tới khi bật lại.",
+        "chatEnabledOffMessage": "Nhân viên sẽ không dùng được trợ lý AI cho tới khi bật lại.",
+        "turnOff": "Tắt"
+      },
+      "usage": {
+        "title": "Lượt gọi AI 7 ngày qua",
+        "search": "Ô tìm kiếm",
+        "chat": "Trợ lý",
+        "todaySearch": "Ô tìm kiếm hôm nay",
+        "todayChat": "Trợ lý hôm nay",
+        "todayErrors": "Lỗi hôm nay",
+        "avgTime": "Thời gian trả lời TB",
+        "errors_one": "{{count}} lỗi",
+        "errors_other": "{{count}} lỗi",
+        "note": "Chỉ đếm số lượt, không lưu nội dung câu hỏi. Dữ liệu tự xoá sau 90 ngày. Lượt \"Thử kết nối\" không tính."
+      },
+      "errors": {
+        "title": "Lỗi 7 ngày qua"
+      },
+      "alerts": {
+        "title": "Cảnh báo email gần nhất",
+        "none": "Chưa gửi cảnh báo nào."
       }
     }
   },

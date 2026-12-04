@@ -11,6 +11,7 @@ import {
   UsersIcon,
   UploadIcon,
   HistoryIcon,
+  SparklesIcon,
 } from "../components/Icons";
 import { useAuth } from "../hooks/useAuth";
 import { isFullAdmin } from "../utils/roles";
@@ -27,6 +28,7 @@ export default function AdminLayout() {
     { to: "/users", label: t("admin.nav.users"), icon: UsersIcon, end: false, adminOnly: true },
     { to: "/import", label: t("admin.nav.import"), icon: UploadIcon, end: false },
     { to: "/activity", label: t("admin.nav.activity"), icon: HistoryIcon, end: false, adminOnly: true },
+    { to: "/ai", label: t("admin.nav.ai"), icon: SparklesIcon, end: false, adminOnly: true },
   ];
 
   // Editor không thấy mục chỉ dành cho admin (Người dùng, Nhật ký)

@@ -13,6 +13,7 @@ import AdminUsersPage from "./pages/AdminUsersPage";
 import ProfilePage from "./pages/ProfilePage";
 import AdminImportPage from "./pages/AdminImportPage";
 import AdminActivityPage from "./pages/AdminActivityPage";
+import AdminAiPage from "./pages/AdminAiPage";
 
 function NotFound() {
   const { t } = useTranslation();
@@ -70,6 +71,14 @@ export default function App() {
             element={
               <RequireAdmin adminOnly>
                 <AdminActivityPage />
+              </RequireAdmin>
+            }
+          />
+          <Route
+            path="ai"
+            element={
+              <RequireAdmin adminOnly>
+                <AdminAiPage />
               </RequireAdmin>
             }
           />

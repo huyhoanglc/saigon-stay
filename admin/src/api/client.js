@@ -177,6 +177,26 @@ export async function uploadAvatar(file) {
 
 // ===== Admin =====
 
+// ===== Quản lý AI (chỉ admin) =====
+
+// { status, settings, usage, alerts }
+export async function getAdminAi() {
+  const response = await api.get("/admin/ai");
+  return response.data;
+}
+
+// Gọi Gemini 1 câu nhỏ để thử kết nối: { ok, ms, model, kind? }
+export async function testAdminAi() {
+  const response = await api.post("/admin/ai/test");
+  return response.data;
+}
+
+// patch: { searchEnabled?, chatEnabled? } → { settings }
+export async function updateAdminAiSettings(patch) {
+  const response = await api.patch("/admin/ai/settings", patch);
+  return response.data;
+}
+
 export async function getAdminStats() {
   const response = await api.get("/admin/stats");
   return response.data;

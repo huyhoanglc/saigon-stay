@@ -123,7 +123,8 @@
     "AVAILABLE_FROM_PAST": "The available-from date cannot be in the past. Pick today or later.",
     "LAYOUT_REQUIRED_TO_PUBLISH": "Choose a layout (Studio, 1BR...) before setting the room to Available or Upcoming so it shows on the website.",
     "STREET_NOT_FOUND": "Street not found",
-    "SOURCE_INVALID": "Invalid status"
+    "SOURCE_INVALID": "Invalid status",
+    "AI_SETTINGS_INVALID": "Invalid AI settings."
   },
   "pagination": {
     "prev": "Previous",
@@ -294,7 +295,8 @@
       "inquiries": "Inquiries",
       "users": "Users",
       "import": "Import Excel",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "ai": "AI"
     },
     "common": {
       "actions": "Actions",
@@ -692,7 +694,8 @@
         "user": "User",
         "inquiry": "Request",
         "import": "Excel import",
-        "street": "Street (map)"
+        "street": "Street (map)",
+        "ai": "AI settings"
       },
       "actions": {
         "create": "Added",
@@ -755,7 +758,66 @@
         "fee_unit": "Unit",
         "commission_sixMonths": "Commission, 6-month lease",
         "commission_twelveMonths": "Commission, 12-month lease",
-        "location": "Pin location"
+        "location": "Pin location",
+        "searchEnabled": "AI for the search box",
+        "chatEnabled": "Staff AI assistant"
+      }
+    },
+    "ai": {
+      "title": "AI management",
+      "subtitle": "Google Gemini for the search box and the staff assistant",
+      "status": {
+        "title": "Status",
+        "key": "Gemini key (GEMINI_API_KEY)",
+        "keyHint": "Set on Render. Without it AI turns off and search falls back to rules.",
+        "model": "Model in use",
+        "proxy": "Calls go through the Vercel proxy",
+        "proxyHint": "Required on Render (Gemini blocks the Singapore region): GEMINI_PROXY_URL + GEMINI_PROXY_SECRET.",
+        "alertEmail": "Alert email",
+        "alertEmailHint": "AI_ALERT_EMAIL + Gmail configured: notifies on quota, bad key or region block."
+      },
+      "test": {
+        "button": "Test connection",
+        "running": "Testing...",
+        "ok": "Connection OK · {{ms}} ms · {{model}}",
+        "failed": "Connection failed:"
+      },
+      "kinds": {
+        "quota": "Free quota used up",
+        "auth": "Key invalid or revoked",
+        "location": "Blocked by region (proxy needed)",
+        "other": "Other error (network, Google overloaded...)",
+        "not_configured": "GEMINI_API_KEY is not set"
+      },
+      "toggles": {
+        "title": "On / off",
+        "searchEnabled": "AI for the search box",
+        "searchEnabledHint": "When off, search still works with rules but won't understand \"hard\" phrases.",
+        "chatEnabled": "Staff AI assistant",
+        "chatEnabledHint": "The chat box for sale / editor / admin on the public site.",
+        "offTitle": "Turn AI off?",
+        "searchEnabledOffMessage": "The search box will only understand phrases by rules until you turn this back on.",
+        "chatEnabledOffMessage": "Staff won't be able to use the AI assistant until you turn this back on.",
+        "turnOff": "Turn off"
+      },
+      "usage": {
+        "title": "AI calls in the last 7 days",
+        "search": "Search box",
+        "chat": "Assistant",
+        "todaySearch": "Search box today",
+        "todayChat": "Assistant today",
+        "todayErrors": "Errors today",
+        "avgTime": "Avg response time",
+        "errors_one": "{{count}} error",
+        "errors_other": "{{count}} errors",
+        "note": "Counts only, question text is never stored. Data is deleted after 90 days. \"Test connection\" runs are not counted."
+      },
+      "errors": {
+        "title": "Errors in the last 7 days"
+      },
+      "alerts": {
+        "title": "Latest email alerts",
+        "none": "No alerts sent yet."
       }
     }
   },
