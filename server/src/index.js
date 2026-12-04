@@ -15,6 +15,7 @@ import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
 import { createRateLimiter } from "./utils/rateLimit.js";
+import { securityHeaders } from "./utils/securityHeaders.js";
 
 // Thiếu khoá ký JWT thì dừng luôn, tránh chạy với cấu hình sai
 if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
@@ -23,9 +24,12 @@ if (!process.env.JWT_ACCESS_SECRET || !process.env.JWT_REFRESH_SECRET) {
 }
 
 const app = express();
+// Không báo cho người ngoài biết server chạy Express (header X-Powered-By)
+app.disable("x-powered-by");
 const PORT = process.env.PORT || 5000;
 
 // credentials: true để trình duyệt được gửi cookie đăng nhập kèm request
+app.use(securityHeaders);
 app.use(cors({ origin: getAllowedOrigins(), credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
