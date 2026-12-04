@@ -757,13 +757,13 @@
       "subtitle": "Google Gemini cho ô tìm kiếm và trợ lý nhân viên",
       "status": {
         "title": "Trạng thái",
-        "key": "Key Gemini (GEMINI_API_KEY)",
-        "keyHint": "Đặt trên Render. Thiếu thì AI tự tắt, ô tìm kiếm chạy bằng quy tắc.",
+        "key": "Key Gemini",
+        "keyHint": "Thiếu thì AI tự tắt, ô tìm kiếm chạy bằng quy tắc.",
         "model": "Model đang dùng",
         "proxy": "Gọi qua proxy Vercel",
-        "proxyHint": "Bắt buộc trên Render (Gemini chặn khu vực Singapore): GEMINI_PROXY_URL + GEMINI_PROXY_SECRET.",
+        "proxyHint": "Bắt buộc khi chạy trên Render vì Gemini chặn khu vực Singapore.",
         "alertEmail": "Email cảnh báo",
-        "alertEmailHint": "AI_ALERT_EMAIL + Gmail đã cấu hình: báo khi hết hạn mức / key hỏng / bị chặn khu vực."
+        "alertEmailHint": "Báo qua email khi hết hạn mức, key hỏng hoặc bị chặn khu vực."
       },
       "test": {
         "button": "Thử kết nối",
@@ -776,7 +776,7 @@
         "auth": "Key sai hoặc bị thu hồi",
         "location": "Bị chặn theo khu vực (cần proxy)",
         "other": "Lỗi khác (mạng, Google quá tải...)",
-        "not_configured": "Chưa đặt GEMINI_API_KEY"
+        "not_configured": "Chưa có key Gemini"
       },
       "toggles": {
         "title": "Bật / tắt",

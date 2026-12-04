@@ -768,13 +768,13 @@
       "subtitle": "Google Gemini for the search box and the staff assistant",
       "status": {
         "title": "Status",
-        "key": "Gemini key (GEMINI_API_KEY)",
-        "keyHint": "Set on Render. Without it AI turns off and search falls back to rules.",
+        "key": "Gemini key",
+        "keyHint": "Without it AI turns off and search falls back to rules.",
         "model": "Model in use",
         "proxy": "Calls go through the Vercel proxy",
-        "proxyHint": "Required on Render (Gemini blocks the Singapore region): GEMINI_PROXY_URL + GEMINI_PROXY_SECRET.",
+        "proxyHint": "Required on Render because Gemini blocks the Singapore region.",
         "alertEmail": "Alert email",
-        "alertEmailHint": "AI_ALERT_EMAIL + Gmail configured: notifies on quota, bad key or region block."
+        "alertEmailHint": "Emails you when the quota runs out, the key breaks or the region is blocked."
       },
       "test": {
         "button": "Test connection",
@@ -787,7 +787,7 @@
         "auth": "Key invalid or revoked",
         "location": "Blocked by region (proxy needed)",
         "other": "Other error (network, Google overloaded...)",
-        "not_configured": "GEMINI_API_KEY is not set"
+        "not_configured": "No Gemini key set"
       },
       "toggles": {
         "title": "On / off",
