@@ -35,6 +35,7 @@ import {
 import { importRoHang } from "../controllers/admin.import.controller.js";
 import { listImages, listRoomImages, importImage } from "../controllers/admin.drive.controller.js";
 import { listActivity } from "../controllers/admin.activity.controller.js";
+import { getAiOverview, testAi, patchAiSettings } from "../controllers/admin.ai.controller.js";
 import {
   listStreets,
   updateStreetLocation,
@@ -78,6 +79,11 @@ router.post("/users", onlyAdmin, createStaff);
 router.patch("/users/:id", onlyAdmin, updateUser);
 router.post("/users/:id/password-email", onlyAdmin, sendUserPasswordEmail);
 router.delete("/users/:id", onlyAdmin, deleteUser);
+
+// Tab "Quản lý AI": trạng thái, thử kết nối, thống kê, công tắc bật / tắt (chỉ admin)
+router.get("/ai", onlyAdmin, getAiOverview);
+router.post("/ai/test", onlyAdmin, testAi);
+router.patch("/ai/settings", onlyAdmin, patchAiSettings);
 
 router.get("/activity", onlyAdmin, listActivity);
 

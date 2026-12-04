@@ -6,7 +6,9 @@ import {
   buildRoomFilter,
   loadRoomAreas,
 } from "./room.controller.js";
-import { GeminiError, generateJson, isGeminiConfigured } from "../utils/gemini.js";
+import { GeminiError, isGeminiConfigured } from "../utils/gemini.js";
+import { generateJsonWithUsage } from "../utils/aiUsage.js";
+import { getAiSettings } from "../utils/aiSettings.js";
 import { notifyAiProblem } from "../utils/aiAlert.js";
 import {
   MAX_ROOM_CARDS,
@@ -64,6 +66,12 @@ export async function chat(req, res) {
     return res.status(503).json({ code: "AI_NOT_CONFIGURED", message: "Chưa cấu hình GEMINI_API_KEY" });
   }
 
+  // Admin tắt trợ lý ở tab "Quản lý AI"
+  const settings = await getAiSettings();
+  if (!settings.chatEnabled) {
+    return res.status(503).json({ code: "AI_DISABLED", message: "Trợ lý AI đang tắt" });
+  }
+
   let language = "vi";
   if (body.language === "en") {
     language = "en";
@@ -78,7 +86,8 @@ export async function chat(req, res) {
 
   let raw;
   try {
-    raw = await generateJson(
+    raw = await generateJsonWithUsage(
+      "chat",
       buildChatPrompt(checked.messages, areaList, currentRoom, language),
       buildChatSchema(areas),
     );

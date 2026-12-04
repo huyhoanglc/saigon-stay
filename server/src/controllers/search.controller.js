@@ -1,5 +1,7 @@
 import Building from "../models/Building.js";
-import { GeminiError, generateJson, isGeminiConfigured } from "../utils/gemini.js";
+import { GeminiError, isGeminiConfigured } from "../utils/gemini.js";
+import { generateJsonWithUsage } from "../utils/aiUsage.js";
+import { getAiSettings } from "../utils/aiSettings.js";
 import { buildSearchPrompt, buildSearchSchema, sanitizeFilters } from "../utils/searchFilters.js";
 import { notifyAiProblem } from "../utils/aiAlert.js";
 
@@ -54,6 +56,12 @@ export async function parseSearch(req, res) {
     return res.status(503).json({ code: "AI_NOT_CONFIGURED", message: "Chưa cấu hình GEMINI_API_KEY" });
   }
 
+  // Admin tắt AI ô tìm kiếm ở tab "Quản lý AI" → web tự quay về tìm bằng quy tắc
+  const settings = await getAiSettings();
+  if (!settings.searchEnabled) {
+    return res.status(503).json({ code: "AI_DISABLED", message: "AI đang tắt" });
+  }
+
   const cacheKey = text.toLowerCase();
   if (answerCache.has(cacheKey)) {
     return res.json({ filters: answerCache.get(cacheKey) });
@@ -63,7 +71,7 @@ export async function parseSearch(req, res) {
 
   let raw;
   try {
-    raw = await generateJson(buildSearchPrompt(text, areas), buildSearchSchema(areas));
+    raw = await generateJsonWithUsage("search", buildSearchPrompt(text, areas), buildSearchSchema(areas));
   } catch (err) {
     if (err instanceof GeminiError) {
       if (err.kind === "quota" || err.kind === "auth" || err.kind === "location") {
