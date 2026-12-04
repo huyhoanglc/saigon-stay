@@ -13,6 +13,13 @@ const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions"
 const API_REVISION = "2026-05-20";
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const TIMEOUT_MS = 10000;
+const MAX_ATTEMPTS = 2;
+const RETRY_DELAY_MS = 700;
+
+// Lỗi tạm thời phía Google (500 lỗi nội bộ, 503 quá tải): đáng thử lại. 429 hết hạn mức thì không (thử lại vô ích)
+export function isRetryableStatus(status) {
+  return status === 500 || status === 503;
+}
 
 export class GeminiError extends Error {
   // kind: "quota" (hết hạn mức) | "auth" (key sai / bị thu hồi)
@@ -102,20 +109,30 @@ export async function generateJson(prompt, schema) {
   }
 
   const target = getGeminiTarget();
+  const requestBody = JSON.stringify({
+    model: getGeminiModel(),
+    input: prompt,
+    response_format: { type: "text", mime_type: "application/json", schema: schema },
+  });
+
+  // Google hay trả 503 "high demand" (model quá tải tạm thời, gói miễn phí gặp nhiều): thử lại 1 lần sau 0,7 giây
   let response;
-  try {
-    response = await fetch(target.url, {
-      method: "POST",
-      headers: target.headers,
-      body: JSON.stringify({
-        model: getGeminiModel(),
-        input: prompt,
-        response_format: { type: "text", mime_type: "application/json", schema: schema },
-      }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch (err) {
-    throw new GeminiError("other", "Không gọi được Gemini: " + err.message, 0);
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    try {
+      response = await fetch(target.url, {
+        method: "POST",
+        headers: target.headers,
+        body: requestBody,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (err) {
+      throw new GeminiError("other", "Không gọi được Gemini: " + err.message, 0);
+    }
+    if (!isRetryableStatus(response.status) || attempt === MAX_ATTEMPTS) {
+      break;
+    }
+    console.warn("Gemini bận (" + response.status + "), thử lại lần " + (attempt + 1));
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
   }
 
   if (!response.ok) {

@@ -188,3 +188,31 @@ test("email cảnh báo lỗi location hướng dẫn bật proxy", () => {
   assert.ok(email.text.includes("GEMINI_PROXY_SECRET"));
   assert.ok(email.text.includes("GEMINI_PROXY_URL"));
 });
+
+test("Google báo quá tải (503) thì tự thử lại 1 lần; 429 hết hạn mức thì không thử lại", async () => {
+  const { isRetryableStatus } = await import("../src/utils/gemini.js");
+  assert.equal(isRetryableStatus(503), true);
+  assert.equal(isRetryableStatus(500), true);
+  assert.equal(isRetryableStatus(429), false);
+  assert.equal(isRetryableStatus(400), false);
+
+  process.env.GEMINI_API_KEY = "test-key";
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls = calls + 1;
+    if (calls === 1) {
+      return new Response('{"error":{"code":"service_unavailable"}}', { status: 503 });
+    }
+    return new Response(JSON.stringify(interaction('{"ok":true}')), { status: 200 });
+  };
+  assert.deepEqual(await generateJson("x", {}), { ok: true });
+  assert.equal(calls, 2);
+
+  calls = 0;
+  globalThis.fetch = async () => {
+    calls = calls + 1;
+    return new Response("{}", { status: 429 });
+  };
+  await assert.rejects(generateJson("x", {}), (err) => err.kind === "quota");
+  assert.equal(calls, 1);
+});
