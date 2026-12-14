@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { MapContainer, TileLayer, Marker, Circle, GeoJSON, ZoomControl } from "react-leaflet";
+import { MapContainer, Marker, Circle, GeoJSON, ZoomControl } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { getRoomMap, getGeoShape } from "../../api/client";
 import { MapPinIcon } from "../Icons";
 import HideLeafletPrefix from "../map/HideLeafletPrefix";
+import BaseTiles from "../map/BaseTiles";
 
 // Bản đồ nhỏ ở trang chi tiết phòng.
 // KHÔNG dùng tọa độ thật của tòa nhà (API công khai không trả): chỉ hiện ghim của TUYẾN ĐƯỜNG
@@ -115,12 +116,7 @@ export default function LocationMap({ street, ward, area }) {
           zoomControl={false}
           className="h-full w-full"
         >
-          <TileLayer
-            className="map-tiles"
-            attribution="&copy; OpenStreetMap"
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-            maxZoom={18}
-          />
+          <BaseTiles maxZoom={18} />
           <ZoomControl position="topright" />
           <HideLeafletPrefix />
           <Circle center={[pin.lat, pin.lng]} radius={AREA_RADIUS} pathOptions={AREA_CIRCLE_STYLE} interactive={false} />

@@ -11,7 +11,7 @@ import Pagination from "../components/Pagination";
 import RoomMap from "../components/map/RoomMap";
 import MapRoomItem from "../components/map/MapRoomItem";
 import { pinKey } from "../components/map/pinKey";
-import { CloseIcon, MapPinIcon } from "../components/Icons";
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, MapPinIcon } from "../components/Icons";
 
 const DEFAULT_FILTERS = {
   city: "hcm",
@@ -61,6 +61,8 @@ export default function MapPage() {
   });
   const [hoveredKey, setHoveredKey] = useState("");
   const [page, setPage] = useState(1);
+  // Máy tính: thu gọn cột danh sách bên trái để xem bản đồ toàn màn hình
+  const [listOpen, setListOpen] = useState(true);
 
   // Ghim lấy theo quận + loại phòng + giá. Phường / đường lọc ngay trên máy,
   // để danh sách phường / đường trong ô chọn vẫn đủ khi đã chọn 1 phường.
@@ -166,10 +168,12 @@ export default function MapPage() {
     setPage(1);
   }
 
-  // Bấm ghim = chọn đúng đường + phường của ghim đó
+  // Bấm ghim = chọn đúng đường + phường của ghim đó.
+  // Danh sách đang thu gọn thì mở ra để thấy các căn hộ trên đường vừa chọn.
   function handleSelectPin(pin) {
     setFilters({ ...filters, street: pin.street, ward: pin.ward });
     setPage(1);
+    setListOpen(true);
   }
 
   // Nút X trên bản đồ: bỏ đường trước, chưa chọn đường thì bỏ phường
@@ -321,9 +325,48 @@ export default function MapPage() {
     );
   }
 
+  // Nút thu gọn / mở danh sách: mép trái bản đồ, chỉ có trên máy tính
+  // (điện thoại thì bản đồ nằm trên, danh sách nằm dưới, không cần)
+  let listToggle;
+  if (listOpen) {
+    listToggle = (
+      <button
+        type="button"
+        onClick={() => setListOpen(false)}
+        aria-label={t("map.hideList")}
+        title={t("map.hideList")}
+        className="absolute left-0 top-1/2 z-1000 hidden -translate-y-1/2 items-center rounded-r-xl border border-l-0 border-slate-200 bg-white py-4 pl-1 pr-1.5 text-slate-600 shadow-lg hover:bg-slate-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 lg:flex"
+      >
+        <ChevronLeftIcon className="h-5 w-5" />
+      </button>
+    );
+  } else {
+    listToggle = (
+      <button
+        type="button"
+        onClick={() => setListOpen(true)}
+        className="absolute left-4 top-4 z-1000 hidden items-center gap-1.5 rounded-full bg-white py-2 pl-3 pr-4 text-sm font-semibold text-slate-700 shadow-lg hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:text-emerald-300 lg:flex"
+      >
+        <ChevronRightIcon className="h-4 w-4" />
+        {t("map.showList")}
+        {!loading && !error ? (
+          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+            {total}
+          </span>
+        ) : null}
+      </button>
+    );
+  }
+
+  let gridClass = "grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]";
+  let sectionClass = "space-y-5 px-4 py-6 sm:px-6 lg:border-r lg:border-slate-200 lg:dark:border-slate-800";
+  if (!listOpen) {
+    gridClass = "grid lg:grid-cols-1";
+    sectionClass = sectionClass + " lg:hidden";
+  }
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]">
+    <div className={gridClass}>
       {/* Bản đồ: điện thoại nằm trên, máy tính nằm bên phải và đứng yên khi cuộn danh sách.
           isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header */}
       <div className="relative isolate order-first h-[55vh] lg:order-last lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
@@ -337,13 +380,14 @@ export default function MapPage() {
         />
         {statusChip}
         {locationChip}
+        {listToggle}
         {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
         <div className="pointer-events-none absolute bottom-4 left-4 z-1000 max-w-xs rounded-xl bg-white/95 px-3 py-2 text-xs text-slate-600 shadow-lg backdrop-blur dark:bg-slate-800/95 dark:text-slate-300">
           {t("map.privacyNote")}
         </div>
       </div>
 
-      <section className="space-y-5 px-4 py-6 sm:px-6 lg:border-r lg:border-slate-200 lg:dark:border-slate-800">
+      <section className={sectionClass}>
         <h1 className="text-2xl font-bold">{t("map.title")}</h1>
 
         <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />

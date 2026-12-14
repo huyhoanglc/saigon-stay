@@ -628,6 +628,8 @@
     "allRooms": "All apartments",
     "selectHint": "Tap a pin to see the apartments on that street.",
     "clearSelection": "Clear selected street",
+    "hideList": "Hide list",
+    "showList": "Show list",
     "zoomIn": "Zoom into this area",
     "unmapped_one": "{{count}} room is not on the map yet (street location is being updated).",
     "unmapped_other": "{{count}} rooms are not on the map yet (street location is being updated).",
