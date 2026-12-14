@@ -11,6 +11,7 @@ import geoRoutes from "./routes/geo.routes.js";
 import sitemapRoutes from "./routes/sitemap.routes.js";
 import searchRoutes from "./routes/search.routes.js";
 import chatRoutes from "./routes/chat.routes.js";
+import staffRoutes from "./routes/staff.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
@@ -67,6 +68,8 @@ app.use("/api/sitemap", sitemapRoutes);
 app.use("/api/search", searchRoutes);
 // Trợ lý AI trong khung chat (nội bộ của web, không nằm trong API v1 công khai)
 app.use("/api/chat", chatRoutes);
+// Thông tin ẩn cho nhân viên (số nhà, tọa độ thật, liên hệ, hoa hồng). Nội bộ, không có trong API v1
+app.use("/api/staff", staffRoutes);
 
 // Không có route nào khớp
 app.use((req, res) => {
