@@ -170,6 +170,14 @@ export const OPENAPI = {
             description: "Exact street name, as returned in `building.address.street`.",
             schema: { type: "string" },
           },
+          {
+            name: "grouped",
+            in: "query",
+            description:
+              "When `true`, identical units (same building, layout, price and photos, e.g. rooms 101, 201, 301) are returned as one item " +
+              "with `sameRooms` listing every unit. Pages then count groups (`totalGroups`), while `total` still counts apartments.",
+            schema: { type: "boolean", default: false },
+          },
         ],
         responses: {
           200: {
@@ -465,6 +473,20 @@ export const OPENAPI = {
           createdAt: { type: "string", format: "date-time" },
           updatedAt: { type: "string", format: "date-time" },
           building: { $ref: "#/components/schemas/BuildingSummary" },
+          sameRooms: {
+            type: "array",
+            description: "Only with `grouped=true`: every identical unit in this group (including this one), sorted by code.",
+            items: {
+              type: "object",
+              properties: {
+                _id: { $ref: "#/components/schemas/ObjectId" },
+                code: { type: "string" },
+                floor: { type: "integer", minimum: 0 },
+                status: { type: "string", enum: ["available", "upcoming"] },
+                availableFrom: { type: "string", format: "date-time" },
+              },
+            },
+          },
         },
       },
       ApartmentDetail: {
@@ -482,6 +504,7 @@ export const OPENAPI = {
         properties: {
           items: { type: "array", items: { $ref: "#/components/schemas/Apartment" } },
           total: { type: "integer", description: "Number of matching apartments." },
+          totalGroups: { type: "integer", description: "Only with `grouped=true`: number of groups (items across all pages)." },
           page: { type: "integer" },
           totalPages: { type: "integer" },
         },

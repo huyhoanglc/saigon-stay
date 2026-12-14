@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Room from "../models/Room.js";
 import Building from "../models/Building.js";
 import Street from "../models/Street.js";
+import { getPublicGroupKey } from "../utils/roomGroup.js";
 
 const SORTS = {
   newest: { createdAt: -1, _id: -1 },
@@ -128,6 +129,18 @@ export async function listRooms(req, res) {
   }
   const filter = result.filter;
 
+  // grouped=true: các căn giống hệt nhau (101, 201, 301... cùng loại, cùng giá, cùng ảnh) gộp thành 1 thẻ
+  if (req.query.grouped === "true") {
+    const grouped = await findPublicRoomGroups(filter, SORTS[sort] || SORTS.newest, (page - 1) * limit, limit);
+    return res.json({
+      items: grouped.items,
+      total: grouped.totalRooms,
+      totalGroups: grouped.totalGroups,
+      page: page,
+      totalPages: Math.ceil(grouped.totalGroups / limit),
+    });
+  }
+
   const [items, total] = await Promise.all([
     Room.find(filter)
       .populate("building", BUILDING_FIELDS)
@@ -138,6 +151,58 @@ export async function listRooms(req, res) {
   ]);
 
   res.json({ items, total, page, totalPages: Math.ceil(total / limit) });
+}
+
+// Lấy mọi phòng khớp bộ lọc (đã sắp xếp), gộp các căn giống hệt nhau, rồi cắt ra đúng trang.
+// Mỗi nhóm hiện bằng phòng đứng đầu theo thứ tự sắp xếp, kèm sameRooms = mọi căn trong nhóm
+// (chỉ mã phòng, tầng, trạng thái: đều là thông tin công khai).
+// Vài trăm phòng nên lấy hết rồi gộp bằng JS (giống trang Phòng ở web admin).
+async function findPublicRoomGroups(filter, sortBy, skip, limit) {
+  // +imageRef chỉ để tính nhóm ở server, XOÁ trước khi trả về (là thông tin nội bộ)
+  const rooms = await Room.find(filter).select("+imageRef").populate("building", BUILDING_FIELDS).sort(sortBy);
+
+  const groups = [];
+  const groupByKey = {};
+  for (const room of rooms) {
+    const key = getPublicGroupKey(room);
+    let group = groupByKey[key];
+    if (!group) {
+      group = [];
+      groupByKey[key] = group;
+      groups.push(group);
+    }
+    group.push(room);
+  }
+
+  const items = [];
+  for (const group of groups.slice(skip, skip + limit)) {
+    const sameRooms = [];
+    for (const room of group) {
+      sameRooms.push({
+        _id: room._id,
+        code: room.code,
+        floor: room.floor,
+        status: room.status,
+        availableFrom: room.availableFrom,
+      });
+    }
+    sameRooms.sort((a, b) => a.code.localeCompare(b.code, "vi", { numeric: true }));
+
+    // Phòng đại diện: ưu tiên căn đang trống (thẻ hiện "Vào ở ngay" nếu nhóm còn căn trống)
+    let representative = group[0];
+    for (const room of group) {
+      if (room.status === "available") {
+        representative = room;
+        break;
+      }
+    }
+    const item = representative.toObject();
+    delete item.imageRef;
+    item.sameRooms = sameRooms;
+    items.push(item);
+  }
+
+  return { items: items, totalGroups: groups.length, totalRooms: rooms.length };
 }
 
 export async function getRoom(req, res) {

@@ -12,6 +12,7 @@ import {
   readPaging,
 } from "../utils/validate.js";
 import { splitWords, wordToRegex } from "../utils/search.js";
+import { getRoomGroupKey } from "../utils/roomGroup.js";
 import { logActivity, diffChanges, buildingLogLabel } from "../utils/activityLog.js";
 
 // Tên dễ đọc của 1 phòng cho nhật ký: "Phòng 101 · 89/6 Cách Mạng Tháng Tám, Quận 1"
@@ -426,22 +427,8 @@ export async function listRooms(req, res) {
   });
 }
 
-// Khoá nhóm của 1 phòng. Các phòng cùng tòa, cùng loại phòng và cùng "LINK HÌNH ẢNH" trong Excel
-// (vd imageRef = "101,201,301,401") là các căn giống nhau, dùng chung 1 bộ ảnh → cùng nhóm.
-// Phòng không có imageRef, hoặc imageRef chỉ có 1 mã, thì đứng riêng 1 nhóm.
-export function getRoomGroupKey(room) {
-  const imageRef = room.imageRef;
-  if (imageRef && imageRef.includes(",")) {
-    // Bỏ khoảng trắng để "101, 201" và "101,201" là một
-    const normalized = imageRef.replace(/\s+/g, "").toUpperCase();
-    let buildingId = room.building;
-    if (room.building && room.building._id) {
-      buildingId = room.building._id;
-    }
-    return String(buildingId) + "|" + room.layout + "|" + normalized;
-  }
-  return "room|" + String(room._id);
-}
+// getRoomGroupKey nằm ở utils/roomGroup.js (dùng chung với danh sách phòng công khai)
+export { getRoomGroupKey };
 
 // Lấy mọi phòng khớp bộ lọc (đã sắp xếp), gộp theo nhóm rồi cắt ra đúng trang cần.
 // Nhóm đứng ở vị trí của phòng đầu tiên trong nhóm, nên thứ tự sắp xếp vẫn đúng.
