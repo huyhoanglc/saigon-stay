@@ -10,6 +10,7 @@ import SearchSelect from "../components/SearchSelect";
 import Pagination from "../components/Pagination";
 import RoomMap from "../components/map/RoomMap";
 import MapRoomItem from "../components/map/MapRoomItem";
+import PrivacyNote from "../components/map/PrivacyNote";
 import { pinKey } from "../components/map/pinKey";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, MapPinIcon } from "../components/Icons";
 
@@ -358,18 +359,23 @@ export default function MapPage() {
     );
   }
 
-  let gridClass = "grid lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,620px)_minmax(0,1fr)]";
-  let sectionClass = "space-y-5 px-4 py-6 sm:px-6 lg:border-r lg:border-slate-200 lg:dark:border-slate-800";
-  if (!listOpen) {
-    gridClass = "grid lg:grid-cols-1";
-    sectionClass = sectionClass + " lg:hidden";
+  // Hiệu ứng thu gọn (chỉ máy tính): khung ngoài co chiều rộng về 0 trong 300ms,
+  // còn danh sách bên trong giữ nguyên chiều rộng nên chữ không bị dồn lại lúc đang co.
+  // invisible: chờ co xong mới ẩn hẳn, để phím Tab không nhảy vào danh sách đã thu gọn.
+  // Bản đồ tự giãn theo (RoomMap có ResizeObserver gọi invalidateSize).
+  let listPanelClass =
+    "lg:shrink-0 lg:overflow-hidden lg:border-slate-200 lg:transition-[width,opacity,visibility] lg:duration-300 lg:ease-in-out lg:dark:border-slate-800";
+  if (listOpen) {
+    listPanelClass = listPanelClass + " lg:w-130 lg:border-r lg:opacity-100 2xl:w-155";
+  } else {
+    listPanelClass = listPanelClass + " lg:invisible lg:w-0 lg:opacity-0";
   }
 
   return (
-    <div className={gridClass}>
+    <div className="flex flex-col lg:flex-row">
       {/* Bản đồ: điện thoại nằm trên, máy tính nằm bên phải và đứng yên khi cuộn danh sách.
           isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header */}
-      <div className="relative isolate order-first h-[55vh] lg:order-last lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)]">
+      <div className="relative isolate order-first h-[55vh] lg:order-last lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:min-w-0 lg:flex-1">
         <RoomMap
           pins={visiblePins}
           shapes={shapes}
@@ -382,54 +388,54 @@ export default function MapPage() {
         {locationChip}
         {listToggle}
         {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
-        <div className="pointer-events-none absolute bottom-4 left-4 z-1000 max-w-xs rounded-xl bg-white/95 px-3 py-2 text-xs text-slate-600 shadow-lg backdrop-blur dark:bg-slate-800/95 dark:text-slate-300">
-          {t("map.privacyNote")}
-        </div>
+        <PrivacyNote />
       </div>
 
-      <section className={sectionClass}>
-        <h1 className="text-2xl font-bold">{t("map.title")}</h1>
+      <div className={listPanelClass}>
+        <section className="space-y-5 px-4 py-6 sm:px-6 lg:w-130 2xl:w-155">
+          <h1 className="text-2xl font-bold">{t("map.title")}</h1>
 
-        <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />
+          <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />
 
-        {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
-        <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
-          {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
-          <SearchSelect
-            label={t("map.ward")}
-            value={filters.ward}
-            options={wardOptions}
-            onChange={handleWardChange}
-            allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
-            searchPlaceholder={t("map.searchWard")}
-            emptyText={t("map.noMatch")}
-            disabled={wardOptions.length === 0}
-          />
-          <SearchSelect
-            label={t("map.street")}
-            value={filters.street}
-            options={streetOptions}
-            onChange={handleStreetChange}
-            allLabel={t("map.allStreets")}
-            searchPlaceholder={t("map.searchStreet")}
-            emptyText={t("map.noMatch")}
-          />
-        </div>
-
-        <div className="space-y-1">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="truncate text-lg font-bold">{listTitle}</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">{listSubtitle}</p>
-            </div>
-            {countText}
+          {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
+          <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
+            {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
+            <SearchSelect
+              label={t("map.ward")}
+              value={filters.ward}
+              options={wardOptions}
+              onChange={handleWardChange}
+              allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
+              searchPlaceholder={t("map.searchWard")}
+              emptyText={t("map.noMatch")}
+              disabled={wardOptions.length === 0}
+            />
+            <SearchSelect
+              label={t("map.street")}
+              value={filters.street}
+              options={streetOptions}
+              onChange={handleStreetChange}
+              allLabel={t("map.allStreets")}
+              searchPlaceholder={t("map.searchStreet")}
+              emptyText={t("map.noMatch")}
+            />
           </div>
-          {unmappedNote}
-        </div>
 
-        {listContent}
-        <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
-      </section>
+          <div className="space-y-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-bold">{listTitle}</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400">{listSubtitle}</p>
+              </div>
+              {countText}
+            </div>
+            {unmappedNote}
+          </div>
+
+          {listContent}
+          <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
+        </section>
+      </div>
     </div>
   );
 }

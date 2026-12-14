@@ -623,6 +623,8 @@
   "map": {
     "title": "Apartment map",
     "privacyNote": "Pins show the street, not the exact address of the apartment. The exact address is shared when you request a consultation.",
+    "privacyNoteShow": "About pin locations",
+    "privacyNoteHide": "Hide note",
     "rooms_one": "{{count}} room",
     "rooms_other": "{{count}} rooms",
     "allRooms": "All apartments",
