@@ -16,6 +16,8 @@ export function useRooms(options = {}) {
   // Trang bản đồ: lọc theo phường và / hoặc đường
   const street = options.street;
   const ward = options.ward;
+  // Gộp các căn giống hệt nhau (101, 201, 301...) thành 1 thẻ, mỗi phòng có thêm sameRooms
+  const grouped = options.grouped === true;
 
   const [rooms, setRooms] = useState([]);
   const [total, setTotal] = useState(0);
@@ -70,6 +72,9 @@ export function useRooms(options = {}) {
       if (ward) {
         params.ward = ward;
       }
+      if (grouped) {
+        params.grouped = true;
+      }
 
       try {
         const result = await getRooms(params);
@@ -109,6 +114,7 @@ export function useRooms(options = {}) {
     exclude,
     street,
     ward,
+    grouped,
   ]);
 
   return {

@@ -26,7 +26,8 @@ function saveSeen() {
 
 // Lưu ý "ghim là tuyến đường, không phải địa chỉ thật" ở góc dưới bản đồ.
 // Lần đầu vào thì mở sẵn, sau đó thu lại thành icon tam giác cảnh báo, bấm icon để xem lại.
-export default function PrivacyNote() {
+// staff = true: nhân viên đang xem ghim tòa nhà ở vị trí thật, đổi nội dung lưu ý cho đúng
+export default function PrivacyNote({ staff }) {
   const { t } = useTranslation();
   const [firstVisit] = useState(() => !readSeen());
   const [open, setOpen] = useState(firstVisit);
@@ -40,6 +41,11 @@ export default function PrivacyNote() {
     // Khách tự đóng / rời trang trước 8 giây thì huỷ hẹn giờ
     return () => clearTimeout(timer);
   }, [firstVisit]);
+
+  let noteText = t("map.privacyNote");
+  if (staff) {
+    noteText = t("map.staffNote");
+  }
 
   // Rê chuột vào icon thì mở, rê ra khỏi khung lưu ý thì thu lại.
   // Khung lưu ý nằm đúng chỗ icon nên chuột vẫn ở trong khung sau khi mở.
@@ -66,7 +72,7 @@ export default function PrivacyNote() {
       className="absolute bottom-4 left-4 z-1000 flex max-w-xs items-start gap-2 rounded-xl bg-white/95 py-2 pl-3 pr-1.5 text-xs text-slate-600 shadow-lg backdrop-blur dark:bg-slate-800/95 dark:text-slate-300"
     >
       <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-amber-500 dark:text-amber-400" />
-      <p className="flex-1">{t("map.privacyNote")}</p>
+      <p className="flex-1">{noteText}</p>
       <button
         type="button"
         onClick={() => setOpen(false)}

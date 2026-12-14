@@ -2,6 +2,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
+import { useAuth } from "../hooks/useAuth";
+import { useStaffRoomInfo } from "../hooks/useStaffRoomInfo";
+import { isStaff } from "../utils/roles";
 import { useRoomMap } from "../hooks/useRoomMap";
 import { useGeoShapes } from "../hooks/useGeoShapes";
 import { splitAreas } from "../utils/areas";
@@ -65,6 +68,14 @@ export default function MapPage() {
   // Máy tính: thu gọn cột danh sách bên trái để xem bản đồ toàn màn hình
   const [listOpen, setListOpen] = useState(true);
 
+  // Nhân viên (sale / editor / admin): ghim theo từng tòa nhà ở vị trí thật + số nhà, hoa hồng trong danh sách.
+  // Khách: ghim theo tuyến đường như cũ.
+  const { user } = useAuth();
+  let staff = false;
+  if (user && isStaff(user.role)) {
+    staff = true;
+  }
+
   // Ghim lấy theo quận + loại phòng + giá. Phường / đường lọc ngay trên máy,
   // để danh sách phường / đường trong ô chọn vẫn đủ khi đã chọn 1 phường.
   const mapData = useRoomMap({
@@ -72,6 +83,7 @@ export default function MapPage() {
     layout: filters.layout,
     minPrice: filters.minPrice,
     maxPrice: filters.maxPrice,
+    staff: staff,
   });
 
   const { rooms, total, totalPages, loading, error } = useRooms({
@@ -84,7 +96,9 @@ export default function MapPage() {
     sort: filters.sort,
     page: page,
     limit: PAGE_SIZE,
+    grouped: true,
   });
+  const staffInfo = useStaffRoomInfo(rooms);
 
   // Ghim hiện trên bản đồ: chỉ những ghim thuộc phường / đường đang chọn.
   // useMemo để giữ cùng 1 mảng giữa các lần vẽ (bản đồ chỉ canh lại khi ghim thật sự đổi).
@@ -148,14 +162,44 @@ export default function MapPage() {
   sortVietnamese(wardOptions);
   sortVietnamese(streetOptions);
 
-  function handleFiltersChange(newFilters) {
-    const next = { ...newFilters };
-    // Đổi quận thì phường / đường cũ không còn hợp, bỏ chọn
-    if (next.area !== filters.area) {
-      next.ward = "";
-      next.street = "";
+  // Đổi quận thì GIỮ phường / đường đang chọn (vd đang xem Cách Mạng Tháng Tám, chọn thêm Quận 1
+  // để chỉ xem đoạn ở Quận 1). Khi ghim của quận mới tải xong mà phường / đường đó không còn
+  // phòng nào thì mới bỏ chọn.
+  let validWard = filters.ward;
+  let validStreet = filters.street;
+  const pinsMatchArea = !mapData.loading && !mapData.error && mapData.loadedArea === filters.area;
+  if (pinsMatchArea) {
+    if (validWard !== "" && !wardOptions.includes(validWard)) {
+      validWard = "";
+      validStreet = "";
     }
-    setFilters(next);
+    if (validStreet !== "") {
+      let found = false;
+      for (const pin of allPins) {
+        if (pin.street !== validStreet) {
+          continue;
+        }
+        if (validWard !== "" && pin.ward !== validWard) {
+          continue;
+        }
+        found = true;
+        break;
+      }
+      if (!found) {
+        validStreet = "";
+      }
+    }
+  }
+  // Cập nhật state ngay khi render (cách React khuyên dùng thay cho useEffect,
+  // https://react.dev/learn/you-might-not-need-an-effect). Có điều kiện nên không lặp vô hạn:
+  // lần render sau phường / đường đã hợp lệ, locationOutdated = false.
+  const locationOutdated = validWard !== filters.ward || validStreet !== filters.street;
+  if (locationOutdated) {
+    setFilters({ ...filters, ward: validWard, street: validStreet });
+  }
+
+  function handleFiltersChange(newFilters) {
+    setFilters(newFilters);
     setPage(1);
   }
 
@@ -238,6 +282,7 @@ export default function MapPage() {
             room={room}
             highlighted={filters.street === "" && roomPinKey(room) === hoveredKey}
             onHover={handleHoverRoom}
+            staffInfo={staffInfo[room._id]}
           />
         ))}
       </div>
@@ -388,7 +433,7 @@ export default function MapPage() {
         {locationChip}
         {listToggle}
         {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
-        <PrivacyNote />
+        <PrivacyNote staff={staff} />
       </div>
 
       <div className={listPanelClass}>

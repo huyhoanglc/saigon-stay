@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRooms } from "../hooks/useRooms";
+import { useStaffRoomInfo } from "../hooks/useStaffRoomInfo";
 import RoomCard from "./RoomCard";
 import RoomCardSkeleton from "./RoomCardSkeleton";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
@@ -8,6 +9,8 @@ import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
 export default function RoomSection({ title, icon, params }) {
   const { t } = useTranslation();
   const { rooms, loading, error } = useRooms(params);
+  // Nhân viên: số nhà + hoa hồng trên từng thẻ (khách thì luôn rỗng)
+  const staffInfo = useStaffRoomInfo(rooms);
 
   const trackRef = useRef(null);
   const barRef = useRef(null);
@@ -245,7 +248,7 @@ export default function RoomSection({ title, icon, params }) {
   } else {
     content = rooms.map((room) => (
       <div key={room._id} className={cardWrapperClass}>
-        <RoomCard room={room} />
+        <RoomCard room={room} staffInfo={staffInfo[room._id]} />
       </div>
     ));
   }

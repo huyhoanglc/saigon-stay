@@ -120,6 +120,21 @@ export async function getRoom(id) {
   return response.data;
 }
 
+// ===== Thông tin nội bộ (chỉ nhân viên: sale / editor / admin) =====
+
+// Số nhà, tọa độ thật, liên hệ chủ nhà, hoa hồng của nhiều phòng.
+// ids: chuỗi id cách nhau dấu phẩy. Trả { items: { [roomId]: { houseNumber, location, contact, commission } } }
+export async function getStaffRoomInfo(ids) {
+  const response = await api.get("/staff/rooms/info", { params: { ids: ids } });
+  return response.data;
+}
+
+// Ghim bản đồ theo TÒA NHÀ, đặt ở tọa độ thật (tòa chưa có tọa độ thì theo đường, exact = false)
+export async function getStaffRoomMap(params) {
+  const response = await api.get("/staff/rooms/map", { params: params });
+  return response.data;
+}
+
 export async function createInquiry(data) {
   const response = await api.post("/inquiries", data);
   return response.data;

@@ -3,6 +3,8 @@ import { Link } from "react-router";
 import { useFavorites } from "../../context/FavoritesContext";
 import { HeartIcon, BuildingIcon } from "../Icons";
 import { formatPrice, formatDate } from "../../utils/format";
+import StaffRoomNote from "../StaffRoomNote";
+import { sameRoomCodes } from "../../utils/roomGroups";
 
 // Ảnh Cloudinary bản nhỏ (ảnh thu nhỏ trong danh sách không cần ảnh gốc vài MB)
 function thumbnail(url) {
@@ -15,14 +17,29 @@ function thumbnail(url) {
 
 // 1 dòng phòng gọn cho trang bản đồ: ảnh nhỏ bên trái, thông tin bên phải.
 // Rê chuột vào thì báo cho trang biết để làm sáng ghim tuyến đường của phòng này.
-export default function MapRoomItem({ room, highlighted, onHover }) {
+// staffInfo: thông tin nội bộ (chỉ nhân viên có). Khách không truyền.
+export default function MapRoomItem({ room, highlighted, onHover, staffInfo }) {
   const { t, i18n } = useTranslation();
   const { isFavorite, toggleFavorite } = useFavorites();
   const building = room.building;
 
+  // Thẻ gộp nhiều căn giống nhau: tiêu đề không ghi mã 1 căn, các mã ghi ở dòng riêng bên dưới
+  const groupCodes = sameRoomCodes(room);
   let title = room.title;
   if (!title) {
-    title = building.name + " · " + room.code;
+    if (groupCodes.length > 0) {
+      title = building.name;
+    } else {
+      title = building.name + " · " + room.code;
+    }
+  }
+  let groupLine = null;
+  if (groupCodes.length > 0) {
+    groupLine = (
+      <p className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        {t("room.sameRooms", { count: groupCodes.length, codes: groupCodes.join(", ") })}
+      </p>
+    );
   }
 
   // Dòng "1 phòng ngủ · 30 m²"
@@ -34,7 +51,13 @@ export default function MapRoomItem({ room, highlighted, onHover }) {
     metaParts.push(room.size + " m²");
   }
 
+  // Nhân viên: ghi luôn số nhà vào dòng địa chỉ (vd "89/6 Cách Mạng Tháng Tám"), tô màu vàng để biết là thông tin nội bộ
   let addressText = building.address.street;
+  let addressClass = "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400";
+  if (staffInfo && staffInfo.houseNumber) {
+    addressText = staffInfo.houseNumber + " " + addressText;
+    addressClass = "mt-0.5 truncate text-xs font-semibold text-amber-700 dark:text-amber-400";
+  }
   if (building.address.ward) {
     addressText = addressText + ", " + building.address.ward;
   }
@@ -99,8 +122,12 @@ export default function MapRoomItem({ room, highlighted, onHover }) {
           <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
             {title}
           </h3>
-          <p className="mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400">{addressText}</p>
+          <p className={addressClass}>{addressText}</p>
+          {groupLine}
         </Link>
+        <div className="mt-1.5">
+          <StaffRoomNote info={staffInfo} street={building.address.street} hideAddress={true} />
+        </div>
         <div className="mt-auto flex items-end justify-between gap-2 pt-1.5">
           <div className="min-w-0">
             <p className="text-base font-bold text-emerald-700 dark:text-emerald-400">

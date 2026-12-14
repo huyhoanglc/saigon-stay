@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
+import { useStaffRoomInfo } from "../hooks/useStaffRoomInfo";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
 import RoomFilters from "../components/RoomFilters";
@@ -40,7 +41,10 @@ export default function HomePage() {
     sort: filters.sort,
     page: page,
     limit: PAGE_SIZE,
+    grouped: true,
   });
+  // Nhân viên: số nhà + hoa hồng trên từng thẻ (khách thì luôn rỗng)
+  const staffInfo = useStaffRoomInfo(rooms);
 
   // Ô tìm nhanh (banner hoặc header, hooks/useQuickSearch.js) chuyển tới đây kèm state.scrollToList
   // → cuộn xuống danh sách. Phụ thuộc location.key (mỗi lần chuyển trang 1 key mới) để tìm lại cũng cuộn.
@@ -87,7 +91,7 @@ export default function HomePage() {
     listContent = (
       <div className={GRID_CLASS}>
         {rooms.map((room) => (
-          <RoomCard key={room._id} room={room} />
+          <RoomCard key={room._id} room={room} staffInfo={staffInfo[room._id]} />
         ))}
       </div>
     );
@@ -111,17 +115,17 @@ export default function HomePage() {
       <RoomSection
         title={t("home.hot")}
         icon={<FireIcon className="h-6 w-6 text-orange-500" />}
-        params={{ hot: true, limit: 10 }}
+        params={{ hot: true, limit: 10, grouped: true }}
       />
       <RoomSection
         title={t("home.newOpening")}
         icon={<SparklesIcon className="h-6 w-6 text-sky-500" />}
-        params={{ newOpening: true, limit: 10 }}
+        params={{ newOpening: true, limit: 10, grouped: true }}
       />
       <RoomSection
         title={t("home.latest")}
         icon={<ClockIcon className="h-6 w-6 text-emerald-600" />}
-        params={{ sort: "newest", limit: 10 }}
+        params={{ sort: "newest", limit: 10, grouped: true }}
       />
 
       {/* Tất cả căn hộ */}

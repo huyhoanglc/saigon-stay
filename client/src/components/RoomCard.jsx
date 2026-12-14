@@ -3,8 +3,11 @@ import { useFavorites } from "../context/FavoritesContext";
 import { HeartIcon, FireIcon, ZapIcon, DropletIcon } from "./Icons";
 import { formatPrice, formatDate, formatShort } from "../utils/format";
 import { Link } from "react-router";
+import StaffRoomNote from "./StaffRoomNote";
+import { sameRoomCodes } from "../utils/roomGroups";
 
-export default function RoomCard({ room }) {
+// staffInfo: thông tin nội bộ (chỉ nhân viên có, từ hook useStaffRoomInfo). Khách không truyền.
+export default function RoomCard({ room, staffInfo }) {
   const { t, i18n } = useTranslation();
   const { isFavorite, toggleFavorite } = useFavorites();
 
@@ -104,9 +107,23 @@ export default function RoomCard({ room }) {
     imageUrl = room.images[0];
   }
 
+  // Thẻ gộp nhiều căn giống nhau: tiêu đề không ghi mã 1 căn, các mã ghi ở dòng riêng bên dưới
+  const groupCodes = sameRoomCodes(room);
   let title = room.title;
   if (!title) {
-    title = building.name + " · " + room.code;
+    if (groupCodes.length > 0) {
+      title = building.name;
+    } else {
+      title = building.name + " · " + room.code;
+    }
+  }
+  let groupLine = null;
+  if (groupCodes.length > 0) {
+    groupLine = (
+      <p className="truncate text-xs font-medium text-emerald-700 dark:text-emerald-400">
+        {t("room.sameRooms", { count: groupCodes.length, codes: groupCodes.join(", ") })}
+      </p>
+    );
   }
 
   let hasDiscount = false;
@@ -207,6 +224,9 @@ export default function RoomCard({ room }) {
             {title}
           </Link>
         </h3>
+        {groupLine}
+
+        <StaffRoomNote info={staffInfo} street={building.address.street} />
 
         {feeRow}
 

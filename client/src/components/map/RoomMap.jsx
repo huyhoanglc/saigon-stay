@@ -114,6 +114,16 @@ function PinLayer({ pins, selectedStreet, selectedWard, highlightKey, onSelectPi
     // 1 tuyến đường: bấm để xem phòng trên đường đó
     if (group.pins.length === 1) {
       const key = pinKey(first);
+      // Ghim tòa nhà (nhân viên): nhiều tòa cùng 1 đường nên key React phải theo id tòa
+      let markerKey = key;
+      let markerTitle = first.street + ", " + first.ward;
+      if (first.building) {
+        markerKey = first.building;
+        markerTitle = first.houseNumber + " " + first.street + " (" + first.name + ")";
+        if (!first.exact) {
+          markerTitle = markerTitle + " - " + t("map.approximate");
+        }
+      }
       let text = t("map.rooms", { count: first.count });
       let variant = "street";
       if (first.count === 1) {
@@ -136,11 +146,11 @@ function PinLayer({ pins, selectedStreet, selectedWard, highlightKey, onSelectPi
       }
       return (
         <Marker
-          key={key}
+          key={markerKey}
           position={[first.lat, first.lng]}
           icon={createPinIcon(text, variant)}
           zIndexOffset={zIndex}
-          title={first.street + ", " + first.ward}
+          title={markerTitle}
           eventHandlers={{ click: () => onSelectPin(first) }}
         />
       );
@@ -156,9 +166,13 @@ function PinLayer({ pins, selectedStreet, selectedWard, highlightKey, onSelectPi
       }
     }
     const bounds = L.latLngBounds(points);
+    let clusterKey = "cluster-" + pinKey(first);
+    if (first.building) {
+      clusterKey = "cluster-" + first.building;
+    }
     return (
       <Marker
-        key={"cluster-" + pinKey(first)}
+        key={clusterKey}
         position={bounds.getCenter()}
         icon={createClusterIcon(t("map.rooms", { count: group.count }), containsHighlight)}
         title={t("map.zoomIn")}

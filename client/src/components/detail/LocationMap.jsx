@@ -31,7 +31,8 @@ const PIN_ICON = L.divIcon({
   iconSize: [0, 0],
 });
 
-export default function LocationMap({ street, ward, area }) {
+// exactLocation: { lat, lng } thật của tòa, CHỈ nhân viên có (lấy từ API /api/staff). Khách truyền null.
+export default function LocationMap({ street, ward, area, exactLocation }) {
   const { t } = useTranslation();
   const [pin, setPin] = useState(null);
   const [shape, setShape] = useState(null);
@@ -86,10 +87,21 @@ export default function LocationMap({ street, ward, area }) {
   // Link sang trang bản đồ, lọc sẵn đường này
   const mapLink = "/map?area=" + encodeURIComponent(area) + "&street=" + encodeURIComponent(street);
 
+  // Nhân viên có tọa độ thật thì ghim đúng tòa nhà, bỏ vòng tròn khu vực
+  let center = pin;
+  let areaCircle = null;
+  if (exactLocation) {
+    center = exactLocation;
+  } else if (pin !== null) {
+    areaCircle = (
+      <Circle center={[pin.lat, pin.lng]} radius={AREA_RADIUS} pathOptions={AREA_CIRCLE_STYLE} interactive={false} />
+    );
+  }
+
   let content;
   if (loading) {
     content = <div className="h-72 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800 sm:h-80" />;
-  } else if (pin === null) {
+  } else if (center === null) {
     content = (
       <div className="flex h-40 items-center justify-center rounded-xl border border-dashed border-slate-300 text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
         {t("detail.mapUnavailable")}
@@ -108,8 +120,10 @@ export default function LocationMap({ street, ward, area }) {
     // isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header
     content = (
       <div className="relative isolate h-72 overflow-hidden rounded-xl sm:h-80">
+        {/* MapContainer chỉ đọc center lúc tạo: tọa độ thật (nhân viên) về sau thì đổi key để tạo lại */}
         <MapContainer
-          center={[pin.lat, pin.lng]}
+          key={center.lat + "," + center.lng}
+          center={[center.lat, center.lng]}
           zoom={16}
           maxZoom={18}
           scrollWheelZoom={false}
@@ -119,9 +133,9 @@ export default function LocationMap({ street, ward, area }) {
           <BaseTiles maxZoom={18} />
           <ZoomControl position="topright" />
           <HideLeafletPrefix />
-          <Circle center={[pin.lat, pin.lng]} radius={AREA_RADIUS} pathOptions={AREA_CIRCLE_STYLE} interactive={false} />
+          {areaCircle}
           {streetLayers}
-          <Marker position={[pin.lat, pin.lng]} icon={PIN_ICON} title={street} interactive={false} />
+          <Marker position={[center.lat, center.lng]} icon={PIN_ICON} title={street} interactive={false} />
         </MapContainer>
       </div>
     );

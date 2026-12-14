@@ -137,7 +137,8 @@
     "AI_NOT_CONFIGURED": "Tìm kiếm thông minh chưa được bật.",
     "AI_UNAVAILABLE": "Tìm kiếm thông minh đang tạm nghỉ, vui lòng dùng bộ lọc.",
     "CHAT_INVALID": "Nội dung trò chuyện không hợp lệ (mỗi câu tối đa 500 ký tự).",
-    "AI_DISABLED": "AI đang được tắt."
+    "AI_DISABLED": "AI đang được tắt.",
+    "TOO_MANY_IDS": "Hỏi quá nhiều phòng một lần"
   },
   "filters": {
     "area": "Khu vực",
@@ -189,7 +190,9 @@
     "statePrice": "giá nhà nước",
     "fireSafety": "PCCC",
     "longTerm": "Dài hạn",
-    "shortTerm": "Ngắn hạn"
+    "shortTerm": "Ngắn hạn",
+    "sameRooms_one": "{{count}} căn giống nhau: {{codes}}",
+    "sameRooms_other": "{{count}} căn giống nhau: {{codes}}"
   },
   "detail": {
     "back": "Quay lại danh sách",
@@ -637,7 +640,24 @@
     "noWards": "Chưa có dữ liệu phường",
     "searchWard": "Tìm phường...",
     "searchStreet": "Tìm tên đường...",
-    "noMatch": "Không tìm thấy"
+    "noMatch": "Không tìm thấy",
+    "staffNote": "Chế độ nhân viên: mỗi ghim là 1 tòa nhà. Tòa đã nhập tọa độ thì ghim đúng vị trí, tòa chưa có tọa độ thì tạm ghim theo tuyến đường.",
+    "approximate": "vị trí theo đường"
+  },
+  "staff": {
+    "title": "Thông tin nội bộ",
+    "internalHint": "Chỉ nhân viên thấy. Không gửi cho khách.",
+    "address": "Địa chỉ",
+    "location": "Vị trí chính xác",
+    "openGoogleMaps": "Mở Google Maps",
+    "noLocation": "Chưa nhập tọa độ",
+    "owner": "Chủ nhà",
+    "manager": "Quản lý",
+    "contact": "Liên hệ",
+    "noData": "Chưa có",
+    "commission": "Hoa hồng",
+    "months6": "HĐ 6 tháng {{value}}%",
+    "months12": "HĐ 12 tháng {{value}}%"
   },
   "cities": {
     "hcm": "TP. Hồ Chí Minh"

@@ -137,7 +137,8 @@
     "AI_NOT_CONFIGURED": "Smart search is not enabled.",
     "AI_UNAVAILABLE": "Smart search is taking a break, please use the filters.",
     "CHAT_INVALID": "Invalid chat message (max 500 characters per message).",
-    "AI_DISABLED": "AI is turned off."
+    "AI_DISABLED": "AI is turned off.",
+    "TOO_MANY_IDS": "Too many rooms requested at once"
   },
   "filters": {
     "area": "Area",
@@ -189,7 +190,9 @@
     "statePrice": "state rate",
     "fireSafety": "Fire safety",
     "longTerm": "Long term",
-    "shortTerm": "Short term"
+    "shortTerm": "Short term",
+    "sameRooms_one": "{{count}} identical unit: {{codes}}",
+    "sameRooms_other": "{{count}} identical units: {{codes}}"
   },
   "detail": {
     "back": "Back to listings",
@@ -642,7 +645,24 @@
     "noWards": "No ward data yet",
     "searchWard": "Search wards...",
     "searchStreet": "Search streets...",
-    "noMatch": "No matches"
+    "noMatch": "No matches",
+    "staffNote": "Staff mode: each pin is one building. Buildings with coordinates are pinned at their exact location, others are pinned on their street for now.",
+    "approximate": "street location"
+  },
+  "staff": {
+    "title": "Internal info",
+    "internalHint": "Staff only. Do not share with customers.",
+    "address": "Address",
+    "location": "Exact location",
+    "openGoogleMaps": "Open Google Maps",
+    "noLocation": "No coordinates yet",
+    "owner": "Owner",
+    "manager": "Manager",
+    "contact": "Contact",
+    "noData": "Not available",
+    "commission": "Commission",
+    "months6": "6-month lease {{value}}%",
+    "months12": "12-month lease {{value}}%"
   },
   "cities": {
     "hcm": "Ho Chi Minh City"

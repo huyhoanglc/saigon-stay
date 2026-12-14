@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useFavorites } from "../context/FavoritesContext";
+import { useStaffRoomInfo } from "../hooks/useStaffRoomInfo";
 import Container from "../components/Container";
 import RoomCard from "../components/RoomCard";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -10,6 +11,8 @@ export default function FavoritesPage() {
   const { t } = useTranslation();
   const { favorites, clearFavorites } = useFavorites();
   const { askConfirm, dialogProps } = useConfirm();
+  // Nhân viên: số nhà + hoa hồng trên từng thẻ (khách thì luôn rỗng)
+  const staffInfo = useStaffRoomInfo(favorites);
 
   function handleClear() {
     askConfirm({
@@ -41,7 +44,7 @@ export default function FavoritesPage() {
     content = (
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
         {favorites.map((room) => (
-          <RoomCard key={room._id} room={room} />
+          <RoomCard key={room._id} room={room} staffInfo={staffInfo[room._id]} />
         ))}
       </div>
     );

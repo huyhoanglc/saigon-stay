@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { useRoom } from "../hooks/useRoom";
 import { useFavorites } from "../context/FavoritesContext";
 import { useAuth } from "../hooks/useAuth";
+import { useStaffRoomInfo } from "../hooks/useStaffRoomInfo";
 import { isStaff } from "../utils/roles";
 import Container from "../components/Container";
 import RoomSection from "../components/RoomSection";
 import RoomGallery from "../components/detail/RoomGallery";
 import InquiryForm from "../components/detail/InquiryForm";
 import ShareBox from "../components/detail/ShareBox";
+import StaffInfoCard from "../components/detail/StaffInfoCard";
 
 // Bản đồ vị trí dùng thư viện Leaflet khá nặng: tải riêng, trang chi tiết hiện trước rồi bản đồ hiện sau
 const LocationMap = lazy(() => import("../components/detail/LocationMap"));
@@ -67,6 +69,14 @@ export default function RoomDetailPage() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { user } = useAuth();
   const language = i18n.language;
+
+  // Nhân viên: số nhà, vị trí thật, liên hệ, hoa hồng (khách thì luôn rỗng, không gọi API).
+  // Gọi hook trước các lệnh return sớm bên dưới (hook phải được gọi theo cùng thứ tự mỗi lần vẽ).
+  const roomList = [];
+  if (room) {
+    roomList.push(room);
+  }
+  const staffInfoById = useStaffRoomInfo(roomList);
 
   // Nhân viên (sale / editor / admin) thấy khung chia sẻ đầy đủ, khách chỉ có nút sao chép link
   let showFullShare = false;
@@ -134,6 +144,12 @@ export default function RoomDetailPage() {
   }
 
   const building = room.building;
+
+  const staffInfo = staffInfoById[room._id];
+  let exactLocation = null;
+  if (staffInfo && staffInfo.location) {
+    exactLocation = staffInfo.location;
+  }
 
   // ===== Tiêu đề, địa chỉ =====
   let title = room.title;
@@ -487,12 +503,15 @@ export default function RoomDetailPage() {
               </div>
             </div>
 
-            {/* Vị trí: ghim tuyến đường (không phải địa chỉ chính xác của căn hộ) */}
+            <StaffInfoCard info={staffInfo} address={building.address} />
+
+            {/* Vị trí: khách thấy ghim tuyến đường, nhân viên thấy vị trí thật của tòa (nếu đã nhập tọa độ) */}
             <Suspense fallback={null}>
               <LocationMap
                 street={building.address.street}
                 ward={building.address.ward || ""}
                 area={building.address.area}
+                exactLocation={exactLocation}
               />
             </Suspense>
 
@@ -525,7 +544,7 @@ export default function RoomDetailPage() {
 
       <RoomSection
         title={t("detail.otherRooms")}
-        params={{ building: building._id, exclude: room._id, limit: 10 }}
+        params={{ building: building._id, exclude: room._id, limit: 10, grouped: true }}
       />
     </Container>
   );
