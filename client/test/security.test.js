@@ -30,7 +30,7 @@ function parseCsp(value) {
 }
 
 for (const app of [
-  { name: "web khách", path: "../vercel.json", extraImg: "https://*.tile.openstreetmap.org" },
+  { name: "web khách", path: "../vercel.json", extraImg: "https://*.tile.openstreetmap.org", extraImg2: "https://*.basemaps.cartocdn.com" },
   { name: "web admin", path: "../../admin/vercel.json", extraImg: "https://drive.google.com" },
 ]) {
   test(app.name + ": đủ header bảo mật", () => {
@@ -50,7 +50,7 @@ for (const app of [
     assert.deepEqual(csp["object-src"], ["'none'"]);
     assert.deepEqual(csp["frame-ancestors"], ["'none'"]);
     // Ảnh phòng / avatar (Cloudinary), avatar Google, avatar Zalo, xem trước ảnh vừa chọn (blob:)
-    for (const source of ["https://res.cloudinary.com", "https://*.googleusercontent.com", "https://*.zadn.vn", "blob:", app.extraImg]) {
+    for (const source of ["https://res.cloudinary.com", "https://*.googleusercontent.com", "https://*.zadn.vn", "blob:", app.extraImg, app.extraImg2 || app.extraImg]) {
       assert.ok(csp["img-src"].includes(source), "img-src thiếu " + source);
     }
     // Upload ảnh thẳng lên Cloudinary

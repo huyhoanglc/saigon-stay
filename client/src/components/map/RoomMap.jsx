@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MapContainer, TileLayer, Marker, GeoJSON, Polygon, ZoomControl, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, GeoJSON, Polygon, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { formatShort } from "../../utils/format";
 import { pinKey } from "./pinKey";
 import HideLeafletPrefix from "./HideLeafletPrefix";
+import BaseTiles from "./BaseTiles";
 
 // Trung tâm TP.HCM (chợ Bến Thành), dùng khi chưa có ghim nào
 const HCMC_CENTER = [10.7769, 106.7009];
@@ -197,6 +198,20 @@ function FitView({ pins, shapes }) {
   return null;
 }
 
+// Khung bản đồ đổi kích thước (vd thu gọn / mở danh sách bên trái) thì báo Leaflet đo lại,
+// không thì phần mới lộ ra sẽ trống, không có ô bản đồ
+function ResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 // Kiểu vẽ khu vực đang lọc: nét trắng to bên dưới (quầng) + nét xanh đậm bên trên,
 // để viền nổi rõ trên mọi nền (công viên, sông cũng màu xanh)
 const HALO_STYLE = { color: "#ffffff", weight: 8, opacity: 0.95, fill: false, lineCap: "round", lineJoin: "round" };
@@ -287,15 +302,10 @@ export default function RoomMap({ pins, shapes, selectedStreet, selectedWard, hi
       zoomControl={false}
       className="h-full w-full"
     >
-      {/* Bản đồ nền miễn phí của OpenStreetMap (bắt buộc ghi nguồn).
-          Lớp "map-tiles" làm dịu màu bằng CSS (index.css) để ghim nổi bật hơn */}
-      <TileLayer
-        className="map-tiles"
-        attribution="&copy; OpenStreetMap"
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        maxZoom={MAX_ZOOM}
-      />
+      {/* Nền OpenStreetMap, bị chặn thì tự chuyển sang CARTO */}
+      <BaseTiles maxZoom={MAX_ZOOM} />
       <HideLeafletPrefix />
+      <ResizeWatcher />
       {/* Góc dưới phải đã có nút nổi của trang, nên đặt nút zoom ở góc trên */}
       <ZoomControl position="topright" />
       <ShapeLayer shapes={shapes} />
