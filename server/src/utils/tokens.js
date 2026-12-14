@@ -88,10 +88,27 @@ export function issueSession(req, res, user, body) {
 // Có giá trị này thì web khách (saigonstay.huyhoanggia.id.vn) và web admin (admin.saigonstay.huyhoanggia.id.vn)
 // dùng chung 1 phiên: đăng nhập bên này, sang bên kia không phải đăng nhập lại.
 // Để trống (lúc dev) thì cookie chỉ thuộc về host hiện tại, localhost khác cổng vẫn dùng chung.
-function getAuthCookieOptions() {
+//
+// Request tới từ localhost thì BỎ QUA COOKIE_DOMAIN: trình duyệt từ chối cookie có domain
+// ".saigonstay..." khi đang ở localhost, đăng nhập (mật khẩu hay Google) xong vẫn như chưa đăng nhập.
+// Nhờ vậy chép nguyên .env của production về máy vẫn đăng nhập được.
+function getCookieDomain(res) {
+  const domain = process.env.COOKIE_DOMAIN;
+  if (!domain) {
+    return "";
+  }
+  const hostname = res.req.hostname;
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return "";
+  }
+  return domain;
+}
+
+function getAuthCookieOptions(res) {
   const options = getCookieOptions();
-  if (process.env.COOKIE_DOMAIN) {
-    options.domain = process.env.COOKIE_DOMAIN;
+  const domain = getCookieDomain(res);
+  if (domain !== "") {
+    options.domain = domain;
   }
   return options;
 }
@@ -99,7 +116,7 @@ function getAuthCookieOptions() {
 // Xoá cookie cũ kiểu chỉ thuộc 1 host (đặt trước khi có COOKIE_DOMAIN),
 // nếu không trình duyệt sẽ gửi kèm cả 2 bản và server có thể đọc nhầm bản cũ.
 function clearHostOnlyCookies(res) {
-  if (!process.env.COOKIE_DOMAIN) {
+  if (getCookieDomain(res) === "") {
     return;
   }
   const options = getCookieOptions();
@@ -109,7 +126,7 @@ function clearHostOnlyCookies(res) {
 
 export function setAuthCookies(res, user) {
   clearHostOnlyCookies(res);
-  const options = getAuthCookieOptions();
+  const options = getAuthCookieOptions(res);
 
   res.cookie(ACCESS_COOKIE, createAccessToken(user), {
     ...options,
@@ -126,7 +143,7 @@ export function setAuthCookies(res, user) {
 
 export function clearAuthCookies(res) {
   clearHostOnlyCookies(res);
-  const options = getAuthCookieOptions();
+  const options = getAuthCookieOptions(res);
 
   res.clearCookie(ACCESS_COOKIE, { ...options, path: "/" });
   res.clearCookie(REFRESH_COOKIE, { ...options, path: REFRESH_COOKIE_PATH });
