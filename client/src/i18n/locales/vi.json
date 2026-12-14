@@ -623,6 +623,8 @@
     "allRooms": "Tất cả căn hộ",
     "selectHint": "Bấm vào một ghim để xem các căn hộ trên tuyến đường đó.",
     "clearSelection": "Bỏ chọn tuyến đường",
+    "hideList": "Thu gọn danh sách",
+    "showList": "Hiện danh sách",
     "zoomIn": "Phóng to khu vực này",
     "unmapped_one": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường).",
     "unmapped_other": "{{count}} phòng chưa hiện trên bản đồ (đang cập nhật vị trí tuyến đường).",
