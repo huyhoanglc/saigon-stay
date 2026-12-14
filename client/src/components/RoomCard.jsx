@@ -126,6 +126,15 @@ export default function RoomCard({ room, staffInfo }) {
     );
   }
 
+  // Nhân viên: tên tòa đã là "Tên đường, Khu vực" thì ghép số nhà vào đầu tiêu đề (tô vàng),
+  // khung vàng bên dưới khỏi ghi lại địa chỉ (chỉ còn hoa hồng)
+  let housePrefix = null;
+  let noteHidesAddress = false;
+  if (staffInfo && staffInfo.houseNumber && title.startsWith(building.address.street)) {
+    housePrefix = <span className="text-amber-700 dark:text-amber-400">{staffInfo.houseNumber} </span>;
+    noteHidesAddress = true;
+  }
+
   let hasDiscount = false;
   if (room.originalPrice && room.originalPrice > room.price) {
     hasDiscount = true;
@@ -221,12 +230,13 @@ export default function RoomCard({ room, staffInfo }) {
             draggable={false}
             className="after:absolute after:inset-0 after:content-[''] group-hover:text-emerald-700 dark:group-hover:text-emerald-400"
           >
+            {housePrefix}
             {title}
           </Link>
         </h3>
         {groupLine}
 
-        <StaffRoomNote info={staffInfo} street={building.address.street} />
+        <StaffRoomNote info={staffInfo} street={building.address.street} hideAddress={noteHidesAddress} />
 
         {feeRow}
 

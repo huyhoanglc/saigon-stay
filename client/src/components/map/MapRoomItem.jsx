@@ -51,15 +51,38 @@ export default function MapRoomItem({ room, highlighted, onHover, staffInfo }) {
     metaParts.push(room.size + " m²");
   }
 
-  // Nhân viên: ghi luôn số nhà vào dòng địa chỉ (vd "89/6 Cách Mạng Tháng Tám"), tô màu vàng để biết là thông tin nội bộ
-  let addressText = building.address.street;
-  let addressClass = "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400";
+  // Tên tòa nhập từ Excel thường đã là "Tên đường, Khu vực" (vd "Lê Văn Sỹ, Quận 3"),
+  // khi đó không ghi lại tên đường ở dòng dưới nữa cho khỏi lặp.
+  const street = building.address.street;
+  const titleHasStreet = title.startsWith(street);
+  let houseNumber = "";
   if (staffInfo && staffInfo.houseNumber) {
-    addressText = staffInfo.houseNumber + " " + addressText;
-    addressClass = "mt-0.5 truncate text-xs font-semibold text-amber-700 dark:text-amber-400";
+    houseNumber = staffInfo.houseNumber;
+  }
+
+  // Nhân viên: số nhà ghép thẳng vào đầu tiêu đề ("413/8 Lê Văn Sỹ, Quận 3 · P103"), tô vàng để biết là thông tin nội bộ
+  let housePrefix = null;
+  if (houseNumber !== "" && titleHasStreet) {
+    housePrefix = <span className="text-amber-700 dark:text-amber-400">{houseNumber} </span>;
+  }
+
+  // Dòng địa chỉ bên dưới: chỉ còn phần tiêu đề chưa có (phường, hoặc đường nếu tên tòa không chứa đường)
+  const addressParts = [];
+  let addressClass = "mt-0.5 truncate text-xs text-slate-500 dark:text-slate-400";
+  if (!titleHasStreet) {
+    if (houseNumber !== "") {
+      addressParts.push(houseNumber + " " + street);
+      addressClass = "mt-0.5 truncate text-xs font-semibold text-amber-700 dark:text-amber-400";
+    } else {
+      addressParts.push(street);
+    }
   }
   if (building.address.ward) {
-    addressText = addressText + ", " + building.address.ward;
+    addressParts.push(building.address.ward);
+  }
+  let addressLine = null;
+  if (addressParts.length > 0) {
+    addressLine = <p className={addressClass}>{addressParts.join(", ")}</p>;
   }
 
   let statusText = t("room.moveInNow");
@@ -120,9 +143,10 @@ export default function MapRoomItem({ room, highlighted, onHover, staffInfo }) {
         <Link to={"/rooms/" + room._id} className="min-w-0">
           <p className="truncate text-xs text-slate-500 dark:text-slate-400">{metaParts.join(" · ")}</p>
           <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-slate-900 group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
+            {housePrefix}
             {title}
           </h3>
-          <p className={addressClass}>{addressText}</p>
+          {addressLine}
           {groupLine}
         </Link>
         <div className="mt-1.5">
