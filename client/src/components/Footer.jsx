@@ -20,7 +20,8 @@ export default function Footer() {
         { to: "/", label: t("nav.rooms") },
         { to: "/map", label: t("nav.map") },
         { to: "/favorites", label: t("nav.favorites") },
-        { to: "/jobs", label: t("nav.jobs") },
+        // Tạm ẩn "Tuyển dụng" (trang chưa có nội dung). Làm xong thì thêm lại:
+        // { to: "/jobs", label: t("nav.jobs") },
       ],
     },
     {

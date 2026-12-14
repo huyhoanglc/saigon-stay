@@ -56,7 +56,8 @@ export default function Header() {
     { to: "/", label: t("nav.rooms"), end: true },
     { to: "/map", label: t("nav.map"), end: false },
     { to: "/favorites", label: t("nav.favorites"), end: false },
-    { to: "/jobs", label: t("nav.jobs"), end: false },
+    // Tạm ẩn "Tuyển dụng" (trang chưa có nội dung). Làm xong thì thêm lại:
+    // { to: "/jobs", label: t("nav.jobs"), end: false },
   ];
 
   function handleToggleMenu() {
