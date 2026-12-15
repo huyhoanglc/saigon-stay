@@ -316,7 +316,7 @@ export default function RoomMap({ pins, shapes, selectedStreet, selectedWard, hi
       zoomControl={false}
       className="h-full w-full"
     >
-      {/* Nền OpenStreetMap, bị chặn thì tự chuyển sang CARTO */}
+      {/* Nền OpenStreetMap, bị chặn thì tự chuyển sang nguồn dự phòng */}
       <BaseTiles maxZoom={MAX_ZOOM} />
       <HideLeafletPrefix />
       <ResizeWatcher />

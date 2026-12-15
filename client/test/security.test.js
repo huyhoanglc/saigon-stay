@@ -30,7 +30,7 @@ function parseCsp(value) {
 }
 
 for (const app of [
-  { name: "web khách", path: "../vercel.json", extraImg: "https://*.tile.openstreetmap.org", extraImg2: "https://*.basemaps.cartocdn.com" },
+  { name: "web khách", path: "../vercel.json", extraImg: "https://*.tile.openstreetmap.org", extraImg2: "https://*.tile.openstreetmap.fr" },
   { name: "web admin", path: "../../admin/vercel.json", extraImg: "https://drive.google.com" },
 ]) {
   test(app.name + ": đủ header bảo mật", () => {
