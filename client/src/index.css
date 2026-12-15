@@ -16,6 +16,15 @@ html.dark {
   color-scheme: dark;
 }
 
+/* iPhone tự phóng to trang khi bấm vào ô nhập có chữ nhỏ hơn 16px, nên trên điện thoại để đúng 16px */
+@media (max-width: 639px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Ẩn thanh cuộn ngang của slider */
 .no-scrollbar {
   scrollbar-width: none;

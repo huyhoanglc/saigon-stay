@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
@@ -67,6 +67,7 @@ export default function MapPage() {
   const [page, setPage] = useState(1);
   // Máy tính: thu gọn cột danh sách bên trái để xem bản đồ toàn màn hình
   const [listOpen, setListOpen] = useState(true);
+  const listTitleRef = useRef(null);
 
   // Nhân viên (sale / editor / admin): ghim theo từng tòa nhà ở vị trí thật + số nhà, hoa hồng trong danh sách.
   // Khách: ghim theo tuyến đường như cũ.
@@ -213,12 +214,23 @@ export default function MapPage() {
     setPage(1);
   }
 
+  // Điện thoại / máy tính bảng: danh sách nằm dưới bản đồ nên phải cuộn tới thì khách mới thấy.
+  // Trả về false nếu đang ở màn máy tính (danh sách nằm cạnh bản đồ, không cần cuộn).
+  function scrollToListOnSmallScreen() {
+    if (window.matchMedia("(min-width: 1024px)").matches || !listTitleRef.current) {
+      return false;
+    }
+    listTitleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+
   // Bấm ghim = chọn đúng đường + phường của ghim đó.
   // Danh sách đang thu gọn thì mở ra để thấy các căn hộ trên đường vừa chọn.
   function handleSelectPin(pin) {
     setFilters({ ...filters, street: pin.street, ward: pin.ward });
     setPage(1);
     setListOpen(true);
+    scrollToListOnSmallScreen();
   }
 
   // Nút X trên bản đồ: bỏ đường trước, chưa chọn đường thì bỏ phường
@@ -241,7 +253,9 @@ export default function MapPage() {
 
   function handlePageChange(newPage) {
     setPage(newPage);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!scrollToListOnSmallScreen()) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   // ===== Danh sách phòng =====
@@ -440,33 +454,33 @@ export default function MapPage() {
         <section className="space-y-5 px-4 py-6 sm:px-6 lg:w-130 2xl:w-155">
           <h1 className="text-2xl font-bold">{t("map.title")}</h1>
 
-          <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} />
+          <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS}>
+            {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
+            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
+              {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
+              <SearchSelect
+                label={t("map.ward")}
+                value={filters.ward}
+                options={wardOptions}
+                onChange={handleWardChange}
+                allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
+                searchPlaceholder={t("map.searchWard")}
+                emptyText={t("map.noMatch")}
+                disabled={wardOptions.length === 0}
+              />
+              <SearchSelect
+                label={t("map.street")}
+                value={filters.street}
+                options={streetOptions}
+                onChange={handleStreetChange}
+                allLabel={t("map.allStreets")}
+                searchPlaceholder={t("map.searchStreet")}
+                emptyText={t("map.noMatch")}
+              />
+            </div>
+          </RoomFilters>
 
-          {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
-          <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
-            {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
-            <SearchSelect
-              label={t("map.ward")}
-              value={filters.ward}
-              options={wardOptions}
-              onChange={handleWardChange}
-              allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
-              searchPlaceholder={t("map.searchWard")}
-              emptyText={t("map.noMatch")}
-              disabled={wardOptions.length === 0}
-            />
-            <SearchSelect
-              label={t("map.street")}
-              value={filters.street}
-              options={streetOptions}
-              onChange={handleStreetChange}
-              allLabel={t("map.allStreets")}
-              searchPlaceholder={t("map.searchStreet")}
-              emptyText={t("map.noMatch")}
-            />
-          </div>
-
-          <div className="space-y-1">
+          <div ref={listTitleRef} className="scroll-mt-20 space-y-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-bold">{listTitle}</h2>

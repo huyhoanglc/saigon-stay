@@ -272,6 +272,15 @@ export default function Header() {
           <LanguageSwitcher />
         </div>
 
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="mt-1 flex w-full items-center justify-between rounded-lg px-4 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:hidden"
+        >
+          {themeLabel}
+          {themeIcon}
+        </button>
+
         {mobileAccount}
       </div>
     );

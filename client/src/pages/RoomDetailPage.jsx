@@ -484,7 +484,7 @@ export default function RoomDetailPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 min-[360px]:flex-row">
                 <button
                   type="button"
                   onClick={handleToggleFavorite}

@@ -41,10 +41,10 @@ export default function FloatingButtons() {
     baseButtonClass +
     " bg-emerald-600 text-white shadow-lg shadow-emerald-600/30 ring-4 ring-emerald-600/10 hover:bg-emerald-500 hover:shadow-xl hover:shadow-emerald-500/40";
 
-  // Nút theme: trắng, viền nhẹ
+  // Nút theme: trắng, viền nhẹ. Điện thoại thì ẩn (đã có trong menu của Header) cho khỏi che nội dung
   const themeButtonClass =
     baseButtonClass +
-    " border border-slate-200 bg-white text-slate-700 shadow-lg hover:shadow-xl dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300";
+    " max-sm:hidden border border-slate-200 bg-white text-slate-700 shadow-lg hover:shadow-xl dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300";
 
   let themeIcon;
   let themeLabel;

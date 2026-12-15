@@ -141,6 +141,7 @@
     "TOO_MANY_IDS": "Too many rooms requested at once"
   },
   "filters": {
+    "title": "Filters",
     "area": "Area",
     "allAreas": "All areas",
     "layout": "Room type",

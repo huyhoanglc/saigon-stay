@@ -127,6 +127,8 @@ export default function LocationMap({ street, ward, area, exactLocation }) {
           zoom={16}
           maxZoom={18}
           scrollWheelZoom={false}
+          // Điện thoại: 1 ngón để cuộn trang (không bị kẹt trong bản đồ), 2 ngón vẫn phóng to được
+          dragging={!L.Browser.mobile}
           zoomControl={false}
           className="h-full w-full"
         >

@@ -141,6 +141,7 @@
     "TOO_MANY_IDS": "Hỏi quá nhiều phòng một lần"
   },
   "filters": {
+    "title": "Bộ lọc",
     "area": "Khu vực",
     "allAreas": "Tất cả khu vực",
     "layout": "Loại phòng",
