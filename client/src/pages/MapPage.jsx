@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { useRooms } from "../hooks/useRooms";
@@ -45,7 +45,8 @@ function sortVietnamese(list) {
   return list;
 }
 
-// Bản đồ căn hộ kiểu Airbnb: danh sách bên trái, bản đồ bên phải đứng yên khi cuộn.
+// Bản đồ căn hộ: bộ lọc nằm ngang trên cùng, danh sách bên trái (cuộn riêng), bản đồ bên phải.
+// Dưới 1024px thì xếp dọc: bộ lọc, bản đồ, danh sách.
 // Mỗi ghim là 1 tuyến đường (không phải vị trí thật của căn hộ).
 // Lọc quận / phường / đường thì bản đồ vẽ viền khu đó và phóng tới. Bấm ghim = chọn đường đó.
 export default function MapPage() {
@@ -68,6 +69,14 @@ export default function MapPage() {
   // Máy tính: thu gọn cột danh sách bên trái để xem bản đồ toàn màn hình
   const [listOpen, setListOpen] = useState(true);
   const listTitleRef = useRef(null);
+  const listScrollRef = useRef(null);
+
+  // Đổi bộ lọc / sang trang thì danh sách về lại đầu (máy tính: danh sách có thanh cuộn riêng)
+  useEffect(() => {
+    if (listScrollRef.current) {
+      listScrollRef.current.scrollTop = 0;
+    }
+  }, [filters, page]);
 
   // Nhân viên (sale / editor / admin): ghim theo từng tòa nhà ở vị trí thật + số nhà, hoa hồng trong danh sách.
   // Khách: ghim theo tuyến đường như cũ.
@@ -215,13 +224,12 @@ export default function MapPage() {
   }
 
   // Điện thoại / máy tính bảng: danh sách nằm dưới bản đồ nên phải cuộn tới thì khách mới thấy.
-  // Trả về false nếu đang ở màn máy tính (danh sách nằm cạnh bản đồ, không cần cuộn).
+  // Màn máy tính thì danh sách nằm cạnh bản đồ, không cần cuộn trang.
   function scrollToListOnSmallScreen() {
     if (window.matchMedia("(min-width: 1024px)").matches || !listTitleRef.current) {
-      return false;
+      return;
     }
     listTitleRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    return true;
   }
 
   // Bấm ghim = chọn đúng đường + phường của ghim đó.
@@ -253,9 +261,7 @@ export default function MapPage() {
 
   function handlePageChange(newPage) {
     setPage(newPage);
-    if (!scrollToListOnSmallScreen()) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    scrollToListOnSmallScreen();
   }
 
   // ===== Danh sách phòng =====
@@ -425,75 +431,86 @@ export default function MapPage() {
   let listPanelClass =
     "lg:shrink-0 lg:overflow-hidden lg:border-slate-200 lg:transition-[width,opacity,visibility] lg:duration-300 lg:ease-in-out lg:dark:border-slate-800";
   if (listOpen) {
-    listPanelClass = listPanelClass + " lg:w-130 lg:border-r lg:opacity-100 2xl:w-155";
+    listPanelClass = listPanelClass + " lg:w-110 lg:border-r lg:opacity-100 2xl:w-130";
   } else {
     listPanelClass = listPanelClass + " lg:invisible lg:w-0 lg:opacity-0";
   }
 
   return (
-    <div className="flex flex-col lg:flex-row">
-      {/* Bản đồ: điện thoại nằm trên, máy tính nằm bên phải và đứng yên khi cuộn danh sách.
-          isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header */}
-      <div className="relative isolate order-first h-[55vh] lg:order-last lg:sticky lg:top-16 lg:h-[calc(100vh-4rem)] lg:min-w-0 lg:flex-1">
-        <RoomMap
-          pins={visiblePins}
-          shapes={shapes}
-          selectedStreet={filters.street}
-          selectedWard={filters.ward}
-          highlightKey={hoveredKey}
-          onSelectPin={handleSelectPin}
-        />
-        {statusChip}
-        {locationChip}
-        {listToggle}
-        {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
-        <PrivacyNote staff={staff} />
+    // Máy tính: cả trang vừa đúng 1 màn hình (trừ header 4rem), phần dưới thanh lọc tự lấp chỗ còn lại
+    <div className="flex flex-col lg:h-[calc(100dvh-4rem)] lg:min-h-128">
+      <h1 className="sr-only">{t("map.title")}</h1>
+
+      {/* z-20: danh sách xổ xuống của các ô lọc phải nằm trên bản đồ */}
+      <div className="relative z-20 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+        <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS} bar>
+          {/* Lọc sâu hơn quận: phường mới và tuyến đường.
+              Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô phường lại */}
+          <div className="min-w-0 lg:w-44">
+            <SearchSelect
+              label={t("map.ward")}
+              value={filters.ward}
+              options={wardOptions}
+              onChange={handleWardChange}
+              allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
+              searchPlaceholder={t("map.searchWard")}
+              emptyText={t("map.noMatch")}
+              disabled={wardOptions.length === 0}
+            />
+          </div>
+          <div className="min-w-0 lg:w-48">
+            <SearchSelect
+              label={t("map.street")}
+              value={filters.street}
+              options={streetOptions}
+              onChange={handleStreetChange}
+              allLabel={t("map.allStreets")}
+              searchPlaceholder={t("map.searchStreet")}
+              emptyText={t("map.noMatch")}
+            />
+          </div>
+        </RoomFilters>
       </div>
 
-      <div className={listPanelClass}>
-        <section className="space-y-5 px-4 py-6 sm:px-6 lg:w-130 2xl:w-155">
-          <h1 className="text-2xl font-bold">{t("map.title")}</h1>
+      <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:flex-row">
+        {/* Bản đồ: điện thoại nằm trên danh sách, máy tính nằm bên phải.
+            isolate: gom các lớp z-index của Leaflet lại để bản đồ không đè lên header */}
+        <div className="relative isolate order-first h-[55vh] lg:order-last lg:h-auto lg:min-w-0 lg:flex-1">
+          <RoomMap
+            pins={visiblePins}
+            shapes={shapes}
+            selectedStreet={filters.street}
+            selectedWard={filters.ward}
+            highlightKey={hoveredKey}
+            onSelectPin={handleSelectPin}
+          />
+          {statusChip}
+          {locationChip}
+          {listToggle}
+          {/* Chú thích: ghim là tuyến đường, không phải vị trí căn hộ */}
+          <PrivacyNote staff={staff} />
+        </div>
 
-          <RoomFilters filters={filters} onChange={handleFiltersChange} defaults={DEFAULT_FILTERS}>
-            {/* Lọc sâu hơn quận: phường mới và tuyến đường */}
-            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2">
-              {/* Dữ liệu chưa có phường (nhập từ Excel thiếu phường) thì khoá ô này lại */}
-              <SearchSelect
-                label={t("map.ward")}
-                value={filters.ward}
-                options={wardOptions}
-                onChange={handleWardChange}
-                allLabel={wardOptions.length === 0 ? t("map.noWards") : t("map.allWards")}
-                searchPlaceholder={t("map.searchWard")}
-                emptyText={t("map.noMatch")}
-                disabled={wardOptions.length === 0}
-              />
-              <SearchSelect
-                label={t("map.street")}
-                value={filters.street}
-                options={streetOptions}
-                onChange={handleStreetChange}
-                allLabel={t("map.allStreets")}
-                searchPlaceholder={t("map.searchStreet")}
-                emptyText={t("map.noMatch")}
-              />
-            </div>
-          </RoomFilters>
-
-          <div ref={listTitleRef} className="scroll-mt-20 space-y-1">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="truncate text-lg font-bold">{listTitle}</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400">{listSubtitle}</p>
+        <div className={listPanelClass}>
+          <section
+            ref={listScrollRef}
+            className="space-y-4 px-4 py-5 lg:h-full lg:w-110 lg:overflow-y-auto 2xl:w-130"
+          >
+            <div ref={listTitleRef} className="scroll-mt-20 space-y-1">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="truncate text-lg font-bold">{listTitle}</h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">{listSubtitle}</p>
+                </div>
+                {countText}
               </div>
-              {countText}
+              {unmappedNote}
             </div>
-            {unmappedNote}
-          </div>
 
-          {listContent}
-          <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
-        </section>
+            {listContent}
+            <Pagination page={page} totalPages={totalPages} onChange={handlePageChange} />
+          </section>
+        </div>
       </div>
     </div>
   );

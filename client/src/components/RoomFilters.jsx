@@ -4,7 +4,7 @@ import PriceRangeSlider from "./PriceRangeSlider";
 import AreaMultiSelect from "./AreaMultiSelect";
 import CityField from "./CityField";
 import { ChevronDownIcon } from "./Icons";
-import { LAYOUTS } from "../utils/constants";
+import { CITIES, LAYOUTS } from "../utils/constants";
 
 const SORTS = ["newest", "price_asc", "price_desc"];
 
@@ -25,8 +25,10 @@ function countActiveFilters(filters) {
 
 // Điện thoại (< 640px): khung lọc thu gọn sau nút "Bộ lọc" để thấy danh sách phòng ngay.
 // Màn rộng hơn: luôn hiện đủ như cũ.
-// children: ô lọc thêm của từng trang (vd phường / đường ở trang bản đồ), thu gọn chung với khung này.
-export default function RoomFilters({ filters, onChange, defaults, children }) {
+// bar: kiểu thanh ngang ở đầu trang bản đồ. Không có khung viền, từ 1024px nằm trên 1 hàng
+// (không đủ chỗ thì tự xuống hàng), nhỏ hơn 1024px thì thu gọn sau nút "Bộ lọc".
+// children: ô lọc thêm của từng trang (vd phường / đường ở trang bản đồ), nằm ngay sau ô khu vực.
+export default function RoomFilters({ filters, onChange, defaults, bar, children }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
@@ -84,17 +86,40 @@ export default function RoomFilters({ filters, onChange, defaults, children }) {
   }
 
   let chevronClass = "ml-auto h-4 w-4 text-slate-500 transition-transform";
-  let panelClass = "space-y-5";
+  let panelClass = "";
+  let wrapperClass = "space-y-3 sm:space-y-0";
+  let toggleClass =
+    "flex w-full items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100";
+  let boxClass = "grid gap-4 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end";
+  let priceClass = labelClass + " sm:col-span-2";
+  if (bar) {
+    wrapperClass = "space-y-3 lg:space-y-0";
+    toggleClass = toggleClass + " lg:hidden";
+    boxClass = boxClass + " lg:gap-x-3 lg:gap-y-2";
+    // Thanh giá giãn ra lấp chỗ trống của hàng
+    priceClass = priceClass + " lg:min-w-44 lg:max-w-80 lg:flex-1";
+  } else {
+    toggleClass = toggleClass + " sm:hidden";
+    boxClass = boxClass + " rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900";
+    priceClass = priceClass + " lg:w-80";
+  }
   if (open) {
     chevronClass = chevronClass + " rotate-180";
+  } else if (bar) {
+    panelClass = "max-lg:hidden";
   } else {
-    panelClass = panelClass + " max-sm:hidden";
+    panelClass = "max-sm:hidden";
+  }
+
+  // Thành phố: hiện chỉ có TP.HCM nên là nhãn cố định. Thanh ngang thì bỏ nhãn này cho đỡ chật.
+  let cityField = null;
+  if (!bar || CITIES.length > 1) {
+    cityField = <CityField value={filters.city} onChange={handleCityChange} />;
   }
 
   const filterBox = (
-    <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-      {/* Thành phố: hiện chỉ có TP.HCM nên là nhãn cố định */}
-      <CityField value={filters.city} onChange={handleCityChange} />
+    <div className={boxClass}>
+      {cityField}
 
       {/* Chọn được nhiều khu vực, lưu dạng "Quận 3,Quận 10" */}
       <AreaMultiSelect
@@ -102,6 +127,8 @@ export default function RoomFilters({ filters, onChange, defaults, children }) {
         value={filters.area}
         onChange={handleAreaChange}
       />
+
+      {children}
 
       <label className={labelClass}>
         {t("filters.layout")}
@@ -120,7 +147,7 @@ export default function RoomFilters({ filters, onChange, defaults, children }) {
         </select>
       </label>
 
-      <div className={labelClass + " sm:col-span-2 lg:w-80"}>
+      <div className={priceClass}>
         {t("filters.priceRange")}
         <PriceRangeSlider
           minPrice={filters.minPrice}
@@ -156,22 +183,19 @@ export default function RoomFilters({ filters, onChange, defaults, children }) {
   );
 
   return (
-    <div className="space-y-3 sm:space-y-0">
+    <div className={wrapperClass}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:hidden"
+        className={toggleClass}
       >
         {t("filters.title")}
         {countBadge}
         <ChevronDownIcon className={chevronClass} />
       </button>
 
-      <div className={panelClass}>
-        {filterBox}
-        {children}
-      </div>
+      <div className={panelClass}>{filterBox}</div>
     </div>
   );
 }
