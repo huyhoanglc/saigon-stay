@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useTranslation } from "react-i18next";
 import { useChat } from "../../hooks/useChat";
+import { useMobileChatPanel } from "../../hooks/useMobileChatPanel";
 import { CloseIcon, MessageIcon, RotateCcwIcon, SendIcon } from "../Icons";
 import { formatPrice } from "../../utils/format";
 import { MAX_TEXT_LENGTH, MAX_USER_TURNS, countUserMessages, roomIdFromPath } from "../../utils/chat";
@@ -22,6 +23,8 @@ export default function ChatWidget() {
   const [text, setText] = useState("");
   const listRef = useRef(null);
   const inputRef = useRef(null);
+  const panelRef = useRef(null);
+  useMobileChatPanel(open, panelRef, listRef);
 
   const roomId = roomIdFromPath(location.pathname);
   const userTurns = countUserMessages(messages);
@@ -35,9 +38,10 @@ export default function ChatWidget() {
     }
   }, [open, messageCount, sending]);
 
-  // Mở khung thì đặt con trỏ vào ô nhập
+  // Mở khung thì đặt con trỏ vào ô nhập. Điện thoại thì không: bàn phím bật lên ngay sẽ che mất
+  // lời chào và các câu gợi ý
   useEffect(() => {
-    if (open && inputRef.current) {
+    if (open && inputRef.current && window.matchMedia("(min-width: 640px)").matches) {
       inputRef.current.focus();
     }
   }, [open]);
@@ -116,10 +120,10 @@ export default function ChatWidget() {
     return (
       <div className="mt-2 space-y-2">
         {message.rooms.map((room) => {
-          let image = <span className="h-12 w-16 shrink-0 rounded-md bg-slate-200 dark:bg-slate-700" aria-hidden="true" />;
+          let image = <span className="h-16 w-20 shrink-0 rounded-md bg-slate-200 dark:bg-slate-700" aria-hidden="true" />;
           if (room.image) {
             image = (
-              <img src={room.image} alt="" loading="lazy" className="h-12 w-16 shrink-0 rounded-md bg-slate-200 object-cover dark:bg-slate-700" />
+              <img src={room.image} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-md bg-slate-200 object-cover dark:bg-slate-700" />
             );
           }
           let subtitle = room.area;
@@ -135,11 +139,11 @@ export default function ChatWidget() {
             >
               {image}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-slate-800 dark:text-slate-100">{room.title}</span>
+                <span className="line-clamp-2 text-sm font-medium text-slate-800 dark:text-slate-100">{room.title}</span>
                 <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{subtitle}</span>
-              </span>
-              <span className="shrink-0 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                {formatPrice(room.price, i18n.language)}
+                <span className="mt-0.5 block text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                  {formatPrice(room.price, i18n.language)}
+                </span>
               </span>
             </Link>
           );
@@ -153,7 +157,7 @@ export default function ChatWidget() {
     if (message.role === "user") {
       return (
         <div key={index} className="flex justify-end">
-          <p className="max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-emerald-600 px-3.5 py-2 text-sm text-white">
+          <p className="max-w-[85%] whitespace-pre-line wrap-anywhere rounded-2xl rounded-br-md bg-emerald-600 px-3.5 py-2 text-sm text-white">
             {message.text}
           </p>
         </div>
@@ -180,7 +184,7 @@ export default function ChatWidget() {
       }
       body = (
         <>
-          <p className="whitespace-pre-line text-sm text-slate-800 dark:text-slate-100">{replyText}</p>
+          <p className="whitespace-pre-line wrap-anywhere text-sm text-slate-800 dark:text-slate-100">{replyText}</p>
           {renderRooms(message)}
         </>
       );
@@ -229,7 +233,7 @@ export default function ChatWidget() {
               key={suggestion}
               type="button"
               onClick={() => handleSuggestion(suggestion)}
-              className="rounded-full border border-emerald-300 px-3 py-1 text-left text-xs text-emerald-800 transition hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
+              className="rounded-full border border-emerald-300 px-3 py-2 text-left text-sm text-emerald-800 sm:py-1 sm:text-xs transition hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/30"
             >
               {suggestion}
             </button>
@@ -275,13 +279,14 @@ export default function ChatWidget() {
       {toggleButton}
       <section
         id="chat-panel"
+        ref={panelRef}
         role="dialog"
         aria-labelledby="chat-title"
         onKeyDown={handleKeyDown}
-        className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-900 sm:inset-auto sm:bottom-5 sm:right-20 sm:h-[min(38rem,calc(100vh-6rem))] sm:w-[24rem] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl sm:dark:border-slate-700"
+        className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-white dark:bg-slate-900 sm:inset-auto sm:bottom-5 sm:right-20 sm:h-[min(38rem,calc(100dvh-6rem))] sm:w-[24rem] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-2xl sm:dark:border-slate-700"
       >
         {/* Đầu khung */}
-        <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+        <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-2.5 dark:border-slate-800 sm:py-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white">
             <MessageIcon className="h-4 w-4" />
           </span>
@@ -294,7 +299,7 @@ export default function ChatWidget() {
           <button
             type="button"
             onClick={handleReset}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 sm:h-8 sm:w-8 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label={t("chat.reset")}
             title={t("chat.reset")}
           >
@@ -303,7 +308,7 @@ export default function ChatWidget() {
           <button
             type="button"
             onClick={handleClose}
-            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-500 sm:h-8 sm:w-8 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
             aria-label={t("chat.close")}
             title={t("chat.close")}
           >
@@ -313,7 +318,7 @@ export default function ChatWidget() {
         {roomNote}
 
         {/* Tin nhắn. aria-live: trình đọc màn hình đọc câu trả lời mới */}
-        <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+        <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
           {intro}
           {messages.map((message, index) => renderMessage(message, index))}
           {typing}
@@ -321,7 +326,7 @@ export default function ChatWidget() {
 
         {limitNote}
         {/* Ô nhập */}
-        <form onSubmit={handleSubmit} className="border-t border-slate-200 p-3 dark:border-slate-800">
+        <form onSubmit={handleSubmit} className="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
           <div className="flex items-end gap-2">
             <label htmlFor="chat-input" className="sr-only">
               {t("chat.placeholder")}
@@ -336,12 +341,12 @@ export default function ChatWidget() {
               disabled={limitReached}
               autoComplete="off"
               placeholder={t("chat.placeholder")}
-              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 max-sm:h-11 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
             <button
               type="submit"
               disabled={sending || limitReached || text.trim() === ""}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white transition hover:bg-emerald-500 disabled:opacity-50"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 sm:h-9 sm:w-9 text-white transition hover:bg-emerald-500 disabled:opacity-50"
               aria-label={t("chat.send")}
               title={t("chat.send")}
             >
