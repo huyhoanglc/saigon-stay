@@ -9,6 +9,8 @@
     "start": "node src/index.js",
     "seed": "node --env-file=.env src/seed.js",
     "create-admin": "node --env-file=.env src/create-admin.js",
+    "zalo-bot:dev": "node --env-file=.env src/zalo-bot-dev.js",
+    "zalo-bot:webhook": "node --env-file=.env src/zalo-bot-webhook.js",
     "test": "node --test"
   },
   "engines": {

@@ -1,0 +1,322 @@
+// Xử lý từng tin gửi cho bot Zalo: gom tin, đọc, hỏi lại, rồi ghi khi được "ok".
+import Building from "../models/Building.js";
+import Room from "../models/Room.js";
+import ZaloBotChat from "../models/ZaloBotChat.js";
+import ZaloBotProposal from "../models/ZaloBotProposal.js";
+import { toKey } from "../import/roHang.js";
+import { buildingLogLabel } from "../utils/activityLog.js";
+import { splitListings, parseListing, readLayouts } from "./parseMessage.js";
+import { findBuildings, readNewAddress } from "./findAddress.js";
+import { buildPlan, isEmptyPlan } from "./buildPlan.js";
+import { describePlan } from "./describePlan.js";
+import { applyProposal, undoProposal } from "./applyPlan.js";
+import { isAllowedSender, sendBotMessage } from "./api.js";
+
+const MAX_SEEN_IDS = 200;
+const MAX_LINES = 300;
+
+const HELP =
+  "Chuyển tiếp tin cập nhật hàng vào đây, hết 1 căn thì gửi === hoặc xong.\n" +
+  "Tao đọc rồi nhắn lại, mày trả lời:\n" +
+  "• ok: ghi hết các căn đang chờ (ok 2: chỉ căn #2)\n" +
+  "• bỏ: bỏ hết các căn đang chờ và tin đang gom (bỏ 2: chỉ căn #2)\n" +
+  "• hoàn tác: trả lại như trước lần ghi gần nhất (hoàn tác 2: căn #2)\n" +
+  "• studio / 1pn / 2pn / 3pn / duplex: trả lời loại phòng cho căn vừa hỏi";
+
+const COMMANDS = { ok: "ok", oke: "ok", okay: "ok", bo: "cancel", huy: "cancel", "hoan tac": "undo", help: "help", "huong dan": "help" };
+
+// Tin là lệnh thì trả { name, number }, không phải thì null
+export function readCommand(text) {
+  const match = toKey(text).match(/^(ok|oke|okay|bo|huy|hoan tac|help|huong dan)\s*#?(\d+)?[.!]?$/);
+  if (!match) {
+    return null;
+  }
+  let number = null;
+  if (match[2]) {
+    number = Number(match[2]);
+  }
+  return { name: COMMANDS[match[1]], number: number };
+}
+
+// Tin chỉ có đúng loại phòng ("studio", "1pn") thì là câu trả lời, không phải tin hàng
+export function readLayoutAnswer(text) {
+  const key = toKey(text);
+  if (!/^(studio|stu|duplex|[1-3]\s*(pn|phong ngu|ngu|br))$/.test(key)) {
+    return null;
+  }
+  return readLayouts(key)[0];
+}
+
+async function loadRooms(buildingId) {
+  return Room.find({ building: buildingId }).select("+commission").sort({ code: 1 }).lean();
+}
+
+// Tìm tòa trong tin. Trả về { building } | { newBuilding, similar } | { reply: lý do không làm được }
+async function locateBuilding(text) {
+  // Chỉ hơn 1.000 tòa, lấy hết rồi so bằng JS cho dễ hiểu
+  const buildings = await Building.find()
+    .select("name address.street address.area +address.houseNumber hasElevator fees")
+    .lean();
+  const found = findBuildings(text, buildings);
+  if (found.matches.length === 1) {
+    return { building: found.matches[0] };
+  }
+
+  const title = "❌ \"" + text.split("\n")[0].slice(0, 60) + "\"\n";
+  if (found.matches.length > 1) {
+    const list = found.matches.slice(0, 5).map(buildingLogLabel).join("\n• ");
+    return { reply: title + "Tin này khớp nhiều tòa:\n• " + list + "\nGhi rõ quận, hoặc tách từng căn bằng === rồi gửi lại." };
+  }
+
+  const similar = found.suggestions.map(buildingLogLabel);
+  const streets = [...new Set(buildings.map((building) => building.address.street))];
+  const address = readNewAddress(text, streets);
+  if (address.problem) {
+    let reply = "Không đọc được địa chỉ. Cần đủ số nhà + tên đường + quận, vd: 284/6 Lê Văn Sỹ Q3";
+    if (address.problem === "area") {
+      reply = "Tòa này chưa có trên web, muốn tạo mới thì phải ghi quận sau tên đường, vd: 284/6 Lê Văn Sỹ Q3";
+    }
+    if (similar.length > 0) {
+      reply = reply + "\nGần giống đang có:\n• " + similar.join("\n• ");
+    }
+    return { reply: title + reply + "\nSửa rồi gửi lại cả căn giúp tao." };
+  }
+  return { newBuilding: address, similar: similar };
+}
+
+// Đọc 1 căn, lưu đề xuất. Trả về câu nhắn lại
+async function proposeListing(chatId, text) {
+  const located = await locateBuilding(text);
+  if (located.reply) {
+    return located.reply;
+  }
+
+  const isNew = Boolean(located.newBuilding);
+  let building = {};
+  let rooms = [];
+  let address;
+  if (isNew) {
+    address = buildingLogLabel({ address: located.newBuilding });
+  } else {
+    building = located.building;
+    rooms = await loadRooms(building._id);
+    address = buildingLogLabel(building);
+  }
+
+  const plan = buildPlan(parseListing(text, new Date()), building, rooms, "");
+  if (plan.error) {
+    return "❌ " + address + "\n" + plan.error;
+  }
+  if (isEmptyPlan(plan) && !plan.needLayout) {
+    return ["✅ " + address + ": trên web đã đúng như tin, không cần sửa.", ...plan.notes].join("\n");
+  }
+
+  const chat = await ZaloBotChat.findOneAndUpdate(
+    { chatId: chatId },
+    { $inc: { lastNumber: 1 } },
+    { returnDocument: "after" },
+  );
+  const proposal = await ZaloBotProposal.create({
+    chatId: chatId,
+    number: chat.lastNumber,
+    text: text,
+    building: building._id,
+    newBuilding: located.newBuilding,
+    similar: located.similar,
+    address: address,
+    plan: JSON.stringify(plan),
+  });
+  return describePlan(proposal.number, address, plan, rooms, isNew, proposal.similar);
+}
+
+// Trả lời loại phòng cho đề xuất đang chờ gần nhất còn thiếu. Không có thì trả null
+async function answerLayout(chatId, layout) {
+  const pending = await ZaloBotProposal.find({ chatId: chatId, state: "pending" }).sort({ number: -1 });
+  const proposal = pending.find((item) => JSON.parse(item.plan).needLayout);
+  if (!proposal) {
+    return null;
+  }
+
+  const isNew = Boolean(proposal.newBuilding);
+  let building = {};
+  let rooms = [];
+  if (!isNew) {
+    building = await Building.findById(proposal.building).select("hasElevator fees").lean();
+    if (!building) {
+      return "❌ Tòa " + proposal.address + " không còn trên web.";
+    }
+    rooms = await loadRooms(proposal.building);
+  }
+  const plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout);
+  if (plan.error) {
+    return "❌ " + proposal.address + "\n" + plan.error;
+  }
+  proposal.plan = JSON.stringify(plan);
+  await proposal.save();
+  return describePlan(proposal.number, proposal.address, plan, rooms, isNew, proposal.similar);
+}
+
+async function runUndo(req, filter) {
+  const proposal = await ZaloBotProposal.findOne({ ...filter, state: "applied" }).sort({ number: -1 });
+  if (!proposal) {
+    return "Không có gì để hoàn tác.";
+  }
+  const problem = await undoProposal(req, proposal);
+  if (problem !== "") {
+    return "❌ #" + proposal.number + " chưa hoàn tác được: " + problem;
+  }
+  return "↩️ Đã hoàn tác #" + proposal.number + " " + proposal.address;
+}
+
+async function runCancel(chatId, filter, number) {
+  const result = await ZaloBotProposal.updateMany({ ...filter, state: "pending" }, { $set: { state: "cancelled" } });
+  if (number !== null) {
+    if (result.modifiedCount === 0) {
+      return "Không có căn #" + number + " đang chờ.";
+    }
+    return "Đã bỏ #" + number + ", không ghi gì lên web.";
+  }
+  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: [], photoCount: 0 } });
+  return "Đã bỏ hết, không ghi gì lên web.";
+}
+
+async function runOk(req, filter) {
+  const proposals = await ZaloBotProposal.find({ ...filter, state: "pending" }).sort({ number: 1 });
+  if (proposals.length === 0) {
+    return "Không có căn nào đang chờ. Gửi tin xong nhớ gửi === hoặc xong để tao đọc.";
+  }
+  const lines = [];
+  for (const proposal of proposals) {
+    const problem = await applyProposal(req, proposal);
+    if (problem === "") {
+      lines.push("✅ #" + proposal.number + " " + proposal.address + ": đã ghi");
+    } else {
+      // Đề xuất đã cũ thì bỏ luôn, để lần "ok" sau không vướng lại
+      proposal.state = "cancelled";
+      await proposal.save();
+      lines.push("❌ #" + proposal.number + " " + proposal.address + ": " + problem);
+    }
+  }
+  lines.push("Sai thì nhắn: hoàn tác");
+  return lines.join("\n");
+}
+
+async function runCommand(req, chatId, command) {
+  const filter = { chatId: chatId };
+  if (command.number !== null) {
+    filter.number = command.number;
+  }
+  if (command.name === "ok") {
+    return runOk(req, filter);
+  }
+  if (command.name === "cancel") {
+    return runCancel(chatId, filter, command.number);
+  }
+  if (command.name === "undo") {
+    return runUndo(req, filter);
+  }
+  return HELP;
+}
+
+async function processMessage(message) {
+  const chatId = String(message.chat.id);
+
+  // Ghi nhận id tin trước. Tin đã gặp rồi (Zalo gửi lại) thì bỏ qua
+  await ZaloBotChat.updateOne({ chatId: chatId }, { $setOnInsert: { chatId: chatId } }, { upsert: true });
+  const fresh = await ZaloBotChat.updateOne(
+    { chatId: chatId, seenIds: { $ne: message.message_id } },
+    { $push: { seenIds: { $each: [message.message_id], $slice: -MAX_SEEN_IDS } } },
+  );
+  if (fresh.modifiedCount === 0) {
+    return;
+  }
+
+  // Ảnh: hiện chỉ đọc chữ kèm ảnh, chưa lưu ảnh lên web
+  if (message.photo_url) {
+    await ZaloBotChat.updateOne({ chatId: chatId }, { $inc: { photoCount: 1 } });
+  }
+  const text = (message.text || message.caption || "").trim();
+  if (text === "") {
+    return;
+  }
+
+  // Nhật ký thao tác ghi tên người gửi trên Zalo
+  const req = { user: { name: "Zalo bot · " + (message.from.display_name || message.from.id) } };
+
+  const command = readCommand(text);
+  if (command) {
+    await sendBotMessage(chatId, await runCommand(req, chatId, command));
+    return;
+  }
+
+  const chat = await ZaloBotChat.findOne({ chatId: chatId });
+  // Đang gom dở 1 căn thì "studio" là một phần của tin đó, không phải câu trả lời
+  const layout = readLayoutAnswer(text);
+  if (layout !== null && chat.lines.length === 0) {
+    const reply = await answerLayout(chatId, layout);
+    if (reply !== null) {
+      await sendBotMessage(chatId, reply);
+      return;
+    }
+  }
+
+  const split = splitListings([...chat.lines, text].join("\n"));
+  let lines = [];
+  if (split.rest !== "") {
+    lines = split.rest.split("\n").slice(-MAX_LINES);
+  }
+  if (split.done.length === 0) {
+    await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: lines } });
+    return;
+  }
+
+  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: lines, photoCount: 0 } });
+  // 2 dấu ngăn liền nhau thì ở giữa trống, bỏ qua
+  const listings = split.done.filter((listing) => listing !== "");
+  if (listings.length === 0) {
+    await sendBotMessage(chatId, "Chưa có tin nào để đọc.\n" + HELP);
+    return;
+  }
+  for (const listing of listings) {
+    await sendBotMessage(chatId, await proposeListing(chatId, listing));
+  }
+  if (chat.photoCount > 0) {
+    await sendBotMessage(chatId, "📷 Có " + chat.photoCount + " ảnh nhưng tao chưa lưu được, mày thêm ảnh trên trang admin.");
+  }
+}
+
+// Tin chuyển tiếp tới gần như cùng lúc: xếp hàng xử lý lần lượt cho từng khung chat,
+// không thì 2 tin cùng đọc rồi cùng ghi "tin đang gom" sẽ mất 1 tin.
+const queues = new Map();
+
+// event: { event_name, message } của Zalo (webhook và getUpdates cùng dạng)
+export async function handleZaloEvent(event) {
+  const message = event?.message;
+  if (!message?.chat?.id || !message.from?.id || typeof message.message_id !== "string") {
+    return;
+  }
+  // Chỉ nhận chat riêng. Trong nhóm thì ai cũng nhắn được nên không dùng để sửa dữ liệu
+  if (message.chat.chat_type !== "PRIVATE") {
+    return;
+  }
+  if (!isAllowedSender(String(message.from.id))) {
+    console.warn("Zalo bot: bỏ qua tin từ người chưa được cấp quyền, id " + message.from.id);
+    return;
+  }
+
+  const chatId = String(message.chat.id);
+  const previous = queues.get(chatId) || Promise.resolve();
+  const current = previous.then(async () => {
+    try {
+      await processMessage(message);
+    } catch (err) {
+      console.error("Zalo bot lỗi:", err);
+      await sendBotMessage(chatId, "❌ Bot gặp lỗi. Mày kiểm tra trên trang admin xem đã ghi chưa rồi hẵng gửi lại.");
+    }
+  });
+  queues.set(chatId, current);
+  await current;
+  if (queues.get(chatId) === current) {
+    queues.delete(chatId);
+  }
+}

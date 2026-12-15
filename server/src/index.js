@@ -12,6 +12,7 @@ import sitemapRoutes from "./routes/sitemap.routes.js";
 import searchRoutes from "./routes/search.routes.js";
 import chatRoutes from "./routes/chat.routes.js";
 import staffRoutes from "./routes/staff.routes.js";
+import zaloBotRoutes from "./routes/zaloBot.routes.js";
 import User from "./models/User.js";
 import { getAllowedOrigins } from "./utils/origins.js";
 import { syncStreets } from "./utils/geocode.js";
@@ -70,6 +71,8 @@ app.use("/api/search", searchRoutes);
 app.use("/api/chat", chatRoutes);
 // Thông tin ẩn cho nhân viên (số nhà, tọa độ thật, liên hệ, hoa hồng). Nội bộ, không có trong API v1
 app.use("/api/staff", staffRoutes);
+// Bot Zalo nhận tin cập nhật hàng (Zalo gọi vào, có chuỗi bí mật)
+app.use("/api/zalo-bot", zaloBotRoutes);
 
 // Không có route nào khớp
 app.use((req, res) => {
