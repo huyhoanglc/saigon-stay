@@ -27,9 +27,10 @@ const FEE_NAMES = {
   "fees.wifi": "wifi",
   "fees.parking": "giữ xe",
 };
-// Mở đầu mọi form, để lúc gửi biết tin nào cần in đậm, tô màu
 const FORM_MARK = "📋";
 const QUESTION_MARK = "❗";
+// Tin mở đầu bằng 1 trong các icon này thì dòng đầu là tiêu đề
+const TITLE_MARKS = [FORM_MARK, QUESTION_MARK, "✅", "❌", "↩️", "📖"];
 const MAX_LISTED_ROOMS = 12;
 
 export function formatMoney(value) {
@@ -150,6 +151,26 @@ export function describeMissingLayout(address) {
   ].join("\n");
 }
 
+// isOnWeb: sau khi hoàn tác, tòa còn trên web không
+export function describeUndo(address, plan, isOnWeb) {
+  const lines = ["↩️ Đã hoàn tác đưa thông tin lên web"];
+  if (!isOnWeb) {
+    lines.push("Không có thông tin căn " + address + " trên web");
+    return lines.join("\n");
+  }
+  lines.push("📍 " + address);
+  if (plan.creates.length > 0) {
+    lines.push("Đã xoá phòng: " + plan.creates.map((room) => room.code).join(", "));
+  }
+  if (plan.updates.length > 0) {
+    lines.push("Trả lại thông tin cũ cho phòng: " + plan.updates.map((update) => update.code).join(", "));
+  }
+  if (plan.creates.length === 0 && plan.updates.length === 0) {
+    lines.push("Trả lại thông tin cũ của dự án");
+  }
+  return lines.join("\n");
+}
+
 // address: { houseNumber, street, area }. rooms: phòng đang có của tòa.
 // isNewBuilding: tòa chưa có trên web, sẽ được tạo
 // similar: địa chỉ các tòa gần giống, để nhận ra khi tin gõ sai số nhà
@@ -207,10 +228,10 @@ export function describePlan(address, plan, rooms, isNewBuilding, similar, waiti
   return lines.join("\n");
 }
 
-// In đậm, tô màu cho form. Trả về text_styles của Zalo: start, len tính theo chỉ số chuỗi JavaScript.
+// In đậm, tô màu cho tin bot gửi. Trả về text_styles của Zalo: start, len tính theo chỉ số chuỗi JavaScript.
 // Bảng mã: https://bot.zaloplatforms.com/docs/apis/sendMessage/
 export function readTextStyles(text) {
-  if (!text.startsWith(FORM_MARK) && !text.startsWith(QUESTION_MARK)) {
+  if (!TITLE_MARKS.some((mark) => text.startsWith(mark))) {
     return [];
   }
   const styles = [];

@@ -8,20 +8,26 @@ import { buildingLogLabel } from "../utils/activityLog.js";
 import { splitListings, parseListing, readLayouts } from "./parseMessage.js";
 import { findBuildings, readNewAddress } from "./findAddress.js";
 import { buildPlan, isEmptyPlan } from "./buildPlan.js";
-import { describeMissingLayout, describePlan } from "./describePlan.js";
+import { describeMissingLayout, describePlan, describeUndo } from "./describePlan.js";
 import { applyProposal, undoProposal } from "./applyPlan.js";
 import { isAllowedSender, sendBotMessage } from "./api.js";
 
 const MAX_SEEN_IDS = 200;
 const MAX_LINES = 300;
 
-const HELP =
-  "Chuyển tiếp tin cập nhật hàng và ảnh vào đây, hết 1 căn thì gửi === hoặc xong.\n" +
-  "Tao đọc rồi nhắn lại, mày trả lời:\n" +
-  "• cập nhật (hoặc ok): ghi hết các căn đang chờ (cập nhật 2: chỉ căn #2)\n" +
-  "• từ chối (hoặc bỏ): bỏ hết các căn đang chờ và tin đang gom (từ chối 2: chỉ căn #2)\n" +
-  "• hoàn tác: trả lại như trước lần ghi gần nhất (hoàn tác 2: căn #2)\n" +
-  "• studio / 1pn / 2pn / 3pn / duplex: trả lời loại phòng cho căn vừa hỏi (không biết thì nhắn: bỏ qua)";
+const HELP = [
+  "📖 Hướng dẫn",
+  "",
+  "1. Chuyển tiếp tin và ảnh của 1 căn",
+  "2. Gửi === hoặc xong",
+  "3. Xem form rồi trả lời",
+  "",
+  "✅ Cập nhật: ghi lên web",
+  "❌ Từ chối: không ghi gì",
+  "↩️ Hoàn tác: trả lại như trước lần ghi gần nhất",
+  "",
+  "Nhiều căn đang chờ thì thêm số để chọn 1 căn, vd: cập nhật 2",
+].join("\n");
 
 // Không biết loại phòng: vẫn cho duyệt, phòng chưa có loại thì chưa hiện lên web
 const SKIP_LAYOUT = "skip";
@@ -79,7 +85,7 @@ async function locateBuilding(text) {
     return { building: found.matches[0] };
   }
 
-  const title = "❌ \"" + text.split("\n")[0].slice(0, 60) + "\"\n";
+  const title = "❌ Chưa đọc được tin\n💬 \"" + text.split("\n")[0].slice(0, 60) + "\"\n";
   if (found.matches.length > 1) {
     const list = found.matches.slice(0, 5).map(buildingLogLabel).join("\n• ");
     return { reply: title + "Tin này khớp nhiều tòa:\n• " + list + "\nGhi rõ quận, hoặc tách từng căn bằng === rồi gửi lại." };
@@ -146,10 +152,10 @@ async function proposeListing(chatId, text, photos) {
 
   const plan = buildPlan(parseListing(text, new Date()), building, rooms, "", photos);
   if (plan.error) {
-    return "❌ " + address + "\n" + plan.error;
+    return "❌ Chưa đọc được tin\n📍 " + address + "\nLý do: " + plan.error;
   }
   if (isEmptyPlan(plan) && !plan.needLayout) {
-    return ["✅ " + address + ": trên web đã đúng như tin, không cần sửa.", ...plan.notes].join("\n");
+    return ["✅ Trên web đã đúng như tin, không cần sửa", "📍 " + address, ...plan.notes.map((note) => "⚠️ " + note)].join("\n");
   }
 
   const chat = await ZaloBotChat.findOneAndUpdate(
@@ -189,7 +195,7 @@ async function answerLayout(chatId, layout) {
     if (!building) {
       proposal.state = "cancelled";
       await proposal.save();
-      return "❌ Tòa " + proposal.address + " không còn trên web.";
+      return "❌ Dự án không còn trên web\n📍 " + proposal.address;
     }
     rooms = await loadRooms(proposal.building);
   }
@@ -200,13 +206,13 @@ async function answerLayout(chatId, layout) {
     plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout, proposal.photos);
   }
   if (plan.error) {
-    return "❌ " + proposal.address + "\n" + plan.error;
+    return "❌ Chưa đọc được tin\n📍 " + proposal.address + "\nLý do: " + plan.error;
   }
   proposal.plan = JSON.stringify(plan);
   if (isEmptyPlan(plan)) {
     proposal.state = "cancelled";
     await proposal.save();
-    return "✅ " + proposal.address + ": không còn gì để sửa.";
+    return "✅ Không còn gì để sửa\n📍 " + proposal.address;
   }
   await proposal.save();
   return describeProposal(proposal, proposal.newBuilding || building.address, plan, rooms);
@@ -219,9 +225,11 @@ async function runUndo(req, filter) {
   }
   const problem = await undoProposal(req, proposal);
   if (problem !== "") {
-    return "❌ #" + proposal.number + " chưa hoàn tác được: " + problem;
+    return "❌ Chưa hoàn tác được\n📍 " + proposal.address + "\nLý do: " + problem;
   }
-  return "↩️ Đã hoàn tác #" + proposal.number + " " + proposal.address;
+  // Tòa do bot tạo có thể vẫn còn (có phòng khác, admin đã sửa) nên phải xem lại trên web
+  const isOnWeb = Boolean(await Building.exists({ _id: proposal.building }));
+  return describeUndo(proposal.address, JSON.parse(proposal.plan), isOnWeb);
 }
 
 async function runCancel(chatId, filter, number) {
@@ -230,10 +238,10 @@ async function runCancel(chatId, filter, number) {
     if (result.modifiedCount === 0) {
       return "Không có căn #" + number + " đang chờ.";
     }
-    return "Đã bỏ #" + number + ", không ghi gì lên web.";
+    return "❌ Đã từ chối căn #" + number + ", không ghi gì lên web";
   }
   await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: [], photos: [] } });
-  return "Đã bỏ hết, không ghi gì lên web.";
+  return "❌ Đã từ chối, không ghi gì lên web";
 }
 
 async function runOk(req, filter) {
@@ -241,32 +249,46 @@ async function runOk(req, filter) {
   if (proposals.length === 0) {
     return "Không có căn nào đang chờ. Gửi tin xong nhớ gửi === hoặc xong để tao đọc.";
   }
+  const applied = [];
   const lines = [];
-  let hasApplied = false;
   for (const proposal of proposals) {
     // Chưa trả lời loại phòng thì người dùng chưa được xem form, không ghi
     if (needsLayout(proposal)) {
-      lines.push("❗ " + proposal.address + ": chưa ghi vì thiếu loại phòng. Trả lời: studio, duplex, 1pn, 2pn, 3pn (không biết thì nhắn: bỏ qua)");
+      lines.push("", "❗ Chưa ghi vì thiếu loại phòng", "📍 " + proposal.address);
+      lines.push("Trả lời: Studio/ Duplex/ 1PN/ 2PN (không biết thì nhắn: bỏ qua)");
       continue;
     }
     const { problem, failedPhotos } = await applyProposal(req, proposal);
     if (problem === "") {
-      lines.push("✅ #" + proposal.number + " " + proposal.address + ": đã ghi");
-      hasApplied = true;
-      if (failedPhotos > 0) {
-        lines.push("   ⚠️ " + failedPhotos + " ảnh không lưu được, mày thêm trên trang admin");
-      }
+      applied.push({ number: proposal.number, address: proposal.address, failedPhotos: failedPhotos });
     } else {
       // Đề xuất đã cũ thì bỏ luôn, để lần "ok" sau không vướng lại
       proposal.state = "cancelled";
       await proposal.save();
-      lines.push("❌ #" + proposal.number + " " + proposal.address + ": " + problem);
+      lines.push("", "❌ Chưa cập nhật được", "📍 " + proposal.address, "Lý do: " + problem);
     }
   }
-  if (hasApplied) {
-    lines.push("Sai thì nhắn: hoàn tác");
+  return [...describeApplied(applied), ...lines].join("\n").trim();
+}
+
+// Ghi nhiều căn 1 lần thì hiện số, để hoàn tác được từng căn ("hoàn tác 2")
+function describeApplied(applied) {
+  if (applied.length === 0) {
+    return [];
   }
-  return lines.join("\n");
+  const lines = ["✅ Đã cập nhật lên web"];
+  for (const item of applied) {
+    let address = item.address;
+    if (applied.length > 1) {
+      address = "#" + item.number + " " + address;
+    }
+    lines.push("📍 " + address);
+    if (item.failedPhotos > 0) {
+      lines.push("⚠️ " + item.failedPhotos + " ảnh không lưu được, mày thêm trên trang admin");
+    }
+  }
+  lines.push("", "Sai thì nhắn: Hoàn tác");
+  return lines;
 }
 
 async function runCommand(req, chatId, command) {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { splitListings, findPrices, parseListing } from "../src/zaloBot/parseMessage.js";
 import { findBuildings, readNewAddress } from "../src/zaloBot/findAddress.js";
 import { buildPlan, priceToCode, isEmptyPlan } from "../src/zaloBot/buildPlan.js";
-import { describeMissingLayout, describePlan, readTextStyles } from "../src/zaloBot/describePlan.js";
+import { describeMissingLayout, describePlan, describeUndo, readTextStyles } from "../src/zaloBot/describePlan.js";
 import { readCommand, readLayoutAnswer } from "../src/zaloBot/handleMessage.js";
 import { copyPhotos, replacePhotos } from "../src/zaloBot/photos.js";
 import { isAllowedSender } from "../src/zaloBot/api.js";
@@ -297,6 +297,17 @@ test("đưa ảnh lên Cloudinary: ảnh lỗi thì bỏ, ảnh cũ giữ nguyê
   const result = plan("7tr", [room("201", 7000000)], "", photos);
   replacePhotos(result, photos, copied);
   assert.deepEqual(result.updates[0].after.images, ["https://anh", "https://cloud/1"]);
+});
+
+test("câu báo hoàn tác nói đúng căn còn trên web hay không", () => {
+  const created = plan("P201 6tr3");
+  assert.equal(
+    describeUndo("284/6 Lê Văn Sỹ, Quận 3", created, false),
+    "↩️ Đã hoàn tác đưa thông tin lên web\nKhông có thông tin căn 284/6 Lê Văn Sỹ, Quận 3 trên web",
+  );
+  assert.match(describeUndo("A", created, true), /📍 A\nĐã xoá phòng: 201$/);
+  const updated = plan("P201 6tr3", [room("201", 7000000)]);
+  assert.match(describeUndo("A", updated, true), /Trả lại thông tin cũ cho phòng: 201$/);
 });
 
 test("mã tạm theo giá, trùng thì thêm số", () => {
