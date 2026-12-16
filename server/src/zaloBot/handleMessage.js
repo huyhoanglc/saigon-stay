@@ -8,7 +8,7 @@ import { buildingLogLabel } from "../utils/activityLog.js";
 import { splitListings, parseListing, readLayouts } from "./parseMessage.js";
 import { findBuildings, readNewAddress } from "./findAddress.js";
 import { buildPlan, isEmptyPlan } from "./buildPlan.js";
-import { describeMissingLayout, describePlan, describeUndo } from "./describePlan.js";
+import { describeLinks, describeMissingLayout, describePlan, describeUndo } from "./describePlan.js";
 import { applyProposal, undoProposal } from "./applyPlan.js";
 import { isAllowedSender, sendBotMessage } from "./api.js";
 
@@ -260,7 +260,7 @@ async function runOk(req, filter) {
     }
     const { problem, failedPhotos } = await applyProposal(req, proposal);
     if (problem === "") {
-      applied.push({ number: proposal.number, address: proposal.address, failedPhotos: failedPhotos });
+      applied.push({ proposal: proposal, failedPhotos: failedPhotos });
     } else {
       // Đề xuất đã cũ thì bỏ luôn, để lần "ok" sau không vướng lại
       proposal.state = "cancelled";
@@ -268,24 +268,33 @@ async function runOk(req, filter) {
       lines.push("", "❌ Chưa cập nhật được", "📍 " + proposal.address, "Lý do: " + problem);
     }
   }
-  return [...describeApplied(applied), ...lines].join("\n").trim();
+  return [...(await describeApplied(applied)), ...lines].join("\n").trim();
 }
 
 // Ghi nhiều căn 1 lần thì hiện số, để hoàn tác được từng căn ("hoàn tác 2")
-function describeApplied(applied) {
+async function describeApplied(applied) {
   if (applied.length === 0) {
     return [];
   }
+  // Tin Zalo tối đa 2000 ký tự nên ghi nhiều căn thì mỗi căn 1 link thôi
+  const maxLinks = applied.length > 1 ? 1 : 3;
   const lines = ["✅ Đã cập nhật lên web"];
   for (const item of applied) {
-    let address = item.address;
+    const proposal = item.proposal;
+    let address = proposal.address;
     if (applied.length > 1) {
-      address = "#" + item.number + " " + address;
+      address = "#" + proposal.number + " " + address;
     }
     lines.push("📍 " + address);
     if (item.failedPhotos > 0) {
       lines.push("⚠️ " + item.failedPhotos + " ảnh không lưu được, mày thêm trên trang admin");
     }
+    const updatedIds = JSON.parse(proposal.plan).updates.map((update) => update.roomId);
+    const rooms = await Room.find({ _id: { $in: [...proposal.createdRooms, ...updatedIds] } })
+      .select("code status")
+      .sort({ code: 1 })
+      .lean();
+    lines.push(...describeLinks(rooms, proposal.building, maxLinks));
   }
   lines.push("", "Sai thì nhắn: Hoàn tác");
   return lines;

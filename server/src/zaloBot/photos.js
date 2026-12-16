@@ -6,6 +6,9 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT = 30000;
 // Tải cùng lúc ít ảnh thôi, server Render ít RAM
 const BATCH_SIZE = 3;
+// Mạng chập chờn thì thử lại, hết số lần này mới tính là ảnh lỗi
+const MAX_ATTEMPTS = 3;
+const RETRY_DELAY = 500;
 
 async function copyPhoto(url) {
   if (!url.startsWith("https://")) {
@@ -22,12 +25,26 @@ async function copyPhoto(url) {
   return uploadImageBuffer(buffer, response.headers.get("content-type") || "image/jpeg");
 }
 
+async function copyPhotoWithRetry(url) {
+  for (let attempt = 1; ; attempt = attempt + 1) {
+    try {
+      return await copyPhoto(url);
+    } catch (err) {
+      if (attempt === MAX_ATTEMPTS) {
+        throw err;
+      }
+      console.warn("Zalo bot thử lưu ảnh lại, lần " + attempt + " lỗi: " + err.message);
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY * attempt));
+    }
+  }
+}
+
 // Trả về Map: link Zalo → link Cloudinary. Ảnh nào lỗi thì không có trong Map.
 export async function copyPhotos(urls) {
   const copied = new Map();
   for (let i = 0; i < urls.length; i = i + BATCH_SIZE) {
     const batch = urls.slice(i, i + BATCH_SIZE);
-    const results = await Promise.allSettled(batch.map(copyPhoto));
+    const results = await Promise.allSettled(batch.map(copyPhotoWithRetry));
     results.forEach((result, index) => {
       if (result.status === "fulfilled") {
         copied.set(batch[index], result.value);

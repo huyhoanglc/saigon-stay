@@ -39,3 +39,9 @@ export function getPublicSiteUrl() {
   }
   return base.replace(/\/+$/, "");
 }
+
+// Domain web admin: domain bắt đầu bằng "admin." trong CLIENT_URL, không có thì lấy web admin lúc dev
+export function getAdminSiteUrl() {
+  const admin = getAllowedOrigins().find((origin) => /^https?:\/\/admin\./.test(origin));
+  return (admin || "http://localhost:5174").replace(/\/+$/, "");
+}

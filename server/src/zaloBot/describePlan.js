@@ -1,5 +1,7 @@
 // Đổi kế hoạch (buildPlan.js) thành tin nhắn dễ đọc để người dùng kiểm tra trước khi "ok".
 
+import { getAdminSiteUrl, getPublicSiteUrl } from "../utils/origins.js";
+
 const LAYOUT_NAMES = { studio: "Studio", duplex: "Duplex", "1br": "1PN", "2br": "2PN", "3br": "3PN" };
 const STATUS_NAMES = { available: "còn trống", upcoming: "sắp trống", rented: "đã thuê", hidden: "ẩn" };
 const WINDOW_NAMES = { balcony: "ban công", outside: "cửa sổ ngoài", hallway: "cửa sổ hành lang", none: "không cửa sổ" };
@@ -149,6 +151,24 @@ export function describeMissingLayout(address) {
     "📍 " + address,
     "Loại phòng gì: Studio/ Duplex/ 1PN/ 2PN",
   ].join("\n");
+}
+
+// Link xem các phòng vừa ghi. Phòng đang ẩn thì trang khách báo không tìm thấy nên dẫn tới trang admin.
+// Chỉ sửa tòa, không sửa phòng nào thì dẫn tới tòa đó trên trang admin.
+export function describeLinks(rooms, buildingId, maxLinks) {
+  if (rooms.length === 0) {
+    return ["🔗 Xem dự án trên admin: " + getAdminSiteUrl() + "/buildings/" + buildingId];
+  }
+  const lines = rooms.slice(0, maxLinks).map((room) => {
+    if (room.status === "hidden") {
+      return "🔗 Phòng " + room.code + " (đang ẩn, xem trên admin): " + getAdminSiteUrl() + "/rooms/" + room._id;
+    }
+    return "🔗 Phòng " + room.code + ": " + getPublicSiteUrl() + "/rooms/" + room._id;
+  });
+  if (rooms.length > maxLinks) {
+    lines.push("... và " + (rooms.length - maxLinks) + " phòng khác");
+  }
+  return lines;
 }
 
 // isOnWeb: sau khi hoàn tác, tòa còn trên web không

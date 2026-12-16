@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { splitListings, findPrices, parseListing } from "../src/zaloBot/parseMessage.js";
 import { findBuildings, readNewAddress } from "../src/zaloBot/findAddress.js";
 import { buildPlan, priceToCode, isEmptyPlan } from "../src/zaloBot/buildPlan.js";
-import { describeMissingLayout, describePlan, describeUndo, readTextStyles } from "../src/zaloBot/describePlan.js";
+import { describeLinks, describeMissingLayout, describePlan, describeUndo, readTextStyles } from "../src/zaloBot/describePlan.js";
 import { readCommand, readLayoutAnswer } from "../src/zaloBot/handleMessage.js";
 import { copyPhotos, replacePhotos } from "../src/zaloBot/photos.js";
 import { isAllowedSender } from "../src/zaloBot/api.js";
@@ -285,6 +285,7 @@ test("đưa ảnh lên Cloudinary: ảnh lỗi thì bỏ, ảnh cũ giữ nguyê
   process.env.CLOUDINARY_API_KEY = "k";
   process.env.CLOUDINARY_API_SECRET = "s";
   t.mock.method(console, "error", () => {});
+  t.mock.method(console, "warn", () => {});
   t.mock.method(globalThis, "fetch", async (url) => {
     if (url.startsWith("https://api.cloudinary.com/")) {
       return Response.json({ secure_url: "https://cloud/1" });
@@ -297,6 +298,37 @@ test("đưa ảnh lên Cloudinary: ảnh lỗi thì bỏ, ảnh cũ giữ nguyê
   const result = plan("7tr", [room("201", 7000000)], "", photos);
   replacePhotos(result, photos, copied);
   assert.deepEqual(result.updates[0].after.images, ["https://anh", "https://cloud/1"]);
+});
+
+test("link sau khi cập nhật: phòng ẩn dẫn tới admin, phòng hiện dẫn tới trang khách", () => {
+  delete process.env.PUBLIC_SITE_URL;
+  process.env.CLIENT_URL = "https://web.vn,https://admin.web.vn";
+  const rooms = [room("201", 1, { status: "hidden" }), room("301", 1), room("401", 1)];
+  assert.deepEqual(describeLinks(rooms, "b1", 2), [
+    "🔗 Phòng 201 (đang ẩn, xem trên admin): https://admin.web.vn/rooms/id201",
+    "🔗 Phòng 301: https://web.vn/rooms/id301",
+    "... và 1 phòng khác",
+  ]);
+  assert.deepEqual(describeLinks([], "b1", 2), ["🔗 Xem dự án trên admin: https://admin.web.vn/buildings/b1"]);
+  delete process.env.CLIENT_URL;
+});
+
+test("ảnh lỗi lần đầu thì thử lại", async (t) => {
+  process.env.CLOUDINARY_CLOUD_NAME = "x";
+  process.env.CLOUDINARY_API_KEY = "k";
+  process.env.CLOUDINARY_API_SECRET = "s";
+  t.mock.method(console, "warn", () => {});
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.startsWith("https://api.cloudinary.com/")) {
+      return Response.json({ secure_url: "https://cloud/1" });
+    }
+    calls = calls + 1;
+    return new Response("anh", { status: calls === 1 ? 503 : 200 });
+  });
+  const copied = await copyPhotos(["https://zalo/1"]);
+  assert.equal(copied.get("https://zalo/1"), "https://cloud/1");
+  assert.equal(calls, 2);
 });
 
 test("câu báo hoàn tác nói đúng căn còn trên web hay không", () => {
