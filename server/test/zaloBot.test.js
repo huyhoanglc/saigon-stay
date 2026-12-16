@@ -5,6 +5,7 @@ import { findBuildings, readNewAddress } from "../src/zaloBot/findAddress.js";
 import { buildPlan, priceToCode, isEmptyPlan } from "../src/zaloBot/buildPlan.js";
 import { describePlan } from "../src/zaloBot/describePlan.js";
 import { readCommand, readLayoutAnswer } from "../src/zaloBot/handleMessage.js";
+import { copyPhotos, replacePhotos } from "../src/zaloBot/photos.js";
 import { isAllowedSender } from "../src/zaloBot/api.js";
 import { isValidSecret } from "../src/routes/zaloBot.routes.js";
 import { toKey } from "../src/import/roHang.js";
@@ -15,8 +16,8 @@ function parse(text) {
   return parseListing(text, NOW);
 }
 
-function plan(text, rooms, layout) {
-  return buildPlan(parse(text), {}, rooms || [], layout || "");
+function plan(text, rooms, layout, photos) {
+  return buildPlan(parse(text), {}, rooms || [], layout || "", photos || []);
 }
 
 function building(houseNumber, street, area) {
@@ -224,6 +225,43 @@ test("phòng thiếu ảnh hoặc loại phòng thì không tự hiện lên web
   assert.equal(noLayout.updates.length, 0);
   assert.equal(noLayout.needLayout, true);
   assert.deepEqual(plan("7tr", [room("201", 7000000, { status: "hidden" })]).updates[0].after, { status: "available" });
+});
+
+test("ảnh gửi kèm: thêm sau ảnh cũ, gắn cho mọi phòng trong tin", () => {
+  const photos = ["https://zalo/1", "https://zalo/2"];
+  const rooms = [room("201", 7000000), room("301", 7000000, { status: "hidden", images: [] })];
+  const result = plan("7tr", rooms, "", photos);
+  assert.deepEqual(result.updates[0].after, { images: ["https://anh", ...photos] });
+  // Có ảnh rồi thì phòng đang ẩn được hiện lên web
+  assert.deepEqual(result.updates[1].after, { images: photos, status: "available" });
+  assert.match(describePlan(1, "A", result, rooms, false, []), /Phòng 201: ảnh: 1 ảnh → 3 ảnh/);
+
+  const created = plan("P401 8tr", rooms, "", photos);
+  assert.deepEqual(created.creates[0].images, photos);
+  assert.match(describePlan(1, "A", created, rooms, false, []), /ảnh: 2 ảnh/);
+
+  const full = plan("7tr", [room("201", 7000000, { images: Array(29).fill("https://anh") })], "", photos);
+  assert.equal(full.updates[0].after.images.length, 30);
+  assert.match(full.notes[0], /tối đa 30 ảnh/);
+});
+
+test("đưa ảnh lên Cloudinary: ảnh lỗi thì bỏ, ảnh cũ giữ nguyên", async (t) => {
+  process.env.CLOUDINARY_CLOUD_NAME = "x";
+  process.env.CLOUDINARY_API_KEY = "k";
+  process.env.CLOUDINARY_API_SECRET = "s";
+  t.mock.method(console, "error", () => {});
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.startsWith("https://api.cloudinary.com/")) {
+      return Response.json({ secure_url: "https://cloud/1" });
+    }
+    return new Response("anh", { status: url.endsWith("/hong") ? 404 : 200 });
+  });
+  const photos = ["https://zalo/1", "https://zalo/hong", "http://zalo/2"];
+  const copied = await copyPhotos(photos);
+  assert.deepEqual([...copied], [["https://zalo/1", "https://cloud/1"]]);
+  const result = plan("7tr", [room("201", 7000000)], "", photos);
+  replacePhotos(result, photos, copied);
+  assert.deepEqual(result.updates[0].after.images, ["https://anh", "https://cloud/1"]);
 });
 
 test("mã tạm theo giá, trùng thì thêm số", () => {

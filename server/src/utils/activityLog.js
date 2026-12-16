@@ -64,7 +64,7 @@ function flatten(value, prefix, result) {
 }
 
 // Giá trị để lưu vào nhật ký: ngày → chuỗi ISO, ObjectId → chuỗi, ảnh → chỉ đếm số ảnh
-function toLogValue(path, value) {
+export function toLogValue(path, value) {
   if (value === undefined || value === null || value === "") {
     return null;
   }

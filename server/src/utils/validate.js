@@ -47,7 +47,7 @@ export function isIntegerInRange(value, min, max) {
   return isNumberInRange(value, min, max);
 }
 
-const MAX_IMAGES = 30;
+export const MAX_IMAGES = 30;
 
 // Danh sách link ảnh: phải là mảng các link https, trả về null nếu sai
 export function readImages(value) {

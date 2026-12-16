@@ -15,6 +15,7 @@ const FIELD_NAMES = {
   minLeaseMonths: "HĐ tối thiểu",
   commission: "hoa hồng",
   availableFrom: "ngày trống",
+  images: "ảnh",
   hasElevator: "thang máy",
   "fees.electricity": "điện",
   "fees.water": "nước",
@@ -31,6 +32,9 @@ export function formatMoney(value) {
 function describeValue(field, value) {
   if (value === null || value === undefined) {
     return "chưa có";
+  }
+  if (field === "images") {
+    return value.length + " ảnh";
   }
   if (field.startsWith("fees.")) {
     if (value.pricing === "state") {

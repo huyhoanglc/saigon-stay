@@ -2,9 +2,11 @@
 import Building from "../models/Building.js";
 import Room from "../models/Room.js";
 import { buildProjectCode, cleanDistrict } from "../import/roHang.js";
-import { logActivity } from "../utils/activityLog.js";
+import { logActivity, toLogValue } from "../utils/activityLog.js";
+import { deleteUnusedImages, findRemovedImages } from "../utils/cloudinary.js";
 import { syncStreets } from "../utils/geocode.js";
 import { isSameValue, readField } from "./buildPlan.js";
+import { copyPhotos, replacePhotos } from "./photos.js";
 
 const NOTE_APPLY = "Từ tin nhắn Zalo";
 const NOTE_UNDO = "Hoàn tác từ Zalo";
@@ -55,7 +57,11 @@ async function writeChange(req, Model, target, id, label, change, from, to, note
   await Model.updateOne({ _id: id }, toMongoUpdate(change[to]), { runValidators: true });
   const changes = [];
   for (const field of Object.keys(change.after)) {
-    changes.push({ field: field, from: change[from][field], to: change[to][field] });
+    changes.push({
+      field: field,
+      from: toLogValue(field, change[from][field]),
+      to: toLogValue(field, change[to][field]),
+    });
   }
   await logActivity(req, { action: "update", target: target, targetId: id, label: label, changes: changes, note: note });
 }
@@ -118,9 +124,32 @@ async function findOrCreateBuilding(req, proposal, plan) {
   return building._id;
 }
 
-// Trả về "" nếu xong, hoặc lý do không làm được
+// Trả về { problem: "" nếu xong hoặc lý do không làm được, failedPhotos: số ảnh không lưu được }
 export async function applyProposal(req, proposal) {
   const plan = JSON.parse(proposal.plan);
+  if (proposal.photos.length === 0) {
+    return { problem: await writePlan(req, proposal, plan), failedPhotos: 0 };
+  }
+
+  // Dữ liệu đã lệch thì khỏi tải ảnh. writePlan kiểm tra lại lần nữa vì tải ảnh mất một lúc
+  if (!(await isUnchanged(proposal, plan, "before"))) {
+    return { problem: CHANGED_MESSAGE + "Gửi lại tin kèm ảnh để tao đọc lại.", failedPhotos: 0 };
+  }
+  const copied = await copyPhotos(proposal.photos);
+  if (copied.size === 0) {
+    return { problem: "không lưu được ảnh nào nên tao chưa ghi gì. Gửi lại tin kèm ảnh giúp tao.", failedPhotos: 0 };
+  }
+  replacePhotos(plan, proposal.photos, copied);
+  // Lưu link Cloudinary vào kế hoạch để hoàn tác biết ảnh nào là của lần ghi này
+  proposal.plan = JSON.stringify(plan);
+  const problem = await writePlan(req, proposal, plan);
+  if (problem !== "") {
+    await deleteUnusedImages([...copied.values()]);
+  }
+  return { problem: problem, failedPhotos: proposal.photos.length - copied.size };
+}
+
+async function writePlan(req, proposal, plan) {
   if (!(await isUnchanged(proposal, plan, "before"))) {
     return CHANGED_MESSAGE + "Gửi lại tin để tao đọc lại.";
   }
@@ -199,5 +228,14 @@ export async function undoProposal(req, proposal) {
   }
   proposal.state = "undone";
   await proposal.save();
+
+  // Ảnh của lần ghi này không còn phòng nào dùng thì xoá trên Cloudinary
+  const images = plan.creates.flatMap((room) => room.images || []);
+  for (const update of plan.updates) {
+    if (update.after.images) {
+      images.push(...findRemovedImages(update.after.images, update.before.images || []));
+    }
+  }
+  await deleteUnusedImages([...new Set(images)]);
   return "";
 }

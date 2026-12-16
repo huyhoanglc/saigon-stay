@@ -1,5 +1,6 @@
 // Từ dữ liệu đọc được trong tin + dữ liệu đang có trong DB → kế hoạch sửa (chưa ghi gì).
 // Không đụng tới DB nên test được dễ dàng.
+import { MAX_IMAGES } from "../utils/validate.js";
 import { formatMoney } from "./describePlan.js";
 
 const MAX_DESCRIPTION = 5000;
@@ -122,8 +123,17 @@ function readPlanPrice(parsed) {
 }
 
 // Những thay đổi muốn có ở 1 phòng đã có. knowsRoom: biết chắc tin nói về đúng phòng này
-function wantedForRoom(parsed, room, price, layout, knowsRoom, notes) {
+function wantedForRoom(parsed, room, price, layout, knowsRoom, notes, photos) {
   const wanted = {};
+  // Ảnh mới xếp sau ảnh cũ, quá số ảnh tối đa thì bỏ bớt ảnh mới
+  const oldImages = room.images || [];
+  const images = [...oldImages, ...photos.slice(0, Math.max(0, MAX_IMAGES - oldImages.length))];
+  if (images.length > oldImages.length) {
+    wanted.images = images;
+  }
+  if (images.length < oldImages.length + photos.length) {
+    notes.push("Phòng " + room.code + " chỉ chứa tối đa " + MAX_IMAGES + " ảnh nên bỏ bớt ảnh mới");
+  }
   if (price !== null) {
     wanted.price = price;
   }
@@ -145,7 +155,7 @@ function wantedForRoom(parsed, room, price, layout, knowsRoom, notes) {
   let missing = "";
   if (!wanted.layout && !room.layout) {
     missing = "loại phòng";
-  } else if (room.status === "hidden" && (!room.images || room.images.length === 0)) {
+  } else if (room.status === "hidden" && images.length === 0) {
     missing = "ảnh";
   }
   if (missing !== "") {
@@ -161,9 +171,10 @@ function wantedForRoom(parsed, room, price, layout, knowsRoom, notes) {
 
 // building: tòa đã tìm ra ({} nếu là tòa mới), rooms: mọi phòng của tòa (kèm commission, images).
 // layoutAnswer: loại phòng người dùng trả lời thêm, "" nếu chưa.
+// photos: link ảnh Zalo gửi kèm, gắn cho mọi phòng trong tin. Lúc ghi mới đổi thành link Cloudinary.
 // Trả về { error } (chưa làm được, nói lý do) hoặc
 // { creates: [dữ liệu phòng], updates: [{ roomId, code, before, after }], building: { before, after } | null, notes, needLayout }
-export function buildPlan(parsed, building, rooms, layoutAnswer) {
+export function buildPlan(parsed, building, rooms, layoutAnswer, photos) {
   const notes = [];
 
   let layout = null;
@@ -214,7 +225,7 @@ export function buildPlan(parsed, building, rooms, layoutAnswer) {
   const updates = [];
   const knowsRoom = parsed.roomCodes.length > 0 || matched.length === 1;
   for (const room of matched) {
-    const change = diff(room, wantedForRoom(parsed, room, price, layout, knowsRoom, notes));
+    const change = diff(room, wantedForRoom(parsed, room, price, layout, knowsRoom, notes, photos));
     if (change !== null) {
       updates.push({ roomId: String(room._id), code: room.code, before: change.before, after: change.after });
     }
@@ -243,6 +254,9 @@ export function buildPlan(parsed, building, rooms, layoutAnswer) {
     }
     if (parsed.availableFrom) {
       data.availableFrom = parsed.availableFrom;
+    }
+    if (photos.length > 0) {
+      data.images = photos.slice(0, MAX_IMAGES);
     }
     if (parsed.promo.length > 0) {
       data.description = ("Ưu đãi: " + parsed.promo.join(". ")).slice(0, MAX_DESCRIPTION);

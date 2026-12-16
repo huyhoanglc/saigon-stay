@@ -13,6 +13,8 @@ const zaloBotProposalSchema = new mongoose.Schema(
     // pending: chờ ok | applied: đã ghi | cancelled: đã bỏ | undone: đã hoàn tác
     state: { type: String, enum: ["pending", "applied", "cancelled", "undone"], default: "pending" },
     text: { type: String, required: true },
+    // Link ảnh của Zalo gửi kèm căn này, "ok" mới tải về rồi đưa lên Cloudinary
+    photos: { type: [String], default: [] },
     // Tòa đã có, hoặc địa chỉ tòa mới sẽ tạo khi "ok"
     building: { type: mongoose.Schema.Types.ObjectId, ref: "Building" },
     newBuilding: newBuildingSchema,

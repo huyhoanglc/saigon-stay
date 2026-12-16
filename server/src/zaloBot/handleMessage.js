@@ -16,7 +16,7 @@ const MAX_SEEN_IDS = 200;
 const MAX_LINES = 300;
 
 const HELP =
-  "Chuyển tiếp tin cập nhật hàng vào đây, hết 1 căn thì gửi === hoặc xong.\n" +
+  "Chuyển tiếp tin cập nhật hàng và ảnh vào đây, hết 1 căn thì gửi === hoặc xong.\n" +
   "Tao đọc rồi nhắn lại, mày trả lời:\n" +
   "• ok: ghi hết các căn đang chờ (ok 2: chỉ căn #2)\n" +
   "• bỏ: bỏ hết các căn đang chờ và tin đang gom (bỏ 2: chỉ căn #2)\n" +
@@ -85,7 +85,7 @@ async function locateBuilding(text) {
 }
 
 // Đọc 1 căn, lưu đề xuất. Trả về câu nhắn lại
-async function proposeListing(chatId, text) {
+async function proposeListing(chatId, text, photos) {
   const located = await locateBuilding(text);
   if (located.reply) {
     return located.reply;
@@ -103,7 +103,7 @@ async function proposeListing(chatId, text) {
     address = buildingLogLabel(building);
   }
 
-  const plan = buildPlan(parseListing(text, new Date()), building, rooms, "");
+  const plan = buildPlan(parseListing(text, new Date()), building, rooms, "", photos);
   if (plan.error) {
     return "❌ " + address + "\n" + plan.error;
   }
@@ -120,6 +120,7 @@ async function proposeListing(chatId, text) {
     chatId: chatId,
     number: chat.lastNumber,
     text: text,
+    photos: photos,
     building: building._id,
     newBuilding: located.newBuilding,
     similar: located.similar,
@@ -147,7 +148,7 @@ async function answerLayout(chatId, layout) {
     }
     rooms = await loadRooms(proposal.building);
   }
-  const plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout);
+  const plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout, proposal.photos);
   if (plan.error) {
     return "❌ " + proposal.address + "\n" + plan.error;
   }
@@ -176,7 +177,7 @@ async function runCancel(chatId, filter, number) {
     }
     return "Đã bỏ #" + number + ", không ghi gì lên web.";
   }
-  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: [], photoCount: 0 } });
+  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: [], photos: [] } });
   return "Đã bỏ hết, không ghi gì lên web.";
 }
 
@@ -187,9 +188,12 @@ async function runOk(req, filter) {
   }
   const lines = [];
   for (const proposal of proposals) {
-    const problem = await applyProposal(req, proposal);
+    const { problem, failedPhotos } = await applyProposal(req, proposal);
     if (problem === "") {
       lines.push("✅ #" + proposal.number + " " + proposal.address + ": đã ghi");
+      if (failedPhotos > 0) {
+        lines.push("   ⚠️ " + failedPhotos + " ảnh không lưu được, mày thêm trên trang admin");
+      }
     } else {
       // Đề xuất đã cũ thì bỏ luôn, để lần "ok" sau không vướng lại
       proposal.state = "cancelled";
@@ -231,9 +235,9 @@ async function processMessage(message) {
     return;
   }
 
-  // Ảnh: hiện chỉ đọc chữ kèm ảnh, chưa lưu ảnh lên web
+  // Ảnh: giữ link lại, gắn vào căn đang gom khi gặp "==="
   if (message.photo_url) {
-    await ZaloBotChat.updateOne({ chatId: chatId }, { $inc: { photoCount: 1 } });
+    await ZaloBotChat.updateOne({ chatId: chatId }, { $addToSet: { photos: message.photo_url } });
   }
   const text = (message.text || message.caption || "").trim();
   if (text === "") {
@@ -270,18 +274,30 @@ async function processMessage(message) {
     return;
   }
 
-  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: lines, photoCount: 0 } });
+  await ZaloBotChat.updateOne({ chatId: chatId }, { $set: { lines: lines, photos: [] } });
   // 2 dấu ngăn liền nhau thì ở giữa trống, bỏ qua
   const listings = split.done.filter((listing) => listing !== "");
   if (listings.length === 0) {
-    await sendBotMessage(chatId, "Chưa có tin nào để đọc.\n" + HELP);
+    await sendBotMessage(chatId, "Chưa có tin nào để đọc. Ảnh phải gửi cùng tin chữ của căn đó, trước dấu ===.\n" + HELP);
     return;
   }
-  for (const listing of listings) {
-    await sendBotMessage(chatId, await proposeListing(chatId, listing));
+  // 1 tin chứa nhiều căn thì không biết ảnh của căn nào, không đoán
+  let photos = chat.photos;
+  if (listings.length > 1) {
+    photos = [];
   }
-  if (chat.photoCount > 0) {
-    await sendBotMessage(chatId, "📷 Có " + chat.photoCount + " ảnh nhưng tao chưa lưu được, mày thêm ảnh trên trang admin.");
+  for (const listing of listings) {
+    let reply = await proposeListing(chatId, listing, photos);
+    if (photos.length > 0 && reply.startsWith("❌")) {
+      reply = reply + "\n📷 Nhớ gửi lại cả " + photos.length + " ảnh.";
+    }
+    await sendBotMessage(chatId, reply);
+  }
+  if (listings.length > 1 && chat.photos.length > 0) {
+    await sendBotMessage(
+      chatId,
+      "📷 Có " + chat.photos.length + " ảnh nhưng tin có nhiều căn nên tao không biết ảnh của căn nào. Muốn lưu ảnh thì gửi từng căn một.",
+    );
   }
 }
 
