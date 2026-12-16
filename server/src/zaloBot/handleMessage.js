@@ -18,16 +18,27 @@ const MAX_LINES = 300;
 const HELP =
   "Chuyển tiếp tin cập nhật hàng và ảnh vào đây, hết 1 căn thì gửi === hoặc xong.\n" +
   "Tao đọc rồi nhắn lại, mày trả lời:\n" +
-  "• ok: ghi hết các căn đang chờ (ok 2: chỉ căn #2)\n" +
-  "• bỏ: bỏ hết các căn đang chờ và tin đang gom (bỏ 2: chỉ căn #2)\n" +
+  "• cập nhật (hoặc ok): ghi hết các căn đang chờ (cập nhật 2: chỉ căn #2)\n" +
+  "• từ chối (hoặc bỏ): bỏ hết các căn đang chờ và tin đang gom (từ chối 2: chỉ căn #2)\n" +
   "• hoàn tác: trả lại như trước lần ghi gần nhất (hoàn tác 2: căn #2)\n" +
   "• studio / 1pn / 2pn / 3pn / duplex: trả lời loại phòng cho căn vừa hỏi";
 
-const COMMANDS = { ok: "ok", oke: "ok", okay: "ok", bo: "cancel", huy: "cancel", "hoan tac": "undo", help: "help", "huong dan": "help" };
+const COMMANDS = {
+  "cap nhat": "ok",
+  ok: "ok",
+  oke: "ok",
+  okay: "ok",
+  "tu choi": "cancel",
+  bo: "cancel",
+  huy: "cancel",
+  "hoan tac": "undo",
+  help: "help",
+  "huong dan": "help",
+};
 
 // Tin là lệnh thì trả { name, number }, không phải thì null
 export function readCommand(text) {
-  const match = toKey(text).match(/^(ok|oke|okay|bo|huy|hoan tac|help|huong dan)\s*#?(\d+)?[.!]?$/);
+  const match = toKey(text.replace(/^[✅❌]\s*/u, "")).match(/^(cap nhat|ok|oke|okay|tu choi|bo|huy|hoan tac|help|huong dan)\s*#?(\d+)?[.!]?$/);
   if (!match) {
     return null;
   }
@@ -127,7 +138,7 @@ async function proposeListing(chatId, text, photos) {
     address: address,
     plan: JSON.stringify(plan),
   });
-  return describePlan(proposal.number, address, plan, rooms, isNew, proposal.similar);
+  return describePlan(proposal.number, located.newBuilding || building.address, plan, rooms, isNew, proposal.similar);
 }
 
 // Trả lời loại phòng cho đề xuất đang chờ gần nhất còn thiếu. Không có thì trả null
@@ -142,7 +153,9 @@ async function answerLayout(chatId, layout) {
   let building = {};
   let rooms = [];
   if (!isNew) {
-    building = await Building.findById(proposal.building).select("hasElevator fees").lean();
+    building = await Building.findById(proposal.building)
+      .select("address.street address.area +address.houseNumber hasElevator fees")
+      .lean();
     if (!building) {
       return "❌ Tòa " + proposal.address + " không còn trên web.";
     }
@@ -154,7 +167,7 @@ async function answerLayout(chatId, layout) {
   }
   proposal.plan = JSON.stringify(plan);
   await proposal.save();
-  return describePlan(proposal.number, proposal.address, plan, rooms, isNew, proposal.similar);
+  return describePlan(proposal.number, proposal.newBuilding || building.address, plan, rooms, isNew, proposal.similar);
 }
 
 async function runUndo(req, filter) {

@@ -4,25 +4,31 @@ const LAYOUT_NAMES = { studio: "Studio", duplex: "Duplex", "1br": "1PN", "2br": 
 const STATUS_NAMES = { available: "còn trống", upcoming: "sắp trống", rented: "đã thuê", hidden: "ẩn" };
 const WINDOW_NAMES = { balcony: "ban công", outside: "cửa sổ ngoài", hallway: "cửa sổ hành lang", none: "không cửa sổ" };
 const UNIT_NAMES = { kwh: "kWh", m3: "m3", person: "người", room: "phòng", vehicle: "xe", month: "tháng" };
-const FIELD_NAMES = {
-  price: "giá",
-  status: "trạng thái",
-  layout: "loại phòng",
-  window: "cửa sổ",
-  privateWasher: "máy giặt riêng",
-  size: "diện tích",
-  depositMonths: "cọc",
-  minLeaseMonths: "HĐ tối thiểu",
-  commission: "hoa hồng",
-  availableFrom: "ngày trống",
-  images: "ảnh",
-  hasElevator: "thang máy",
+// Tên từng dòng trong form, theo đúng thứ tự hiện ra
+const ROOM_FIELDS = {
+  status: "🔔 Trạng thái",
+  layout: "🛏️ Loại phòng",
+  price: "💰 Giá phòng",
+  commission: "🤝 Hoa hồng",
+  minLeaseMonths: "📝 HĐ tối thiểu",
+  images: "📷 Số ảnh",
+  depositMonths: "🔐 Cọc",
+  window: "🪟 Cửa sổ",
+  privateWasher: "🧺 Máy giặt riêng",
+  size: "📐 Diện tích",
+  availableFrom: "📅 Ngày trống",
+};
+// Phòng mới luôn hiện các dòng này, tin không ghi thì để "chưa có" cho dễ thấy mà bổ sung
+const REQUIRED_FIELDS = ["layout", "price", "commission", "minLeaseMonths", "images"];
+const FEE_NAMES = {
   "fees.electricity": "điện",
   "fees.water": "nước",
   "fees.management": "dịch vụ",
   "fees.wifi": "wifi",
   "fees.parking": "giữ xe",
 };
+// Mở đầu mọi form, để lúc gửi biết tin nào cần in đậm, tô màu
+const FORM_MARK = "📋";
 const MAX_LISTED_ROOMS = 12;
 
 export function formatMoney(value) {
@@ -34,7 +40,7 @@ function describeValue(field, value) {
     return "chưa có";
   }
   if (field === "images") {
-    return value.length + " ảnh";
+    return String(value.length);
   }
   if (field.startsWith("fees.")) {
     if (value.pricing === "state") {
@@ -76,53 +82,49 @@ function describeValue(field, value) {
   }
 }
 
-// { before, after } → "giá: 7.000.000đ → 6.300.000đ; trạng thái: ..."
-function describeChange(change) {
-  const parts = [];
-  for (const field of Object.keys(change.after)) {
-    parts.push(
-      FIELD_NAMES[field] + ": " + describeValue(field, change.before[field]) + " → " + describeValue(field, change.after[field]),
-    );
-  }
-  return parts.join("; ");
+function describeBeforeAfter(field, change) {
+  return describeValue(field, change.before[field]) + " → " + describeValue(field, change.after[field]);
 }
 
-// rooms: phòng đang có của tòa. isNewBuilding: tòa chưa có trên web, sẽ được tạo
-// similar: địa chỉ các tòa gần giống, để nhận ra khi tin gõ sai số nhà
-export function describePlan(number, address, plan, rooms, isNewBuilding, similar) {
-  const lines = ["#" + number + " " + address];
-
-  if (isNewBuilding) {
-    lines.push("🆕 TÒA MỚI, chưa có trên web, sẽ tạo");
-    if (similar.length > 0) {
-      lines.push("   Gần giống đang có: " + similar.join("; "));
-    }
-    if (plan.building) {
-      const parts = Object.keys(plan.building.after).map(
-        (field) => FIELD_NAMES[field] + ": " + describeValue(field, plan.building.after[field]),
-      );
-      lines.push("   " + parts.join("; "));
-    }
-  } else if (plan.building) {
-    lines.push("🏢 Cả tòa: " + describeChange(plan.building));
-  }
-
-  for (const room of plan.creates) {
-    lines.push("➕ Phòng mới " + room.code + " (để ẩn)");
-    for (const field of Object.keys(FIELD_NAMES)) {
-      if (field !== "status" && room[field] !== undefined) {
-        lines.push("   " + FIELD_NAMES[field] + ": " + describeValue(field, room[field]));
-      }
-    }
-    if (room.description) {
-      lines.push("   " + room.description);
+// Tòa mới thì chỉ có giá trị mới, tòa đã có thì hiện "cũ → mới"
+function describeFees(building, isNewBuilding) {
+  const parts = [];
+  for (const field of Object.keys(FEE_NAMES)) {
+    if (building && building.after[field] !== undefined) {
+      const value = isNewBuilding ? describeValue(field, building.after[field]) : describeBeforeAfter(field, building);
+      parts.push(FEE_NAMES[field] + " " + value);
     }
   }
+  return parts.join(", ");
+}
 
-  // Các phòng đổi giống hệt nhau thì gộp 1 dòng
+// Các phòng tạo trong 1 tin chỉ khác nhau mã phòng nên gộp 1 form
+function describeNewRooms(plan, isNewBuilding) {
+  const room = plan.creates[0];
+  const lines = ["🚪 Mã phòng: " + plan.creates.map((item) => item.code).join(", ") + " (phòng mới, để ẩn)"];
+  for (const field of Object.keys(ROOM_FIELDS)) {
+    if (field !== "status" && (REQUIRED_FIELDS.includes(field) || room[field] !== undefined)) {
+      lines.push(ROOM_FIELDS[field] + ": " + describeValue(field, room[field]));
+    }
+    if (field === "price") {
+      const missing = isNewBuilding ? "chưa có" : "giữ như trên web";
+      lines.push("🧾 Các chi phí: " + (describeFees(plan.building, isNewBuilding) || missing));
+    }
+  }
+  if (room.description) {
+    lines.push("🎁 " + room.description);
+  }
+  return lines;
+}
+
+// Các phòng đổi giống hệt nhau thì gộp lại
+function describeUpdates(updates) {
   const groups = [];
-  for (const update of plan.updates) {
-    const text = describeChange(update);
+  for (const update of updates) {
+    const text = Object.keys(ROOM_FIELDS)
+      .filter((field) => update.after[field] !== undefined)
+      .map((field) => ROOM_FIELDS[field] + ": " + describeBeforeAfter(field, update))
+      .join("\n");
     const group = groups.find((item) => item.text === text);
     if (group) {
       group.codes.push(update.code);
@@ -130,25 +132,87 @@ export function describePlan(number, address, plan, rooms, isNewBuilding, simila
       groups.push({ text: text, codes: [update.code] });
     }
   }
-  for (const group of groups) {
-    lines.push("✏️ Phòng " + group.codes.join(", ") + ": " + group.text);
+  return groups.flatMap((group) => ["🚪 Mã phòng: " + group.codes.join(", "), group.text]);
+}
+
+// address: { houseNumber, street, area }. rooms: phòng đang có của tòa.
+// isNewBuilding: tòa chưa có trên web, sẽ được tạo
+// similar: địa chỉ các tòa gần giống, để nhận ra khi tin gõ sai số nhà
+export function describePlan(number, address, plan, rooms, isNewBuilding, similar) {
+  let title = "Dự án đã có trên web, sẽ cập nhật";
+  if (isNewBuilding) {
+    title = "Dự án chưa có trên web, sẽ tạo dự án mới";
+  } else if (plan.creates.length > 0) {
+    title = "Dự án đã có trên web, sẽ thêm phòng mới";
+  }
+  const lines = [
+    FORM_MARK + " #" + number + " " + title,
+    "",
+    "📍 Địa chỉ: " + [address.houseNumber, address.street, address.area].filter(Boolean).join(" - "),
+  ];
+
+  if (plan.creates.length > 0) {
+    lines.push(...describeNewRooms(plan, isNewBuilding));
+  }
+  lines.push(...describeUpdates(plan.updates));
+  const fees = describeFees(plan.building, isNewBuilding);
+  if (plan.creates.length === 0 && fees !== "") {
+    lines.push("🧾 Các chi phí (cả tòa): " + fees);
+  }
+  if (plan.building && plan.building.after.hasElevator !== undefined) {
+    let elevator = describeBeforeAfter("hasElevator", plan.building);
+    if (isNewBuilding) {
+      elevator = describeValue("hasElevator", plan.building.after.hasElevator);
+    }
+    lines.push("🛗 Thang máy (cả tòa): " + elevator);
   }
 
-  for (const note of plan.notes) {
-    lines.push("⚠️ " + note);
+  const warnings = plan.notes.map((note) => "⚠️ " + note);
+  if (isNewBuilding && similar.length > 0) {
+    warnings.push("⚠️ Gần giống đang có: " + similar.join("; "));
   }
   // Tạo phòng mới ở tòa đã có phòng: liệt kê để dễ nhận ra "thật ra là phòng cũ vừa đổi giá"
   if (plan.creates.length > 0 && rooms.length > 0) {
     const existing = rooms.slice(0, MAX_LISTED_ROOMS).map((room) => room.code + " (" + formatMoney(room.price) + ")");
-    let text = "Tòa đang có: " + existing.join(", ");
+    let text = "⚠️ Tòa đang có: " + existing.join(", ");
     if (rooms.length > MAX_LISTED_ROOMS) {
       text = text + "...";
     }
-    lines.push(text);
+    warnings.push(text);
   }
   if (plan.needLayout) {
-    lines.push("❓ Loại phòng gì? Trả lời: studio, 1pn, 2pn, 3pn hoặc duplex");
+    warnings.push("❓ Loại phòng gì? Trả lời: studio, 1pn, 2pn, 3pn hoặc duplex");
   }
-  lines.push("", "Đúng thì trả lời: ok");
+  if (warnings.length > 0) {
+    lines.push("", ...warnings);
+  }
+  // Zalo Bot không có nút bấm nên phải trả lời bằng chữ
+  lines.push("", "Trả lời 1 trong 2:", "✅ Cập nhật", "❌ Từ chối");
   return lines.join("\n");
+}
+
+// In đậm, tô màu cho form. Trả về text_styles của Zalo: start, len tính theo chỉ số chuỗi JavaScript.
+// Bảng mã: https://bot.zaloplatforms.com/docs/apis/sendMessage/
+export function readTextStyles(text) {
+  if (!text.startsWith(FORM_MARK)) {
+    return [];
+  }
+  const styles = [];
+  let start = 0;
+  for (const line of text.split("\n")) {
+    const label = line.match(/^[^:]+:/);
+    if (start === 0) {
+      styles.push({ start: start, len: line.length, st: ["b", "f_18"] });
+    } else if (line.startsWith("⚠️") || line.startsWith("❓")) {
+      styles.push({ start: start, len: line.length, st: ["c_f27806"] });
+    } else if (line === "✅ Cập nhật") {
+      styles.push({ start: start, len: line.length, st: ["b", "c_15a85f"] });
+    } else if (line === "❌ Từ chối") {
+      styles.push({ start: start, len: line.length, st: ["b", "c_db342e"] });
+    } else if (label) {
+      styles.push({ start: start, len: label[0].length, st: ["b"] });
+    }
+    start = start + line.length + 1;
+  }
+  return styles;
 }

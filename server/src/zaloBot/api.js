@@ -1,3 +1,5 @@
+import { readTextStyles } from "./describePlan.js";
+
 // Gọi Zalo Bot Platform. Tài liệu: https://bot.zaloplatforms.com/docs/
 // Biến môi trường:
 //   ZALO_BOT_TOKEN        token của bot (Zalo gửi khi tạo bot)
@@ -24,8 +26,13 @@ export async function sendBotMessage(chatId, text) {
     // Giữ lại phần cuối (câu hỏi, "trả lời ok"), cắt bớt ở giữa
     content = text.slice(0, MAX_TEXT - 200) + "\n...\n" + text.slice(-150);
   }
+  const body = { chat_id: chatId, text: content };
+  const styles = readTextStyles(content);
+  if (styles.length > 0) {
+    body.text_styles = styles;
+  }
   try {
-    const result = await callZaloBot("sendMessage", { chat_id: chatId, text: content }, 15000);
+    const result = await callZaloBot("sendMessage", body, 15000);
     if (!result.ok) {
       console.error("Zalo bot không gửi được tin: " + result.error_code + " " + result.description);
     }

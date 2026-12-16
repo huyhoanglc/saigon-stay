@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { splitListings, findPrices, parseListing } from "../src/zaloBot/parseMessage.js";
 import { findBuildings, readNewAddress } from "../src/zaloBot/findAddress.js";
 import { buildPlan, priceToCode, isEmptyPlan } from "../src/zaloBot/buildPlan.js";
-import { describePlan } from "../src/zaloBot/describePlan.js";
+import { describePlan, readTextStyles } from "../src/zaloBot/describePlan.js";
 import { readCommand, readLayoutAnswer } from "../src/zaloBot/handleMessage.js";
 import { copyPhotos, replacePhotos } from "../src/zaloBot/photos.js";
 import { isAllowedSender } from "../src/zaloBot/api.js";
@@ -119,11 +119,36 @@ test("tin thật 2: 1 căn bị tách nhiều tin, địa chỉ nằm cuối, t�
     "fees.water": { pricing: "fixed", amount: 150000, unit: "person" },
     "fees.management": { pricing: "fixed", amount: 200000, unit: "room" },
   });
-  const message = describePlan(1, "284/6 Lê Văn Sỹ, Quận 3", result, [], true, ["284/32 Lê Văn Sỹ, Quận 3"]);
-  assert.match(message, /TÒA MỚI/);
-  assert.match(message, /284\/32/);
-  assert.match(message, /hoa hồng: 80% \(HĐ 12 tháng\)/);
-  assert.doesNotMatch(message, /undefined/);
+  const message = describePlan(1, { houseNumber: "284/6", street: "Lê Văn Sỹ", area: "Quận 3" }, result, [], true, ["284/32 Lê Văn Sỹ, Quận 3"]);
+  assert.equal(
+    message,
+    [
+      "📋 #1 Dự án chưa có trên web, sẽ tạo dự án mới",
+      "",
+      "📍 Địa chỉ: 284/6 - Lê Văn Sỹ - Quận 3",
+      "🚪 Mã phòng: 201 (phòng mới, để ẩn)",
+      "🛏️ Loại phòng: chưa có",
+      "💰 Giá phòng: 9.600.000đ",
+      "🧾 Các chi phí: điện 4.000đ/kWh, nước 150.000đ/người, dịch vụ 200.000đ/phòng",
+      "🤝 Hoa hồng: 80% (HĐ 12 tháng)",
+      "📝 HĐ tối thiểu: 12 tháng",
+      "📷 Số ảnh: chưa có",
+      "🔐 Cọc: 1.5 tháng",
+      "🪟 Cửa sổ: ban công",
+      "🎁 Ưu đãi: Hỗ trợ khách 3 tháng đầu 9 tr",
+      "",
+      "⚠️ Gần giống đang có: 284/32 Lê Văn Sỹ, Quận 3",
+      "❓ Loại phòng gì? Trả lời: studio, 1pn, 2pn, 3pn hoặc duplex",
+      "",
+      "Trả lời 1 trong 2:",
+      "✅ Cập nhật",
+      "❌ Từ chối",
+    ].join("\n"),
+  );
+  // Đoạn in đậm phải khớp đúng chữ, kể cả khi có emoji phía trước
+  const styled = readTextStyles(message).map((item) => message.slice(item.start, item.start + item.len));
+  assert.ok(styled.includes("📍 Địa chỉ:") && styled.includes("💰 Giá phòng:") && styled.includes("❌ Từ chối"));
+  assert.deepEqual(readTextStyles("Đã bỏ hết: xong"), []);
 });
 
 test("tìm tòa: viết tắt, không dấu, trùng số nhà ở nhiều quận", () => {
@@ -234,11 +259,11 @@ test("ảnh gửi kèm: thêm sau ảnh cũ, gắn cho mọi phòng trong tin", 
   assert.deepEqual(result.updates[0].after, { images: ["https://anh", ...photos] });
   // Có ảnh rồi thì phòng đang ẩn được hiện lên web
   assert.deepEqual(result.updates[1].after, { images: photos, status: "available" });
-  assert.match(describePlan(1, "A", result, rooms, false, []), /Phòng 201: ảnh: 1 ảnh → 3 ảnh/);
+  assert.match(describePlan(1, { street: "A" }, result, rooms, false, []), /Mã phòng: 201\n📷 Số ảnh: 1 → 3\n/);
 
   const created = plan("P401 8tr", rooms, "", photos);
   assert.deepEqual(created.creates[0].images, photos);
-  assert.match(describePlan(1, "A", created, rooms, false, []), /ảnh: 2 ảnh/);
+  assert.match(describePlan(1, { street: "A" }, created, rooms, false, []), /Các chi phí: giữ như trên web[^]*Số ảnh: 2\n/);
 
   const full = plan("7tr", [room("201", 7000000, { images: Array(29).fill("https://anh") })], "", photos);
   assert.equal(full.updates[0].after.images.length, 30);
@@ -273,6 +298,10 @@ test("mã tạm theo giá, trùng thì thêm số", () => {
 
 test("lệnh và câu trả lời loại phòng", () => {
   assert.deepEqual(readCommand("OK"), { name: "ok", number: null });
+  assert.deepEqual(readCommand("Cập nhật"), { name: "ok", number: null });
+  assert.deepEqual(readCommand("✅ Cập nhật"), { name: "ok", number: null });
+  assert.deepEqual(readCommand("từ chối 2"), { name: "cancel", number: 2 });
+  assert.equal(readCommand("cập nhật phòng 201"), null);
   assert.deepEqual(readCommand("ok 2"), { name: "ok", number: 2 });
   assert.deepEqual(readCommand("bỏ #3"), { name: "cancel", number: 3 });
   assert.deepEqual(readCommand("Hoàn tác"), { name: "undo", number: null });
