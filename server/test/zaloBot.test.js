@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { splitListings, findPrices, parseListing } from "../src/zaloBot/parseMessage.js";
 import { findBuildings, readNewAddress } from "../src/zaloBot/findAddress.js";
 import { buildPlan, priceToCode, isEmptyPlan } from "../src/zaloBot/buildPlan.js";
-import { describePlan, readTextStyles } from "../src/zaloBot/describePlan.js";
+import { describeMissingLayout, describePlan, readTextStyles } from "../src/zaloBot/describePlan.js";
 import { readCommand, readLayoutAnswer } from "../src/zaloBot/handleMessage.js";
 import { copyPhotos, replacePhotos } from "../src/zaloBot/photos.js";
 import { isAllowedSender } from "../src/zaloBot/api.js";
@@ -119,15 +119,22 @@ test("tin thật 2: 1 căn bị tách nhiều tin, địa chỉ nằm cuối, t�
     "fees.water": { pricing: "fixed", amount: 150000, unit: "person" },
     "fees.management": { pricing: "fixed", amount: 200000, unit: "room" },
   });
-  const message = describePlan(1, { houseNumber: "284/6", street: "Lê Văn Sỹ", area: "Quận 3" }, result, [], true, ["284/32 Lê Văn Sỹ, Quận 3"]);
+  const message = describePlan(
+    { houseNumber: "284/6", street: "Lê Văn Sỹ", area: "Quận 3" },
+    plan(text, [], "studio"),
+    [],
+    true,
+    ["284/32 Lê Văn Sỹ, Quận 3"],
+    "",
+  );
   assert.equal(
     message,
     [
-      "📋 #1 Dự án chưa có trên web, sẽ tạo dự án mới",
+      "📋 Dự án chưa có trên web, sẽ tạo dự án mới",
       "",
       "📍 Địa chỉ: 284/6 - Lê Văn Sỹ - Quận 3",
-      "🚪 Mã phòng: 201 (phòng mới, để ẩn)",
-      "🛏️ Loại phòng: chưa có",
+      "🚪 Mã phòng: 201",
+      "🛏️ Loại phòng: Studio",
       "💰 Giá phòng: 9.600.000đ",
       "🧾 Các chi phí: điện 4.000đ/kWh, nước 150.000đ/người, dịch vụ 200.000đ/phòng",
       "🤝 Hoa hồng: 80% (HĐ 12 tháng)",
@@ -138,7 +145,6 @@ test("tin thật 2: 1 căn bị tách nhiều tin, địa chỉ nằm cuối, t�
       "🎁 Ưu đãi: Hỗ trợ khách 3 tháng đầu 9 tr",
       "",
       "⚠️ Gần giống đang có: 284/32 Lê Văn Sỹ, Quận 3",
-      "❓ Loại phòng gì? Trả lời: studio, 1pn, 2pn, 3pn hoặc duplex",
       "",
       "Trả lời 1 trong 2:",
       "✅ Cập nhật",
@@ -148,6 +154,10 @@ test("tin thật 2: 1 căn bị tách nhiều tin, địa chỉ nằm cuối, t�
   // Đoạn in đậm phải khớp đúng chữ, kể cả khi có emoji phía trước
   const styled = readTextStyles(message).map((item) => message.slice(item.start, item.start + item.len));
   assert.ok(styled.includes("📍 Địa chỉ:") && styled.includes("💰 Giá phòng:") && styled.includes("❌ Từ chối"));
+  assert.equal(
+    describeMissingLayout("284/6 Lê Văn Sỹ, Quận 3"),
+    "❗ Thiếu thông tin quan trọng:\n📍 284/6 Lê Văn Sỹ, Quận 3\nLoại phòng gì: Studio/ Duplex/ 1PN/ 2PN",
+  );
   assert.deepEqual(readTextStyles("Đã bỏ hết: xong"), []);
 });
 
@@ -259,11 +269,11 @@ test("ảnh gửi kèm: thêm sau ảnh cũ, gắn cho mọi phòng trong tin", 
   assert.deepEqual(result.updates[0].after, { images: ["https://anh", ...photos] });
   // Có ảnh rồi thì phòng đang ẩn được hiện lên web
   assert.deepEqual(result.updates[1].after, { images: photos, status: "available" });
-  assert.match(describePlan(1, { street: "A" }, result, rooms, false, []), /Mã phòng: 201\n📷 Số ảnh: 1 → 3\n/);
+  assert.match(describePlan({ street: "A" }, result, rooms, false, [], ""), /Mã phòng: 201\n📷 Số ảnh: 1 → 3\n/);
 
   const created = plan("P401 8tr", rooms, "", photos);
   assert.deepEqual(created.creates[0].images, photos);
-  assert.match(describePlan(1, { street: "A" }, created, rooms, false, []), /Các chi phí: giữ như trên web[^]*Số ảnh: 2\n/);
+  assert.match(describePlan({ street: "A" }, created, rooms, false, [], ""), /Các chi phí: giữ như trên web[^]*Số ảnh: 2\n/);
 
   const full = plan("7tr", [room("201", 7000000, { images: Array(29).fill("https://anh") })], "", photos);
   assert.equal(full.updates[0].after.images.length, 30);
@@ -308,6 +318,8 @@ test("lệnh và câu trả lời loại phòng", () => {
   assert.equal(readCommand("ok phòng 201 giá 6tr"), null);
   assert.equal(readLayoutAnswer("1PN"), "1br");
   assert.equal(readLayoutAnswer("studio 6tr3"), null);
+  assert.equal(readLayoutAnswer("Bỏ qua"), "skip");
+  assert.equal(readCommand("Bỏ qua"), null);
 });
 
 test("chỉ nhận người được cấp quyền và đúng chuỗi bí mật", () => {

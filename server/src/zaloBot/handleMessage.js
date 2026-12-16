@@ -8,7 +8,7 @@ import { buildingLogLabel } from "../utils/activityLog.js";
 import { splitListings, parseListing, readLayouts } from "./parseMessage.js";
 import { findBuildings, readNewAddress } from "./findAddress.js";
 import { buildPlan, isEmptyPlan } from "./buildPlan.js";
-import { describePlan } from "./describePlan.js";
+import { describeMissingLayout, describePlan } from "./describePlan.js";
 import { applyProposal, undoProposal } from "./applyPlan.js";
 import { isAllowedSender, sendBotMessage } from "./api.js";
 
@@ -21,7 +21,10 @@ const HELP =
   "• cập nhật (hoặc ok): ghi hết các căn đang chờ (cập nhật 2: chỉ căn #2)\n" +
   "• từ chối (hoặc bỏ): bỏ hết các căn đang chờ và tin đang gom (từ chối 2: chỉ căn #2)\n" +
   "• hoàn tác: trả lại như trước lần ghi gần nhất (hoàn tác 2: căn #2)\n" +
-  "• studio / 1pn / 2pn / 3pn / duplex: trả lời loại phòng cho căn vừa hỏi";
+  "• studio / 1pn / 2pn / 3pn / duplex: trả lời loại phòng cho căn vừa hỏi (không biết thì nhắn: bỏ qua)";
+
+// Không biết loại phòng: vẫn cho duyệt, phòng chưa có loại thì chưa hiện lên web
+const SKIP_LAYOUT = "skip";
 
 const COMMANDS = {
   "cap nhat": "ok",
@@ -52,6 +55,9 @@ export function readCommand(text) {
 // Tin chỉ có đúng loại phòng ("studio", "1pn") thì là câu trả lời, không phải tin hàng
 export function readLayoutAnswer(text) {
   const key = toKey(text);
+  if (key === "bo qua") {
+    return SKIP_LAYOUT;
+  }
   if (!/^(studio|stu|duplex|[1-3]\s*(pn|phong ngu|ngu|br))$/.test(key)) {
     return null;
   }
@@ -93,6 +99,30 @@ async function locateBuilding(text) {
     return { reply: title + reply + "\nSửa rồi gửi lại cả căn giúp tao." };
   }
   return { newBuilding: address, similar: similar };
+}
+
+function needsLayout(proposal) {
+  return JSON.parse(proposal.plan).needLayout;
+}
+
+// Câu nhắn cho 1 đề xuất: còn thiếu loại phòng thì hỏi, đủ rồi thì hiện form để duyệt
+async function describeProposal(proposal, address, plan, rooms) {
+  if (plan.needLayout) {
+    return describeMissingLayout(proposal.address);
+  }
+  const others = await ZaloBotProposal.find({
+    chatId: proposal.chatId,
+    state: "pending",
+    number: { $ne: proposal.number },
+  }).sort({ number: 1 });
+  const waiting = others.filter((item) => !needsLayout(item));
+  let note = "";
+  if (waiting.length > 0) {
+    const list = waiting.map((item) => "#" + item.number + " " + item.address).join("; ");
+    note =
+      "Còn căn khác đang chờ: " + list + ". Nhắn \"cập nhật\" là ghi hết, \"cập nhật " + proposal.number + "\" là chỉ ghi căn này";
+  }
+  return describePlan(address, plan, rooms, Boolean(proposal.newBuilding), proposal.similar, note);
 }
 
 // Đọc 1 căn, lưu đề xuất. Trả về câu nhắn lại
@@ -138,13 +168,13 @@ async function proposeListing(chatId, text, photos) {
     address: address,
     plan: JSON.stringify(plan),
   });
-  return describePlan(proposal.number, located.newBuilding || building.address, plan, rooms, isNew, proposal.similar);
+  return describeProposal(proposal, located.newBuilding || building.address, plan, rooms);
 }
 
 // Trả lời loại phòng cho đề xuất đang chờ gần nhất còn thiếu. Không có thì trả null
 async function answerLayout(chatId, layout) {
   const pending = await ZaloBotProposal.find({ chatId: chatId, state: "pending" }).sort({ number: -1 });
-  const proposal = pending.find((item) => JSON.parse(item.plan).needLayout);
+  const proposal = pending.find(needsLayout);
   if (!proposal) {
     return null;
   }
@@ -157,17 +187,29 @@ async function answerLayout(chatId, layout) {
       .select("address.street address.area +address.houseNumber hasElevator fees")
       .lean();
     if (!building) {
+      proposal.state = "cancelled";
+      await proposal.save();
       return "❌ Tòa " + proposal.address + " không còn trên web.";
     }
     rooms = await loadRooms(proposal.building);
   }
-  const plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout, proposal.photos);
+  let plan = JSON.parse(proposal.plan);
+  if (layout === SKIP_LAYOUT) {
+    plan.needLayout = false;
+  } else {
+    plan = buildPlan(parseListing(proposal.text, new Date()), building, rooms, layout, proposal.photos);
+  }
   if (plan.error) {
     return "❌ " + proposal.address + "\n" + plan.error;
   }
   proposal.plan = JSON.stringify(plan);
+  if (isEmptyPlan(plan)) {
+    proposal.state = "cancelled";
+    await proposal.save();
+    return "✅ " + proposal.address + ": không còn gì để sửa.";
+  }
   await proposal.save();
-  return describePlan(proposal.number, proposal.newBuilding || building.address, plan, rooms, isNew, proposal.similar);
+  return describeProposal(proposal, proposal.newBuilding || building.address, plan, rooms);
 }
 
 async function runUndo(req, filter) {
@@ -200,10 +242,17 @@ async function runOk(req, filter) {
     return "Không có căn nào đang chờ. Gửi tin xong nhớ gửi === hoặc xong để tao đọc.";
   }
   const lines = [];
+  let hasApplied = false;
   for (const proposal of proposals) {
+    // Chưa trả lời loại phòng thì người dùng chưa được xem form, không ghi
+    if (needsLayout(proposal)) {
+      lines.push("❗ " + proposal.address + ": chưa ghi vì thiếu loại phòng. Trả lời: studio, duplex, 1pn, 2pn, 3pn (không biết thì nhắn: bỏ qua)");
+      continue;
+    }
     const { problem, failedPhotos } = await applyProposal(req, proposal);
     if (problem === "") {
       lines.push("✅ #" + proposal.number + " " + proposal.address + ": đã ghi");
+      hasApplied = true;
       if (failedPhotos > 0) {
         lines.push("   ⚠️ " + failedPhotos + " ảnh không lưu được, mày thêm trên trang admin");
       }
@@ -214,7 +263,9 @@ async function runOk(req, filter) {
       lines.push("❌ #" + proposal.number + " " + proposal.address + ": " + problem);
     }
   }
-  lines.push("Sai thì nhắn: hoàn tác");
+  if (hasApplied) {
+    lines.push("Sai thì nhắn: hoàn tác");
+  }
   return lines.join("\n");
 }
 
@@ -273,6 +324,12 @@ async function processMessage(message) {
     const reply = await answerLayout(chatId, layout);
     if (reply !== null) {
       await sendBotMessage(chatId, reply);
+      // Còn căn khác thiếu loại phòng thì hỏi tiếp (câu trả lời luôn tính cho căn hỏi sau cùng)
+      const pending = await ZaloBotProposal.find({ chatId: chatId, state: "pending" }).sort({ number: -1 });
+      const next = pending.find(needsLayout);
+      if (next) {
+        await sendBotMessage(chatId, describeMissingLayout(next.address));
+      }
       return;
     }
   }

@@ -29,6 +29,7 @@ const FEE_NAMES = {
 };
 // Mở đầu mọi form, để lúc gửi biết tin nào cần in đậm, tô màu
 const FORM_MARK = "📋";
+const QUESTION_MARK = "❗";
 const MAX_LISTED_ROOMS = 12;
 
 export function formatMoney(value) {
@@ -101,7 +102,12 @@ function describeFees(building, isNewBuilding) {
 // Các phòng tạo trong 1 tin chỉ khác nhau mã phòng nên gộp 1 form
 function describeNewRooms(plan, isNewBuilding) {
   const room = plan.creates[0];
-  const lines = ["🚪 Mã phòng: " + plan.creates.map((item) => item.code).join(", ") + " (phòng mới, để ẩn)"];
+  let codes = plan.creates.map((item) => item.code).join(", ");
+  // Cùng form có cả phòng cũ thì ghi rõ để không nhầm
+  if (plan.updates.length > 0) {
+    codes = codes + " (phòng mới)";
+  }
+  const lines = ["🚪 Mã phòng: " + codes];
   for (const field of Object.keys(ROOM_FIELDS)) {
     if (field !== "status" && (REQUIRED_FIELDS.includes(field) || room[field] !== undefined)) {
       lines.push(ROOM_FIELDS[field] + ": " + describeValue(field, room[field]));
@@ -135,10 +141,20 @@ function describeUpdates(updates) {
   return groups.flatMap((group) => ["🚪 Mã phòng: " + group.codes.join(", "), group.text]);
 }
 
+// Thiếu loại phòng thì hỏi trước, trả lời xong mới hiện form để duyệt. address: chuỗi địa chỉ
+export function describeMissingLayout(address) {
+  return [
+    QUESTION_MARK + " Thiếu thông tin quan trọng:",
+    "📍 " + address,
+    "Loại phòng gì: Studio/ Duplex/ 1PN/ 2PN",
+  ].join("\n");
+}
+
 // address: { houseNumber, street, area }. rooms: phòng đang có của tòa.
 // isNewBuilding: tòa chưa có trên web, sẽ được tạo
 // similar: địa chỉ các tòa gần giống, để nhận ra khi tin gõ sai số nhà
-export function describePlan(number, address, plan, rooms, isNewBuilding, similar) {
+// waitingNote: lời nhắc khi còn căn khác cũng đang chờ duyệt, "" nếu không có
+export function describePlan(address, plan, rooms, isNewBuilding, similar, waitingNote) {
   let title = "Dự án đã có trên web, sẽ cập nhật";
   if (isNewBuilding) {
     title = "Dự án chưa có trên web, sẽ tạo dự án mới";
@@ -146,7 +162,7 @@ export function describePlan(number, address, plan, rooms, isNewBuilding, simila
     title = "Dự án đã có trên web, sẽ thêm phòng mới";
   }
   const lines = [
-    FORM_MARK + " #" + number + " " + title,
+    FORM_MARK + " " + title,
     "",
     "📍 Địa chỉ: " + [address.houseNumber, address.street, address.area].filter(Boolean).join(" - "),
   ];
@@ -180,8 +196,8 @@ export function describePlan(number, address, plan, rooms, isNewBuilding, simila
     }
     warnings.push(text);
   }
-  if (plan.needLayout) {
-    warnings.push("❓ Loại phòng gì? Trả lời: studio, 1pn, 2pn, 3pn hoặc duplex");
+  if (waitingNote !== "") {
+    warnings.push("⚠️ " + waitingNote);
   }
   if (warnings.length > 0) {
     lines.push("", ...warnings);
@@ -194,7 +210,7 @@ export function describePlan(number, address, plan, rooms, isNewBuilding, simila
 // In đậm, tô màu cho form. Trả về text_styles của Zalo: start, len tính theo chỉ số chuỗi JavaScript.
 // Bảng mã: https://bot.zaloplatforms.com/docs/apis/sendMessage/
 export function readTextStyles(text) {
-  if (!text.startsWith(FORM_MARK)) {
+  if (!text.startsWith(FORM_MARK) && !text.startsWith(QUESTION_MARK)) {
     return [];
   }
   const styles = [];
@@ -203,7 +219,7 @@ export function readTextStyles(text) {
     const label = line.match(/^[^:]+:/);
     if (start === 0) {
       styles.push({ start: start, len: line.length, st: ["b", "f_18"] });
-    } else if (line.startsWith("⚠️") || line.startsWith("❓")) {
+    } else if (line.startsWith("⚠️")) {
       styles.push({ start: start, len: line.length, st: ["c_f27806"] });
     } else if (line === "✅ Cập nhật") {
       styles.push({ start: start, len: line.length, st: ["b", "c_15a85f"] });
